@@ -1,0 +1,43 @@
+{
+  "city": "riyadh",
+  "source": {
+    "source": "Overture Maps Foundation",
+    "release": "2026-11-18.0",
+    "bbox": [
+      46.5,
+      24.55,
+      46.95,
+      24.98
+    ]
+  },
+  "counts": {
+    "districts": 68,
+    "places": 42333,
+    "streets": 29259,
+    "building_points": 157874
+  },
+  "district_geometry_sources": {
+    "polygon": 60,
+    "voronoi": 8
+  },
+  "place_categories": {
+    "other": 15376,
+    "restaurant": 7576,
+    "store": 6984,
+    "cafe": 3254,
+    "clinic": 1323,
+    "hospital": 944,
+    "hotel": 908,
+    "school": 861,
+    "supermarket": 844,
+    "bank": 715,
+    "pharmacy": 621,
+    "government": 593,
+    "mosque": 510,
+    "gas_station": 493,
+    "gym": 421,
+    "park": 335,
+    "mall": 289,
+    "university": 286
+  }
+}

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Data: raw downloads are rebuilt with `make data`; processed gazetteer and datasets are committed
+data/raw/
+data/interim/
+
+# Training outputs (large checkpoints); exported small models are committed under models/
+models/**/checkpoints/
+mlruns/
+wandb/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

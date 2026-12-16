@@ -1,0 +1,432 @@
+"""Build and load the city gazetteer: districts, streets, landmarks, building points.
+
+``build(city)`` turns the raw Overture layers into four tidy tables in
+``data/processed/<city>/``. ``Gazetteer.load(city)`` reads them back with projected (metre)
+coordinates and spatial indexes, ready for the generator and the resolver.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from functools import cached_property, lru_cache
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+import shapely
+from pyproj import Transformer
+from shapely import STRtree
+from shapely.geometry import MultiPoint, Point, box
+from shapely.geometry.base import BaseGeometry
+
+from unwan.config import CITIES, processed_dir, raw_dir
+from unwan.geo.aliases import BRANDS, CATEGORIES
+from unwan.text.normalize import is_arabic, match_key
+
+log = logging.getLogger(__name__)
+
+_LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9'&.\- ]*[A-Za-z0-9]|[A-Za-z]")
+_ARABIC_RUN_RE = re.compile(r"[؀-ۿ][؀-ۿ0-9 ]*[؀-ۿ0-9]|[؀-ۿ]")
+_STREET_PREFIX_AR = re.compile(r"^(?:شارع|طريق|ش\.|ط\.)\s*")
+_STREET_SUFFIX_EN = re.compile(r"\s*\b(?:street|st\.?|road|rd\.?|avenue|ave\.?)$", re.I)
+_DISTRICT_PREFIX_AR = re.compile(r"^(?:حي|ح\.)\s*")
+_DISTRICT_SUFFIX_EN = re.compile(r"\s*\b(?:district|distrikt|dist\.?|neighbou?rhood)$", re.I)
+_DISTRICT_PREFIX_EN = re.compile(r"^(?:district of|hayy)\s*", re.I)
+# Named areas in Overture's neighbourhood layer that are not residential districts.
+_NOT_DISTRICT_AR = re.compile(r"^(?:ساحه|ساحة|جامعه|جامعة|ميدان)")
+_MAJOR_CLASSES = {"motorway", "trunk", "primary"}
+_ROAD_CLASS_RANK = {"motorway": 6, "trunk": 5, "primary": 4, "secondary": 3, "tertiary": 2,
+                    "unclassified": 1, "residential": 1, "living_street": 0, "service": 0,
+                    "unknown": 0}
+_DRIVABLE = set(_ROAD_CLASS_RANK)
+
+
+# --------------------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------------------
+
+
+class Projector:
+    """lon/lat <-> metric UTM coordinates for one city."""
+
+    def __init__(self, epsg: int) -> None:
+        self.fwd = Transformer.from_crs(4326, epsg, always_xy=True)
+        self.inv = Transformer.from_crs(epsg, 4326, always_xy=True)
+
+    def to_xy(self, lon: Any, lat: Any) -> tuple[np.ndarray, np.ndarray]:
+        x, y = self.fwd.transform(np.asarray(lon, dtype=float), np.asarray(lat, dtype=float))
+        return np.asarray(x), np.asarray(y)
+
+    def to_lonlat(self, x: Any, y: Any) -> tuple[np.ndarray, np.ndarray]:
+        lon, lat = self.inv.transform(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+        return np.asarray(lon), np.asarray(lat)
+
+    def geom_to_xy(self, geoms: Any) -> Any:
+        return shapely.transform(geoms, lambda c: np.column_stack(self.fwd.transform(c[:, 0], c[:, 1])))
+
+    def geom_to_lonlat(self, geoms: Any) -> Any:
+        return shapely.transform(geoms, lambda c: np.column_stack(self.inv.transform(c[:, 0], c[:, 1])))
+
+
+def _names(n: Any) -> tuple[str | None, dict[str, str]]:
+    if n is None:
+        return None, {}
+    common = n.get("common") if isinstance(n, dict) else None
+    return n.get("primary"), dict(common or [])
+
+
+def split_scripts(name: str) -> tuple[str | None, str | None]:
+    """Split a mixed name like ``"Apex For Medical Wear ابيكس للملابس"`` into (ar, en)."""
+    ar = " ".join(m.group().strip() for m in _ARABIC_RUN_RE.finditer(name)).strip() or None
+    en = " ".join(m.group().strip() for m in _LATIN_RE.finditer(name)).strip() or None
+    return ar, en
+
+
+def _clean_district(name: str | None, lang: str) -> str | None:
+    if not name:
+        return None
+    name = name.strip()
+    if lang == "ar":
+        name = _DISTRICT_PREFIX_AR.sub("", name)
+    else:
+        name = _DISTRICT_PREFIX_EN.sub("", _DISTRICT_SUFFIX_EN.sub("", name))
+    return name.strip() or None
+
+
+@lru_cache(maxsize=1)
+def _brand_index() -> dict[str, str]:
+    idx: dict[str, str] = {}
+    for key, forms in BRANDS.items():
+        for f in forms:
+            idx[match_key(f)] = key
+    return idx
+
+
+@lru_cache(maxsize=1)
+def _brand_regex() -> re.Pattern[str]:
+    forms = sorted((f for f in _brand_index() if len(f) >= 4), key=len, reverse=True)
+    return re.compile(r"(^| )(" + "|".join(re.escape(f) for f in forms) + r")( |$)")
+
+
+def brand_of(*names: str | None) -> str | None:
+    idx = _brand_index()
+    for n in names:
+        if not n:
+            continue
+        k = match_key(n)
+        if k in idx:
+            return idx[k]
+        # name contains a brand spelling ("هايبر بنده العليا")
+        m = _brand_regex().search(k)
+        if m:
+            return idx[m.group(2)]
+    return None
+
+
+def _canonical_brand_names(key: str) -> tuple[str | None, str | None]:
+    forms = BRANDS[key]
+    ar = next((f for f in forms if is_arabic(f)), None)
+    en = next((f for f in forms if not is_arabic(f)), None)
+    return ar, (en.title() if en else None)
+
+
+# --------------------------------------------------------------------------------------
+# build
+# --------------------------------------------------------------------------------------
+
+
+def build_districts(city: str, proj: Projector) -> pd.DataFrame:
+    raw = raw_dir(city)
+    spec = CITIES[city]
+    city_poly_xy = proj.geom_to_xy(box(*spec["bbox"]))
+    rows: list[dict[str, Any]] = []
+    for layer in ("division_areas", "divisions"):
+        df = pq.read_table(raw / f"{layer}.parquet").to_pandas()
+        df = df[df["subtype"].isin(["neighborhood", "microhood"])]
+        for _, r in df.iterrows():
+            primary, common = _names(r["names"])
+            ar = common.get("ar") or (primary if primary and is_arabic(primary) else None)
+            en = common.get("en") or (primary if primary and not is_arabic(primary) else None)
+            ar, en = _clean_district(ar, "ar"), _clean_district(en, "en")
+            if not ar or ar.startswith("بلديه") or ar.startswith("بلدية") or _NOT_DISTRICT_AR.match(ar):
+                continue
+            g = shapely.from_wkb(r["geometry"])
+            rows.append({"name_ar": ar, "name_en": en, "geom": g,
+                         "geom_source": "polygon" if layer == "division_areas" else "point"})
+    df = pd.DataFrame(rows)
+    df["key"] = df["name_ar"].map(match_key)
+    # Prefer polygon records, then keep one record per name.
+    df = df.sort_values("geom_source", key=lambda s: s.map({"polygon": 0, "point": 1}))
+    df = df.drop_duplicates("key", keep="first").reset_index(drop=True)
+    df["geom_xy"] = proj.geom_to_xy(df["geom"].values)
+    centers = shapely.point_on_surface(df["geom_xy"].values)
+    df = df[shapely.contains(city_poly_xy, centers)].reset_index(drop=True)
+    centers = shapely.point_on_surface(df["geom_xy"].values)
+
+    # Point-only districts get a Voronoi cell, minus the real polygons, capped at 3 km.
+    cells = shapely.voronoi_polygons(MultiPoint(list(centers)), extend_to=city_poly_xy, ordered=True)
+    cells = list(shapely.get_parts(cells))
+    poly_union = shapely.union_all(df.loc[df.geom_source == "polygon", "geom_xy"].values)
+    out_geoms = []
+    for i, r in df.iterrows():
+        if r["geom_source"] == "polygon":
+            out_geoms.append(shapely.make_valid(r["geom_xy"]))
+        else:
+            cell = cells[i].intersection(city_poly_xy).difference(poly_union)
+            cell = cell.intersection(centers[i].buffer(3000))
+            out_geoms.append(cell)
+    df["geom_xy"] = out_geoms
+    df = df[shapely.area(df["geom_xy"].values) > 50_000].reset_index(drop=True)  # drop tiny squares
+    df["geom_source"] = df["geom_source"].map({"polygon": "polygon", "point": "voronoi"})
+    c = shapely.point_on_surface(df["geom_xy"].values)
+    lon, lat = proj.to_lonlat(shapely.get_x(c), shapely.get_y(c))
+    df["district_id"] = np.arange(len(df))
+    df["lon"], df["lat"] = lon, lat
+    df["area_km2"] = shapely.area(df["geom_xy"].values) / 1e6
+    df["geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["geom_xy"].values))
+    return df[["district_id", "name_ar", "name_en", "key", "lon", "lat", "area_km2", "geom_source",
+               "geometry"]]
+
+
+def _assign_district(xs: np.ndarray, ys: np.ndarray, districts_xy: list[BaseGeometry]) -> np.ndarray:
+    tree = STRtree(districts_xy)
+    pts = shapely.points(xs, ys)
+    pairs = tree.query(pts, predicate="within")
+    out = np.full(len(xs), -1, dtype=int)
+    out[pairs[0]] = pairs[1]
+    missing = np.where(out < 0)[0]
+    if len(missing):
+        nearest = tree.query_nearest(pts[missing], max_distance=1500)
+        out[missing[nearest[0]]] = nearest[1]
+    return out
+
+
+def build_places(city: str, proj: Projector, districts_xy: list[BaseGeometry]) -> pd.DataFrame:
+    df = pq.read_table(raw_dir(city) / "places.parquet").to_pandas()
+    df = df[df["operating_status"].fillna("open") != "permanently_closed"]
+    df = df[df["confidence"] >= 0.2]
+    rows: list[dict[str, Any]] = []
+    for r in df.itertuples(index=False):
+        primary, common = _names(r.names)
+        if not primary:
+            continue
+        ar, en = split_scripts(primary)
+        ar = common.get("ar") or ar
+        en = common.get("en") or en
+        brand_name = None
+        if r.brand is not None and r.brand.get("names") is not None:
+            brand_name = r.brand["names"].get("primary")
+        bkey = brand_of(brand_name, ar, en)
+        if bkey:
+            bar, ben = _canonical_brand_names(bkey)
+            ar, en = ar or bar, en or ben
+        cat_src = r.basic_category
+        if (cat_src not in CATEGORIES) and r.taxonomy is not None:
+            hierarchy = r.taxonomy.get("hierarchy")
+            for c in reversed([] if hierarchy is None else list(hierarchy)):
+                if c in CATEGORIES:
+                    cat_src = c
+                    break
+        cat, head_ar, head_en, weight = CATEGORIES.get(cat_src or "", ("other", "", "", 0.15))
+        geom = shapely.from_wkb(r.geometry)
+        rows.append({
+            "place_id": r.id, "name_ar": ar, "name_en": en, "brand": bkey, "category": cat,
+            "overture_category": r.basic_category, "head_ar": head_ar, "head_en": head_en,
+            "lon": geom.x, "lat": geom.y, "confidence": float(r.confidence),
+            "salience": float(min(1.0, (0.4 + 0.6 * r.confidence) * weight * (1.4 if bkey else 1.0))),
+        })
+    out = pd.DataFrame(rows)
+    out = out[out["name_ar"].notna() | out["name_en"].notna()].reset_index(drop=True)
+    x, y = proj.to_xy(out["lon"], out["lat"])
+    out["district_id"] = _assign_district(x, y, districts_xy)
+    out["aliases"] = [_place_aliases(r) for r in out.itertuples(index=False)]
+    return out
+
+
+def _str(v: Any) -> str | None:
+    return v if isinstance(v, str) and v else None
+
+
+def _place_aliases(r: Any) -> list[str]:
+    name_ar, name_en, brand = _str(r.name_ar), _str(r.name_en), _str(r.brand)
+    head_ar, head_en = _str(r.head_ar), _str(r.head_en)
+    names: set[str] = {n for n in (name_ar, name_en) if n}
+    if brand:
+        names.update(BRANDS[brand])
+    if head_ar and name_ar and not match_key(name_ar).startswith(match_key(head_ar)):
+        names.add(f"{head_ar} {name_ar}")
+    if r.category == "mosque" and name_ar:
+        base = re.sub(r"^(?:مسجد|جامع)\s*", "", name_ar)
+        names.update({f"مسجد {base}", f"جامع {base}"})
+    if head_en and name_en and head_en not in name_en.lower():
+        names.add(f"{name_en} {head_en}")
+    return sorted(names)
+
+
+def build_streets(city: str, proj: Projector, districts_xy: list[BaseGeometry]) -> pd.DataFrame:
+    df = pq.read_table(raw_dir(city) / "segments.parquet").to_pandas()
+    df = df[(df["subtype"] == "road") & df["class"].isin(_DRIVABLE)].rename(columns={"class": "cls"})
+    rows = []
+    for r in df.itertuples(index=False):
+        primary, common = _names(r.names)
+        if not primary:
+            continue
+        ar = primary if is_arabic(primary) else common.get("ar")
+        en = common.get("en") or (primary if not is_arabic(primary) else None)
+        if not ar:
+            continue
+        kind = "طريق" if ar.startswith("طريق") or r.cls in _MAJOR_CLASSES else "شارع"
+        ar = _STREET_PREFIX_AR.sub("", ar.strip()).strip()
+        en = _STREET_SUFFIX_EN.sub("", en.strip()).strip() if en else None
+        if not ar:
+            continue
+        rows.append({"name_ar": ar, "name_en": en, "kind": kind, "cls": r.cls, "wkb": r.geometry})
+    seg = pd.DataFrame(rows)
+    geoms = proj.geom_to_xy(shapely.from_wkb(seg["wkb"].values))
+    mids = shapely.line_interpolate_point(geoms, 0.5, normalized=True)
+    seg["district_id"] = _assign_district(shapely.get_x(mids), shapely.get_y(mids), districts_xy)
+    seg["geom_xy"] = geoms
+    seg["key"] = seg["name_ar"].map(match_key)
+    seg["rank"] = seg["cls"].map(_ROAD_CLASS_RANK).fillna(0)
+    out = []
+    for (key, did), g in seg.groupby(["key", "district_id"], sort=False):
+        merged = shapely.line_merge(shapely.union_all(g["geom_xy"].values))
+        best = g.sort_values("rank", ascending=False).iloc[0]
+        en_mode = g["name_en"].dropna()
+        out.append({
+            "name_ar": g["name_ar"].mode().iloc[0], "name_en": en_mode.mode().iloc[0] if len(en_mode) else None,
+            "key": key, "kind": best["kind"], "road_class": best["cls"], "district_id": int(did),
+            "length_m": float(shapely.length(merged)),
+            "geometry": shapely.to_wkb(proj.geom_to_lonlat(merged)),
+        })
+    streets = pd.DataFrame(out)
+    streets["is_numbered"] = streets["name_ar"].str.contains(r"^(?:رقم|ممر)?\s*\d+$", regex=True)
+    streets = streets[streets["length_m"] > 20].reset_index(drop=True)
+    streets.insert(0, "street_id", np.arange(len(streets)))
+    return streets
+
+
+def build_buildings(city: str, proj: Projector, districts_xy: list[BaseGeometry],
+                    max_points: int = 200_000, seed: int = 0) -> pd.DataFrame:
+    path = raw_dir(city) / "buildings.parquet"
+    t = pq.read_table(path, columns=["bbox"]).to_pandas()
+    b = pd.json_normalize(t["bbox"])
+    lon = ((b["xmin"] + b["xmax"]) / 2).to_numpy()
+    lat = ((b["ymin"] + b["ymax"]) / 2).to_numpy()
+    rng = np.random.default_rng(seed)
+    if len(lon) > max_points:
+        idx = rng.choice(len(lon), max_points, replace=False)
+        lon, lat = lon[idx], lat[idx]
+    x, y = proj.to_xy(lon, lat)
+    did = _assign_district(x, y, districts_xy)
+    keep = did >= 0
+    return pd.DataFrame({"lon": lon[keep], "lat": lat[keep], "district_id": did[keep]})
+
+
+def build(city: str) -> Path:
+    proj = Projector(CITIES[city]["utm_epsg"])
+    out = processed_dir(city)
+    out.mkdir(parents=True, exist_ok=True)
+    districts = build_districts(city, proj)
+    districts_xy = list(proj.geom_to_xy(shapely.from_wkb(districts["geometry"].values)))
+    log.info("districts: %d", len(districts))
+    places = build_places(city, proj, districts_xy)
+    log.info("places: %d", len(places))
+    streets = build_streets(city, proj, districts_xy)
+    log.info("streets: %d", len(streets))
+    buildings = build_buildings(city, proj, districts_xy)
+    log.info("building points: %d", len(buildings))
+    districts.to_parquet(out / "districts.parquet", index=False)
+    places.to_parquet(out / "places.parquet", index=False)
+    streets.to_parquet(out / "streets.parquet", index=False)
+    buildings.to_parquet(out / "buildings.parquet", index=False)
+    meta = {
+        "city": city,
+        "source": json.loads((raw_dir(city) / "SOURCE.json").read_text())
+        if (raw_dir(city) / "SOURCE.json").exists() else None,
+        "counts": {"districts": len(districts), "places": len(places), "streets": len(streets),
+                   "building_points": len(buildings)},
+        "district_geometry_sources": districts["geom_source"].value_counts().to_dict(),
+        "place_categories": places["category"].value_counts().to_dict(),
+    }
+    (out / "gazetteer.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# load
+# --------------------------------------------------------------------------------------
+
+
+@dataclass
+class Gazetteer:
+    """In-memory gazetteer with metric geometries and spatial indexes."""
+
+    city: str
+    districts: pd.DataFrame
+    places: pd.DataFrame
+    streets: pd.DataFrame
+    buildings: pd.DataFrame
+    proj: Projector
+    _cache: dict[str, Any] = field(default_factory=dict, repr=False)
+
+    @classmethod
+    def load(cls, city: str = "riyadh", directory: Path | None = None) -> Gazetteer:
+        d = directory or processed_dir(city)
+        proj = Projector(CITIES[city]["utm_epsg"])
+        districts = pd.read_parquet(d / "districts.parquet")
+        places = pd.read_parquet(d / "places.parquet")
+        streets = pd.read_parquet(d / "streets.parquet")
+        buildings = pd.read_parquet(d / "buildings.parquet")
+        districts["geom_xy"] = proj.geom_to_xy(shapely.from_wkb(districts["geometry"].values))
+        streets["geom_xy"] = proj.geom_to_xy(shapely.from_wkb(streets["geometry"].values))
+        places["x"], places["y"] = proj.to_xy(places["lon"], places["lat"])
+        buildings["x"], buildings["y"] = proj.to_xy(buildings["lon"], buildings["lat"])
+        dx, dy = proj.to_xy(districts["lon"], districts["lat"])
+        districts["x"], districts["y"] = dx, dy
+        places["aliases"] = places["aliases"].map(list)
+        return cls(city, districts, places, streets, buildings, proj)
+
+    @cached_property
+    def district_tree(self) -> STRtree:
+        return STRtree(list(self.districts["geom_xy"].values))
+
+    @cached_property
+    def street_tree(self) -> STRtree:
+        return STRtree(list(self.streets["geom_xy"].values))
+
+    @cached_property
+    def place_tree(self) -> STRtree:
+        return STRtree(shapely.points(self.places["x"].values, self.places["y"].values))
+
+    def district_at(self, x: float, y: float) -> int:
+        hits = self.district_tree.query(Point(x, y), predicate="within")
+        if len(hits):
+            return int(hits[0])
+        nearest = self.district_tree.query_nearest(Point(x, y), max_distance=1500)
+        return int(nearest[0]) if len(nearest) else -1
+
+    def places_near(self, x: float, y: float, radius: float) -> np.ndarray:
+        return self.place_tree.query(Point(x, y).buffer(radius), predicate="contains_properly")
+
+    def streets_near(self, x: float, y: float, radius: float) -> np.ndarray:
+        return self.street_tree.query(Point(x, y), predicate="dwithin", distance=radius)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Build the processed gazetteer for a city.")
+    p.add_argument("--city", default="riyadh", choices=sorted(CITIES))
+    args = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    out = build(args.city)
+    print((out / "gazetteer.json").read_text())
+
+
+if __name__ == "__main__":
+    main()
