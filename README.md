@@ -184,6 +184,9 @@ ant auth login   # or set ANTHROPIC_API_KEY
 uv run python -m unwan.synth.llm submit --n 2000 && uv run python -m unwan.synth.llm collect
 uv run python -m unwan.parse.llm --n 130
 
+# Official district boundaries (GPL-2.0, local build in data/official, never committed)
+make official && UNWAN_DATA=data/official uv run unwan serve
+
 # Fine-tune CAMeLBERT (needs huggingface.co)
 uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix
 ```
@@ -220,7 +223,7 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 
 ## Limitations (read these)
 
-- **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. Loading official district boundaries would fix this; the code takes any polygons.
+- **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. `make official` builds a local gazetteer with all official district boundaries (GPL-2.0 data, so it is not committed); the evaluation sets were drawn against the Overture districts and cannot judge it fairly ([design notes](docs/design.md#1-gazetteer-unwangeo)).
 - **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people (PLAN phase 5) is the most important next step.
 - **Arabizi gaps.** The generator writes the article as "al", so "7ay el malqa" is mis-tagged while "7ay al malqa" works.
 - **Not run in this build:** the Claude data generator and parser (no API key), CAMeLBERT fine-tuning (no access to huggingface.co). Both are implemented and unit-tested with mocks.

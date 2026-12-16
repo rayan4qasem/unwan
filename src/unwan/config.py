@@ -12,6 +12,7 @@ class CitySpec(TypedDict):
     name_en: str
     bbox: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax (lon/lat)
     utm_epsg: int
+    official_city_id: int  # city_id in the optional official district data (geo.official)
 
 
 CITIES: dict[str, CitySpec] = {
@@ -20,6 +21,7 @@ CITIES: dict[str, CitySpec] = {
         "name_en": "Riyadh",
         "bbox": (46.50, 24.55, 46.95, 24.98),
         "utm_epsg": 32638,  # UTM zone 38N, metres
+        "official_city_id": 3,
     },
 }
 

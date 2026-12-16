@@ -14,6 +14,8 @@ build/
 # Data: raw downloads are rebuilt with `make data`; processed gazetteer and datasets are committed
 data/raw/
 data/interim/
+# opt-in local build with GPL-2.0 district boundaries (make official): never committed
+data/official/
 
 # Training outputs (large checkpoints); exported small models are committed under models/
 models/**/checkpoints/

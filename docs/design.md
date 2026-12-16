@@ -30,6 +30,18 @@ districts tile the city. Each district therefore gets a *territory*: every 100 m
 of a polygon is assigned to the nearest polygon, and the cells are merged with the core. This alone
 took the challenge-set median error from 199 m to 117 m (gold parses).
 
+**Official boundaries (opt-in).** `make official` builds a second, local gazetteer whose districts
+are the 150 official Riyadh districts inside the city box (of 189), from the community dataset
+`homaily/Saudi-Arabia-Regions-Cities-and-Districts` (collected from maps.address.gov.sa, pinned to
+one commit). That data is GPL-2.0, so it is downloaded on demand into `data/official/` (ignored by
+git) and the build refuses to write it over the committed ODbL gazetteer. It names districts that
+Overture lacks (الياسمين، النرجس، العليا). It is not the default because it cannot be judged fairly
+here: the synthetic data and the challenge set were both written against the Overture territories
+(the true building lies inside the named Overture district for 130/130 challenge addresses, inside
+the official one for 48/130), so the challenge median rises from 112 m to 212 m with official
+boundaries. That measures disagreement between the two boundary sets, not which is right; a test
+set written by real residents is needed to choose.
+
 ## 2. Text (`unwan.text`)
 
 `normalize()` removes diacritics, tatweel and invisible marks, unifies alef/ya/digit variants,

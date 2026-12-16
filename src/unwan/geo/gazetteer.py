@@ -25,8 +25,10 @@ from shapely import STRtree
 from shapely.geometry import MultiPoint, Point, box
 from shapely.geometry.base import BaseGeometry
 
-from unwan.config import CITIES, processed_dir, raw_dir
+from unwan.config import CITIES, ROOT, processed_dir, raw_dir
+from unwan.geo import official
 from unwan.geo.aliases import BRANDS, CATEGORIES
+from unwan.parse.features import Lexicons
 from unwan.text.normalize import is_arabic, match_key
 
 log = logging.getLogger(__name__)
@@ -154,10 +156,53 @@ def _canonical_brand_names(key: str) -> tuple[str | None, str | None]:
 # --------------------------------------------------------------------------------------
 
 
-def build_districts(city: str, proj: Projector) -> pd.DataFrame:
+def build_districts(city: str, proj: Projector, source: str = "overture") -> pd.DataFrame:
+    """District polygons: Overture outlines grown into territories, or the official ones."""
+    city_poly_xy = proj.geom_to_xy(box(*CITIES[city]["bbox"]))
+    if source == "official":
+        df = official.load(city)
+        df["name_ar"] = [_clean_district(v, "ar") for v in df["name_ar"]]
+        df["name_en"] = [_clean_district(v, "en") for v in df["name_en"]]
+        df["geom_source"] = "official"
+        df = _dedupe_districts(df, proj, city_poly_xy)
+        df["core_xy"] = df["geom_xy"]  # they already tile the city: no territories needed
+    else:
+        df = _overture_districts(city, proj, city_poly_xy)
+    c = shapely.point_on_surface(df["geom_xy"].values)
+    lon, lat = proj.to_lonlat(shapely.get_x(c), shapely.get_y(c))
+    df["district_id"] = np.arange(len(df))
+    df["lon"], df["lat"] = lon, lat
+    df["area_km2"] = shapely.area(df["core_xy"].values) / 1e6
+    df["geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["geom_xy"].values))
+    df["core_geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["core_xy"].values))
+    return df[
+        [
+            "district_id",
+            "name_ar",
+            "name_en",
+            "key",
+            "lon",
+            "lat",
+            "area_km2",
+            "geom_source",
+            "geometry",
+            "core_geometry",
+        ]
+    ]
+
+
+def _dedupe_districts(df: pd.DataFrame, proj: Projector, city_xy: BaseGeometry) -> pd.DataFrame:
+    """One record per folded name (earlier rows win), projected, centre inside the city."""
+    df = df[df["name_ar"].notna()].copy()
+    df["key"] = df["name_ar"].map(match_key)
+    df = df.drop_duplicates("key", keep="first").reset_index(drop=True)
+    df["geom_xy"] = proj.geom_to_xy(df["geom"].values)
+    centers = shapely.point_on_surface(df["geom_xy"].values)
+    return df[shapely.contains(city_xy, centers)].reset_index(drop=True)
+
+
+def _overture_districts(city: str, proj: Projector, city_poly_xy: BaseGeometry) -> pd.DataFrame:
     raw = raw_dir(city)
-    spec = CITIES[city]
-    city_poly_xy = proj.geom_to_xy(box(*spec["bbox"]))
     rows: list[dict[str, Any]] = []
     for layer in ("division_areas", "divisions"):
         df = pq.read_table(raw / f"{layer}.parquet").to_pandas()
@@ -183,14 +228,11 @@ def build_districts(city: str, proj: Projector) -> pd.DataFrame:
                     "geom_source": "polygon" if layer == "division_areas" else "point",
                 }
             )
-    df = pd.DataFrame(rows)
-    df["key"] = df["name_ar"].map(match_key)
     # Prefer polygon records, then keep one record per name.
-    df = df.sort_values("geom_source", key=lambda s: s.map({"polygon": 0, "point": 1}))
-    df = df.drop_duplicates("key", keep="first").reset_index(drop=True)
-    df["geom_xy"] = proj.geom_to_xy(df["geom"].values)
-    centers = shapely.point_on_surface(df["geom_xy"].values)
-    df = df[shapely.contains(city_poly_xy, centers)].reset_index(drop=True)
+    df = pd.DataFrame(rows).sort_values(
+        "geom_source", key=lambda s: s.map({"polygon": 0, "point": 1})
+    )
+    df = _dedupe_districts(df, proj, city_poly_xy)
     centers = shapely.point_on_surface(df["geom_xy"].values)
 
     # Point-only districts get a Voronoi cell, minus the real polygons, capped at 3 km.
@@ -212,27 +254,7 @@ def build_districts(city: str, proj: Projector) -> pd.DataFrame:
     df["geom_source"] = df["geom_source"].map({"polygon": "polygon", "point": "voronoi"})
     df["core_xy"] = df["geom_xy"]
     df["geom_xy"] = _territories(list(df["geom_xy"].values), city_poly_xy)
-    c = shapely.point_on_surface(df["geom_xy"].values)
-    lon, lat = proj.to_lonlat(shapely.get_x(c), shapely.get_y(c))
-    df["district_id"] = np.arange(len(df))
-    df["lon"], df["lat"] = lon, lat
-    df["area_km2"] = shapely.area(df["core_xy"].values) / 1e6
-    df["geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["geom_xy"].values))
-    df["core_geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["core_xy"].values))
-    return df[
-        [
-            "district_id",
-            "name_ar",
-            "name_en",
-            "key",
-            "lon",
-            "lat",
-            "area_km2",
-            "geom_source",
-            "geometry",
-            "core_geometry",
-        ]
-    ]
+    return df
 
 
 def _territories(
@@ -425,11 +447,16 @@ def build_buildings(
     return pd.DataFrame({"lon": lon[keep], "lat": lat[keep], "district_id": did[keep]})
 
 
-def build(city: str) -> Path:
+def build(city: str, districts_source: str = "overture") -> Path:
     proj = Projector(CITIES[city]["utm_epsg"])
     out = processed_dir(city)
+    if districts_source == "official" and out.resolve().is_relative_to(
+        (ROOT / "data" / "processed").resolve()
+    ):
+        # The committed gazetteer is ODbL; GPL-2.0 boundaries must stay in a separate local build.
+        raise SystemExit("official districts: build into another UNWAN_DATA (make official)")
     out.mkdir(parents=True, exist_ok=True)
-    districts = build_districts(city, proj)
+    districts = build_districts(city, proj, districts_source)
     districts_xy = list(proj.geom_to_xy(shapely.from_wkb(districts["geometry"].values)))
     log.info("districts: %d", len(districts))
     places = build_places(city, proj, districts_xy)
@@ -442,6 +469,7 @@ def build(city: str) -> Path:
     places.to_parquet(out / "places.parquet", index=False)
     streets.to_parquet(out / "streets.parquet", index=False)
     buildings.to_parquet(out / "buildings.parquet", index=False)
+    Lexicons.from_tables(districts, streets, places).save(out / "lexicons.json")
     meta = {
         "city": city,
         "source": json.loads((raw_dir(city) / "SOURCE.json").read_text())
@@ -453,6 +481,7 @@ def build(city: str) -> Path:
             "streets": len(streets),
             "building_points": len(buildings),
         },
+        "districts_source": districts_source,
         "district_geometry_sources": districts["geom_source"].value_counts().to_dict(),
         "place_categories": places["category"].value_counts().to_dict(),
     }
@@ -523,9 +552,15 @@ class Gazetteer:
 def main() -> None:
     p = argparse.ArgumentParser(description="Build the processed gazetteer for a city.")
     p.add_argument("--city", default="riyadh", choices=sorted(CITIES))
+    p.add_argument(
+        "--districts",
+        default="overture",
+        choices=["overture", "official"],
+        help="official: local GPL-2.0 boundaries from unwan.geo.official (not redistributed)",
+    )
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    out = build(args.city)
+    out = build(args.city, args.districts)
     print((out / "gazetteer.json").read_text())
 
 

@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 CITY ?= riyadh
 
-.PHONY: setup data gazetteer roads synth train transformer eval simulate test lint typecheck serve demo all check-gold
+.PHONY: setup data gazetteer official roads synth train transformer eval simulate test lint typecheck serve demo all check-gold
 
 setup:            ## install everything (uv)
 	uv sync --all-extras --group dev
@@ -11,6 +11,12 @@ data:             ## download the Overture extract for the city bbox (~60 MB)
 
 gazetteer:        ## districts / places / streets / buildings + parser lexicons
 	$(PY) -m unwan.geo.gazetteer --city $(CITY)
+
+official:         ## opt-in: official district boundaries (GPL-2.0) in a local build, data/official
+	mkdir -p data/official && ln -sfn ../raw data/official/raw && ln -sfn ../gold data/official/gold
+	UNWAN_DATA=data/official $(PY) -m unwan.geo.official --city $(CITY)
+	UNWAN_DATA=data/official $(PY) -m unwan.geo.gazetteer --city $(CITY) --districts official
+	@echo "use it with: UNWAN_DATA=data/official make serve"
 
 roads:            ## road graph for routing
 	$(PY) -m unwan.routing.graph --city $(CITY)

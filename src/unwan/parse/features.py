@@ -8,6 +8,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import pandas as pd
+
 from unwan.config import processed_dir
 from unwan.geo.aliases import BRANDS
 from unwan.text import lexicon as L
@@ -49,12 +51,10 @@ class Lexicons:
     brand_names: set[str] = field(default_factory=set)
 
     @classmethod
-    def from_gazetteer(cls, g: object) -> Lexicons:
-        import pandas as pd
-
-        districts: pd.DataFrame = g.districts  # type: ignore[attr-defined]
-        streets: pd.DataFrame = g.streets  # type: ignore[attr-defined]
-        places: pd.DataFrame = g.places  # type: ignore[attr-defined]
+    def from_tables(
+        cls, districts: pd.DataFrame, streets: pd.DataFrame, places: pd.DataFrame
+    ) -> Lexicons:
+        """Built from the gazetteer tables (``unwan.geo.gazetteer.build`` saves them)."""
         lex = cls()
         for col in ("name_ar", "name_en"):
             for n in districts[col].dropna():
