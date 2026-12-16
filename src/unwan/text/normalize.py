@@ -13,8 +13,10 @@ Two strengths are provided:
 from __future__ import annotations
 
 import re
+import sys
 import unicodedata
 from dataclasses import dataclass
+from functools import cache
 
 # --- character classes -----------------------------------------------------------------
 
@@ -58,7 +60,7 @@ for _i in range(10):
     _CHAR_MAP[chr(0x06F0 + _i)] = str(_i)
 
 # Only applied by match_key (these change meaning slightly, fine for fuzzy lookup)
-_MATCH_MAP: dict[str, str] = {"ة": "ه", "ؤ": "و", "ئ": "ي", "ء": ""}
+_MATCH_MAP = str.maketrans({"ة": "ه", "ؤ": "و", "ئ": "ي", "ء": ""})
 
 _ARABIC_RE = re.compile(r"[؀-ۿ]")
 
@@ -103,22 +105,26 @@ def _compose(first: Normalized, second: Normalized) -> Normalized:
     return Normalized(second.text, tuple(first.offsets[i] for i in second.offsets), first.original)
 
 
-def _char_pass(text: str, table: dict[str, str], lower: bool = True) -> Normalized:
+@cache
+def _fold(ch: str) -> str:
+    """What one character becomes: depends on nothing else, so it is cached."""
+    cp = ord(ch)
+    if cp in _DIACRITICS or cp == _TATWEEL or cp in _INVISIBLE:
+        return ""
+    # NFKC handles Arabic presentation forms (e.g. U+FEFB lam-alef ligature) and
+    # full-width Latin; it may expand one character into several.
+    out = []
+    for c in unicodedata.normalize("NFKC", ch):
+        if ord(c) in _DIACRITICS or ord(c) == _TATWEEL:
+            continue
+        out.append(_CHAR_MAP.get(c, c).lower())
+    return "".join(out)
+
+
+def _char_pass(text: str) -> Normalized:
     b = _Builder(text)
     for i, ch in enumerate(text):
-        cp = ord(ch)
-        if cp in _DIACRITICS or cp == _TATWEEL or cp in _INVISIBLE:
-            continue
-        # NFKC handles Arabic presentation forms (e.g. U+FEFB lam-alef ligature) and
-        # full-width Latin; it may expand one character into several.
-        folded = unicodedata.normalize("NFKC", ch)
-        out = []
-        for c in folded:
-            if ord(c) in _DIACRITICS or ord(c) == _TATWEEL:
-                continue
-            c = table.get(c, c)
-            out.append(c.lower() if lower else c)
-        b.add("".join(out), i)
+        b.add(_fold(ch), i)
     return b.build()
 
 
@@ -139,10 +145,6 @@ def _collapse_spaces(n: Normalized) -> Normalized:
     return _compose(n, out)
 
 
-def identity(text: str) -> Normalized:
-    return Normalized(text, tuple(range(len(text))), text)
-
-
 def normalize(text: str) -> Normalized:
     """Meaning-preserving cleanup used before parsing.
 
@@ -152,10 +154,20 @@ def normalize(text: str) -> Normalized:
     * applies Unicode NFKC, lower-cases Latin, collapses whitespace
     * separates digits glued to Arabic letters ("فيلا12" -> "فيلا 12")
     """
-    n = _char_pass(text, _CHAR_MAP)
+    n = _char_pass(text)
     n = _compose(n, _split_script_boundaries(n.text))
     n = _collapse_spaces(n)
     return n
+
+
+# str.isdigit() also accepts some non-decimal digits (circled, Ethiopic...); \d plus those
+# is the same set, and far faster in a regex than listing all of them.
+_DIGITS = r"\d" + "".join(
+    re.escape(chr(c))
+    for c in range(sys.maxunicode + 1)
+    if chr(c).isdigit() and not re.match(r"\d", chr(c))
+)
+_SCRIPT_BOUNDARY = re.compile(rf"[؀-ۿ](?=[{_DIGITS}])|[{_DIGITS}](?=[؀-ۿ])")
 
 
 def _split_script_boundaries(text: str) -> Normalized:
@@ -180,13 +192,12 @@ def match_key(text: str) -> str:
 
     On top of :func:`normalize`: folds ta marbuta, hamza carriers, drops the definite
     article "ال", punctuation, and repeated spaces. ``"مسجد الراجحي"`` and
-    ``"مسجد راجحى"`` map to the same key.
+    ``"مسجد راجحى"`` map to the same key. Same steps as :func:`normalize`, without the
+    offset bookkeeping: it runs on every gazetteer name at start-up.
     """
-    s = normalize(text).text
-    s = "".join(_MATCH_MAP.get(c, c) for c in s)
-    s = _MATCH_NOISE.sub(" ", s)
-    s = _AL_PREFIX.sub(r"\1", s)
-    return " ".join(s.split())
+    s = _SCRIPT_BOUNDARY.sub(r"\g<0> ", "".join(map(_fold, text)))
+    s = _MATCH_NOISE.sub(" ", s.translate(_MATCH_MAP))
+    return " ".join(_AL_PREFIX.sub(r"\1", s).split())
 
 
 def is_arabic(text: str) -> bool:

@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from functools import cached_property
+from typing import Any
 
 import numpy as np
 from rapidfuzz import fuzz, process
@@ -65,6 +66,27 @@ def _variants(mention: str, strip: re.Pattern[str] | None) -> list[str]:
 class Matcher:
     def __init__(self, g: Gazetteer) -> None:
         self.g = g
+        self._street_district = g.streets["district_id"].to_numpy()
+        self._hits: dict[tuple[str, str, Any, int, float], list[tuple[int, float]]] = {}
+
+    def _extract(
+        self, table: str, q: str, scorer: Any, limit: int, cutoff: float
+    ) -> list[tuple[int, float]]:
+        """``process.extract(q, names, ...)`` as ``(row, score)``: same hits, same order.
+
+        Scored with ``cdist`` over the names (both scorers are symmetric) so all cores are
+        used, and cached: the same chain names come up again and again.
+        """
+        key = (table, q, scorer, limit, cutoff)
+        if key not in self._hits:
+            names = getattr(self, f"_{table}_names")[0]
+            s = process.cdist(
+                names, [q], scorer=scorer, score_cutoff=cutoff, dtype=np.float64, workers=-1
+            )[:, 0]
+            idx = np.flatnonzero(s >= cutoff)
+            idx = idx[np.lexsort((idx, -s[idx]))][:limit]  # by score, ties by position
+            self._hits[key] = [(int(j), float(s[j])) for j in idx]
+        return self._hits[key]
 
     # -- name tables ----------------------------------------------------------------------
 
@@ -111,12 +133,10 @@ class Matcher:
         names, owners = self._district_names
         best: dict[int, Match] = {}
         for q in _variants(mention, _DISTRICT_WORDS):
-            for name, score, j in process.extract(
-                q, names, scorer=fuzz.WRatio, limit=10, score_cutoff=cutoff
-            ):
+            for j, score in self._extract("district", q, fuzz.WRatio, 10, cutoff):
                 d = int(owners[j])
                 if d not in best or score > best[d].score:
-                    best[d] = Match(d, float(score), name)
+                    best[d] = Match(d, score, names[j])
         return sorted(best.values(), key=lambda m: -m.score)[:limit]
 
     def streets(
@@ -131,19 +151,13 @@ class Matcher:
         for q in _variants(mention, _STREET_WORDS):
             numeric = re.fullmatch(r"(?:رقم\s*)?(\d+)", q)
             scorer = fuzz.ratio if numeric or len(q) <= 4 else fuzz.WRatio
-            for name, score, j in process.extract(
-                q, keys, scorer=scorer, limit=40, score_cutoff=cutoff
-            ):
-                for sidx in owners[j]:
-                    s = float(score)
-                    if (
-                        district_ids
-                        and int(self.g.streets.at[int(sidx), "district_id"]) in district_ids
-                    ):
+            for j, score in self._extract("street", q, scorer, 40, cutoff):
+                for sidx in owners[j].tolist():
+                    s = score
+                    if district_ids and self._street_district[sidx] in district_ids:
                         s += 8  # same-named streets in the stated district come first
-                    m = Match(int(sidx), s, name)
-                    if int(sidx) not in out or s > out[int(sidx)].score:
-                        out[int(sidx)] = m
+                    if sidx not in out or s > out[sidx].score:
+                        out[sidx] = Match(sidx, s, keys[j])
         return sorted(out.values(), key=lambda m: -m.score)[:limit]
 
     def places(
@@ -160,27 +174,21 @@ class Matcher:
             if not q or q in _GENERIC_LANDMARK:
                 continue
             scorer = fuzz.WRatio if len(q) > 4 else fuzz.ratio
-            for name, score, j in process.extract(
-                q, keys, scorer=scorer, limit=25, score_cutoff=cutoff
-            ):
+            for j, score in self._extract("place", q, scorer, 25, cutoff):
                 # Penalise matches that only share a short word with a long name.
+                name = keys[j]
                 cover = min(len(q), len(name)) / max(len(q), len(name))
-                s = float(score) * (0.85 + 0.15 * cover)
-                for pidx in owners[j]:
-                    pidx = int(pidx)
+                s = score * (0.85 + 0.15 * cover)
+                for pidx in owners[j].tolist():
                     if pidx not in out or s > out[pidx].score:
                         out[pidx] = Match(pidx, s, name)
         ms = list(out.values())
         if near_xy is not None and ms:
             x, y, r = near_xy
-            px = self.g.places["x"].to_numpy()
-            py = self.g.places["y"].to_numpy()
+            i = [m.index for m in ms]
+            close = np.hypot(self.g.places["x"].values[i] - x, self.g.places["y"].values[i] - y) < r
             ms = [
-                Match(
-                    m.index,
-                    m.score + (10 if np.hypot(px[m.index] - x, py[m.index] - y) < r else 0),
-                    m.name,
-                )
-                for m in ms
+                Match(m.index, m.score + 10 * bool(c), m.name)
+                for m, c in zip(ms, close, strict=True)
             ]
         return sorted(ms, key=lambda m: -m.score)[:limit]

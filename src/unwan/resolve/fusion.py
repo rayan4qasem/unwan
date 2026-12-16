@@ -11,7 +11,8 @@
 
 Each clue is a *mixture* over its candidate matches (e.g. 30 branches of the same chain), and the
 ``floor`` keeps one wrong match from vetoing the answer. The posterior is evaluated on a coarse
-grid over the region of interest, then on a fine grid around the best modes.
+grid over the region of interest, then on a fine grid around the best modes. Each candidate is
+evaluated only in a window around it (``REACH``): beyond that its term is below 1e-8 of the floor.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from typing import Any
 
 import numpy as np
 import shapely
-from sklearn.neighbors import KDTree
+from scipy.spatial import cKDTree
 
 from unwan.config import CITIES
 from unwan.geo.gazetteer import Gazetteer
@@ -31,6 +32,30 @@ from unwan.resolve.match import Matcher
 from unwan.schema import ParsedAddress
 
 FLOOR = {"district": 0.03, "street": 0.02, "landmark": 0.03}
+# How far (m) a candidate's likelihood is evaluated beyond its geometry: exp(-5000/250),
+# exp(-0.5 * (400/40)**2) and the landmark shapes at 2 km are all < 1e-8 of the floor.
+REACH = {"district": 5000.0, "street": 400.0, "landmark": 2000.0}
+
+
+class Grid:
+    """A regular grid of cell centres; ``X``/``Y`` are flattened row by row."""
+
+    def __init__(self, box: tuple[float, float, float, float], cell: float) -> None:
+        x0, y0, x1, y1 = box
+        self.xs = np.arange(x0 + cell / 2, x1, cell)
+        self.ys = np.arange(y0 + cell / 2, y1, cell)
+        self.shape = (len(self.ys), len(self.xs))
+        X, Y = np.meshgrid(self.xs, self.ys)
+        self.X, self.Y = X.ravel(), Y.ravel()
+
+    def window(
+        self, bounds: tuple[float, float, float, float], pad: float
+    ) -> tuple[tuple[slice, slice], np.ndarray, np.ndarray]:
+        """Rows/columns within ``pad`` of ``bounds``, and their cell centres (2-D)."""
+        r = slice(*np.searchsorted(self.ys, [bounds[1] - pad, bounds[3] + pad], side="right"))
+        c = slice(*np.searchsorted(self.xs, [bounds[0] - pad, bounds[2] + pad], side="right"))
+        X, Y = np.meshgrid(self.xs[c], self.ys[r])
+        return (r, c), X, Y
 
 
 @dataclass
@@ -66,7 +91,6 @@ class Resolution:
     modes: list[Mode]
     evidence: list[Evidence]
     entropy: float
-    n_cells: int
     confidence: float | None = None  # calibrated, filled in by confidence.Calibrator
     grid: dict[str, Any] | None = None  # posterior on the fine grid (for clarification / heatmap)
 
@@ -109,17 +133,24 @@ class Resolver:
         self.matcher = matcher or Matcher(g)
         self.fine_cell = fine_cell
         self.diffuse_to_mean = True  # report the posterior mean when the peak is arbitrary
-        # widen the radius when the fine window misses mass (tested: too wide, off)
-        self.coarse_radius = False
         self.mean_ratio = 0.8
-        self.condition_on_district = False  # A/B: double-counts the district term, slightly worse
         self.px = g.places["x"].to_numpy()
         self.py = g.places["y"].to_numpy()
         self.salience = g.places["salience"].to_numpy()
 
     @cached_property
-    def _building_tree(self) -> KDTree:
-        return KDTree(np.column_stack([self.g.buildings["x"], self.g.buildings["y"]]))
+    def _building_tree(self) -> cKDTree:
+        return cKDTree(np.column_stack([self.g.buildings["x"], self.g.buildings["y"]]))
+
+    @cached_property
+    def _district_geoms(self) -> dict[int, Any]:
+        """District polygons, prepared (fast point-in-polygon tests)."""
+        out = {}
+        for i, geom in self.g.districts["geom_xy"].items():
+            geom = shapely.from_wkb(shapely.to_wkb(geom))  # a copy: preparing mutates
+            shapely.prepare(geom)
+            out[int(i)] = geom
+        return out
 
     @cached_property
     def city_xy(self) -> tuple[float, float, float, float]:
@@ -154,7 +185,6 @@ class Resolver:
                 ][:10]
             ev.append(e)
         near = None
-        dist_ev = next((e for e in ev if e.kind == "district" and e.candidates), None)
         if dist_ids:
             d = self.g.districts.loc[dist_ids[0]]
             near = (float(d["x"]), float(d["y"]), 2500.0 + 1000 * float(np.sqrt(d["area_km2"])))
@@ -165,11 +195,6 @@ class Resolver:
                 w = _weights([m.score for m in ms], 4.0) * (
                     0.5 + self.salience[[m.index for m in ms]]
                 )
-                if self.condition_on_district and dist_ev is not None:
-                    # P(branch | district): a branch outside the stated district is unlikely
-                    w = w * self._district_factor(
-                        dist_ev, self.px[[m.index for m in ms]], self.py[[m.index for m in ms]]
-                    )
                 w = w / w.sum()
                 order = np.argsort(-w)
                 e.candidates = [
@@ -185,78 +210,73 @@ class Resolver:
 
     # -- likelihood terms ----------------------------------------------------------------
 
-    def _prior(self, X: np.ndarray, Y: np.ndarray, radius: float) -> np.ndarray:
-        # Weak prior: it only has to rule out empty land, not prefer dense blocks.
-        counts = self._building_tree.query_radius(
-            np.column_stack([X, Y]), r=radius, count_only=True
+    def _prior(self, grid: Grid, radius: float) -> np.ndarray:
+        # Weak prior: it only has to rule out empty land, not prefer dense blocks. Counts are
+        # capped at 3, so the 3 nearest buildings within the radius are enough.
+        d, _ = self._building_tree.query(
+            np.column_stack([grid.X, grid.Y]), k=3, distance_upper_bound=radius, workers=-1
         )
-        return 0.5 * np.log(0.25 + np.minimum(counts, 3))
+        counts = np.isfinite(d).sum(axis=1)
+        return (0.5 * np.log(0.25 + counts)).reshape(grid.shape)
 
-    def _district_factor(self, dist_ev: Evidence, x: np.ndarray, y: np.ndarray) -> np.ndarray:
-        """How compatible points are with the district evidence (same shape as its term)."""
-        L = np.zeros(len(x))
-        pts = shapely.points(x, y)
-        for idx, w, _ in dist_ev.candidates:
-            poly = self.g.districts.at[idx, "geom_xy"]
-            inside = shapely.contains_xy(poly, x, y)
-            d = np.where(inside, 0.0, shapely.distance(poly, pts))
-            L += w * np.exp(-d / 250.0)
-        return FLOOR["district"] + L
-
-    def _term(self, e: Evidence, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
-        L = np.zeros_like(X)
-        pts = shapely.points(X, Y)
-        if e.kind == "district":
-            for idx, w, _ in e.candidates:
-                poly = self.g.districts.at[idx, "geom_xy"]
-                inside = shapely.contains_xy(poly, X, Y)
-                d = np.where(inside, 0.0, shapely.distance(poly, pts))
-                L += w * np.exp(-d / 250.0)
-            return np.log(FLOOR["district"] + L)
-        if e.kind == "street":
-            for idx, w, _ in e.candidates:
-                d = shapely.distance(self.g.streets.at[idx, "geom_xy"], pts)
-                L += w * np.exp(-0.5 * (d / 40.0) ** 2)
-            return np.log(FLOOR["street"] + L)
+    def _term(self, e: Evidence, grid: Grid) -> np.ndarray:
         if e.kind == "pin":
             x, y = map(float, e.candidates[0][2].split(","))
-            d = np.hypot(X - x, Y - y)
+            d = np.hypot(grid.X - x, grid.Y - y).reshape(grid.shape)
             return np.log(0.15 + np.exp(-0.5 * (d / 70.0) ** 2))
+        L = np.zeros(grid.shape)
         for idx, w, _ in e.candidates:
-            L += w * self._relation(idx, e.relation or "near", X, Y)
-        return np.log(FLOOR["landmark"] + L)
+            if e.kind == "landmark":
+                lx, ly = self.px[idx], self.py[idx]
+                win, X, Y = grid.window((lx, ly, lx, ly), REACH["landmark"])
+                L[win] += w * self._relation(idx, e.relation or "near", X, Y)
+                continue
+            if e.kind == "district":
+                geom = self._district_geoms[idx]
+            else:
+                geom = self.g.streets.at[idx, "geom_xy"]
+            win, X, Y = grid.window(shapely.bounds(geom), REACH[e.kind])
+            if e.kind == "district":
+                # 1 inside the polygon, decaying with the distance outside it
+                d = np.zeros(X.shape)
+                out = ~shapely.contains_xy(geom, X, Y)
+                d[out] = shapely.distance(geom, shapely.points(X[out], Y[out]))
+                L[win] += w * np.exp(-d / 250.0)
+            else:
+                d = shapely.distance(geom, shapely.points(X, Y))
+                L[win] += w * np.exp(-0.5 * (d / 40.0) ** 2)
+        return np.log(FLOOR[e.kind] + L)
 
     def _relation(self, pidx: int, rel: str, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         lx, ly = self.px[pidx], self.py[pidx]
         dx, dy = X - lx, Y - ly
         d = np.hypot(dx, dy)
-        near = np.exp(-0.5 * (d / 200.0) ** 2)
         if rel == "next_to":
             return np.exp(-0.5 * (d / 45.0) ** 2)
         if rel == "corner":
             return np.exp(-0.5 * (d / 55.0) ** 2)
-        if rel in ("behind", "opposite", "after", "before"):
-            f = frontage(self.g, pidx)
-            if f is None:
-                return near
-            side = (dx * f.nx + dy * f.ny) / np.maximum(d, 1.0)
-            if rel == "behind":
-                return _sigmoid((side - 0.3) * 6) * np.exp(-0.5 * ((d - 115) / 80.0) ** 2)
-            if rel == "opposite":
-                return _sigmoid((-side - 0.1) * 6) * np.exp(-0.5 * ((d - 85) / 60.0) ** 2)
-            street = self.g.streets.at[f.street_idx, "geom_xy"]
-            ds = shapely.distance(street, shapely.points(X, Y))
-            return np.exp(-0.5 * (ds / 35.0) ** 2) * np.exp(-0.5 * ((d - 240) / 140.0) ** 2)
-        return near
+        near = np.exp(-0.5 * (d / 200.0) ** 2)
+        if rel not in ("behind", "opposite", "after", "before"):
+            return near
+        f = frontage(self.g, pidx)
+        if f is None:
+            return near
+        side = (dx * f.nx + dy * f.ny) / np.maximum(d, 1.0)
+        if rel == "behind":
+            return _sigmoid((side - 0.3) * 6) * np.exp(-0.5 * ((d - 115) / 80.0) ** 2)
+        if rel == "opposite":
+            return _sigmoid((-side - 0.1) * 6) * np.exp(-0.5 * ((d - 85) / 60.0) ** 2)
+        street = self.g.streets.at[f.street_idx, "geom_xy"]
+        ds = shapely.distance(street, shapely.points(X, Y))
+        return np.exp(-0.5 * (ds / 35.0) ** 2) * np.exp(-0.5 * ((d - 240) / 140.0) ** 2)
 
-    def log_posterior(
-        self, ev: list[Evidence], X: np.ndarray, Y: np.ndarray, prior_r: float
-    ) -> np.ndarray:
-        lp = self._prior(X, Y, prior_r)
+    def log_posterior(self, ev: list[Evidence], grid: Grid, prior_r: float) -> np.ndarray:
+        """Unnormalised log posterior over the grid cells, flattened like ``grid.X``."""
+        lp = self._prior(grid, prior_r)
         for e in ev:
             if e.matched:
-                lp = lp + self._term(e, X, Y)
-        return lp
+                lp = lp + self._term(e, grid)
+        return lp.ravel()
 
     # -- region of interest ----------------------------------------------------------------
 
@@ -283,16 +303,6 @@ class Resolver:
         cx0, cy0, cx1, cy1 = self.city_xy
         return max(x0, cx0 - 5000), max(y0, cy0 - 5000), min(x1, cx1 + 5000), min(y1, cy1 + 5000)
 
-    @staticmethod
-    def _grid(
-        box: tuple[float, float, float, float], cell: float
-    ) -> tuple[np.ndarray, np.ndarray, tuple[int, int]]:
-        x0, y0, x1, y1 = box
-        xs = np.arange(x0 + cell / 2, x1, cell)
-        ys = np.arange(y0 + cell / 2, y1, cell)
-        X, Y = np.meshgrid(xs, ys)
-        return X.ravel(), Y.ravel(), X.shape
-
     # -- main -------------------------------------------------------------------------------
 
     def resolve(
@@ -302,8 +312,9 @@ class Resolver:
         box = self._roi(ev)
         area = (box[2] - box[0]) * (box[3] - box[1])
         coarse = float(np.clip(np.sqrt(area / 40_000), 25.0, 250.0))  # at most ~40k cells
-        X, Y, _ = self._grid(box, coarse)
-        lp = self.log_posterior(ev, X, Y, prior_r=max(60.0, coarse))
+        grid = Grid(box, coarse)
+        X, Y = grid.X, grid.Y
+        lp = self.log_posterior(ev, grid, prior_r=max(60.0, coarse))
         p = np.exp(lp - lp.max())
         p /= p.sum()
         # Fine grid around the strongest coarse modes.
@@ -315,8 +326,9 @@ class Resolver:
         fbox = (mx.min() - pad, my.min() - pad, mx.max() + pad, my.max() + pad)
         farea = (fbox[2] - fbox[0]) * (fbox[3] - fbox[1])
         fine = max(self.fine_cell, float(np.sqrt(farea / 60_000)))
-        FX, FY, shape = self._grid(fbox, fine)
-        flp = self.log_posterior(ev, FX, FY, prior_r=60.0)
+        fgrid = Grid(fbox, fine)
+        FX, FY = fgrid.X, fgrid.Y
+        flp = self.log_posterior(ev, fgrid, prior_r=60.0)
         fp = np.exp(flp - flp.max())
         fp /= fp.sum()
         # How much of the coarse mass the fine window covers (for the top-mode share).
@@ -339,8 +351,6 @@ class Resolver:
         if self.diffuse_to_mean and only_area and e_mean < self.mean_ratio * e_mode:
             px_, py_ = gx, gy
             radius = self._radius(X, Y, p, px_, py_, coarse)
-        elif self.coarse_radius and covered < 0.85:
-            radius = max(radius, self._radius(X, Y, p, px_, py_, coarse))
         top_mass = float(fmodes[0][2] * covered)
         entropy = float(-(p[p > 0] * np.log(p[p > 0])).sum() / np.log(len(p)))
         lon, lat = self.g.proj.to_lonlat([px_], [py_])
@@ -360,10 +370,9 @@ class Resolver:
             out_modes,
             ev,
             entropy,
-            len(p),
         )
         if keep_grid:
-            res.grid = {"x": FX, "y": FY, "p": fp, "shape": shape, "cell": fine, "box": fbox}
+            res.grid = {"x": FX, "y": FY, "p": fp, "shape": fgrid.shape, "cell": fine, "box": fbox}
         return res
 
     @staticmethod

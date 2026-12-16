@@ -102,9 +102,9 @@ to the mean for *all* diffuse posteriors was worse (median error 265 → 358 m),
 a multi-modal posterior falls between the modes; that variant was rejected.
 
 A second rejected idea: re-weighting a brand's branches by how well each fits the stated district
-before mixing them (`Resolver.condition_on_district`). It double-counts the district term that the
+before mixing them (tested as a `Resolver` option, since removed). It double-counts the district term that the
 posterior already multiplies in, and lowered accuracy within 150 m by about one point on both sets
-(challenge 0.577 → 0.562, synthetic 0.347 → 0.337), so it is off by default. "Behind Starbucks in
+(challenge 0.577 → 0.562, synthetic 0.347 → 0.337), so it was dropped. "Behind Starbucks in
 Hittin" is genuinely ambiguous when Hittin has several Starbucks; the right answer there is a
 low confidence and a clarifying question, which is what the resolver does.
 
