@@ -11,9 +11,14 @@ any point loses nothing. Labels follow docs/annotation_guidelines.md.
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import streamlit as st
+
+# Streamlit Community Cloud installs demo/requirements.txt but not the package itself
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from common import LABEL_COLOURS, RTL_CSS, highlight, map_deck
 
 from unwan.real import REAL_FILE, from_markup, to_markup, write_rows

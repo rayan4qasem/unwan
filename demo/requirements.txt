@@ -1,0 +1,16 @@
+# Dependencies of the demo alone, for Streamlit Community Cloud (it reads this file because it
+# sits next to the entrypoint demo/app.py). Versions match uv.lock, so the committed CRF model
+# and calibrator load exactly as tested. The app imports unwan from src/ directly.
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+shapely==2.2.0
+pyproj==3.8.0
+rapidfuzz==3.14.7
+scikit-learn==1.10.0
+scipy==1.18.1
+pydantic==2.14.4
+sklearn-crfsuite==0.5.0
+python-crfsuite==0.9.12
+streamlit==1.68.0
+pydeck==0.9.4

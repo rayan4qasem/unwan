@@ -26,7 +26,6 @@ from shapely.geometry import MultiPoint, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from unwan.config import CITIES, ROOT, processed_dir, raw_dir
-from unwan.geo import official
 from unwan.geo.aliases import BRANDS, CATEGORIES, GENERIC_WORDS
 from unwan.parse.features import Lexicons
 from unwan.text.normalize import is_arabic, match_key
@@ -160,6 +159,8 @@ def build_districts(city: str, proj: Projector, source: str = "overture") -> pd.
     """District polygons: Overture outlines grown into territories, or the official ones."""
     city_poly_xy = proj.geom_to_xy(box(*CITIES[city]["bbox"]))
     if source == "official":
+        from unwan.geo import official  # build-time only; keeps httpx out of serving
+
         df = official.load(city)
         df["name_ar"] = [_clean_district(v, "ar") for v in df["name_ar"]]
         df["name_en"] = [_clean_district(v, "en") for v in df["name_en"]]
