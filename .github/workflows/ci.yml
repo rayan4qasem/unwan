@@ -20,7 +20,9 @@ jobs:
       - name: Gold set checksums
         run: sha256sum -c data/gold/CHECKSUMS.sha256
       - name: Lint
-        run: uv run ruff check src tests scripts demo
+        run: |
+          uv run ruff check src tests scripts demo
+          uv run ruff format --check src tests scripts demo
       - name: Types
         run: uv run mypy src
       - name: Tests

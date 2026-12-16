@@ -1,6 +1,7 @@
 .venv
 data/raw
 data/interim
+data/official
 data/processed/*/synth
 reports
 .git
