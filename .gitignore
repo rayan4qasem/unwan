@@ -24,3 +24,6 @@ wandb/
 .DS_Store
 .idea/
 .vscode/
+
+# Synthetic splits are regenerated in ~90 s by `make synth` (stats.json and a sample are committed)
+data/processed/*/synth/*.jsonl

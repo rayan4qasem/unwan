@@ -1,0 +1,62 @@
+{
+  "generated": 40000,
+  "after_dedupe": 38928,
+  "splits": {
+    "train": 26713,
+    "val": 6779,
+    "test": 5436
+  },
+  "districts_per_split": {
+    "train": 48,
+    "val": 10,
+    "test": 10
+  },
+  "personas": {
+    "najdi": 9540,
+    "expat_en": 7703,
+    "formal_ar": 7094,
+    "terse": 3548,
+    "mixed": 5123,
+    "hijazi": 3207,
+    "arabizi": 2713
+  },
+  "labels": {
+    "CITY": 10767,
+    "DISTRICT": 35552,
+    "STREET": 15530,
+    "SPATIAL_REL": 29929,
+    "LANDMARK": 29929,
+    "ORDINAL": 6251,
+    "SIDE": 6251,
+    "BUILDING_NO": 16839,
+    "DESCRIPTOR": 10940,
+    "INSTRUCTION": 11076,
+    "UNIT": 4900,
+    "SHORT_CODE": 2362,
+    "POSTCODE": 2019
+  },
+  "relations": {
+    "near": 20066,
+    "next_to": 670,
+    "behind": 4988,
+    "after": 1642,
+    "opposite": 1824,
+    "before": 619,
+    "corner": 120
+  },
+  "noise_ops": {
+    "alef_variants": 5972,
+    "drop_punctuation": 4195,
+    "tatweel": 1180,
+    "eastern_digits": 3210,
+    "join_proclitic": 1824,
+    "typo": 8539,
+    "random_case": 1448,
+    "ta_marbuta": 2661,
+    "ya_maqsura": 2746,
+    "emoji": 1684,
+    "diacritics": 774,
+    "stretch_letter": 946
+  },
+  "seed": 7
+}
