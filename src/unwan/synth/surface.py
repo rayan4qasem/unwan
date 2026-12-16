@@ -111,12 +111,23 @@ BUILDING_FORMS = {
     "arabizi": ["fella {v}", "3mara {b}"],
 }
 UNIT_FORMS = {
-    "ar": ["شقة {u}", "شقة رقم {u}", "الدور {fl}", "الدور الأرضي", "شقة {u} الدور {fl}"],
-    "en": ["apt {u}", "flat {u}", "apartment {u}", "{fle} floor", "ground floor"],
-    "arabizi": ["sh8a {u}"],
+    "ar": [
+        "شقة {u}",
+        "شقة رقم {u}",
+        "الدور {fl}",
+        "الدور الأرضي",
+        "الدور العلوي",
+        "الملحق",
+        "الملحق العلوي",
+        "شقة {u}|الدور {fl}",  # "|" separates two UNIT spans: "شقة 4 الدور الثاني"
+        "الدور {fl}|شقة {u}",
+    ],
+    "en": ["apt {u}", "flat {u}", "apartment {u}", "{fle} floor", "ground floor", "upper floor"],
+    "arabizi": ["sh8a {u}", "el door {fla}"],
 }
 FLOORS_AR = ["الأول", "الثاني", "الثالث"]
 FLOORS_EN = ["1st", "2nd", "3rd", "first", "second"]
+FLOORS_ARABIZI = ["el awal", "el thani", "thani", "thalith"]
 
 DESCRIPTORS = {
     "ar": [
@@ -133,6 +144,26 @@ DESCRIPTORS = {
         "عمارة جديدة",
         "بيت شعبي",
         "الباب الخشب",
+        "استراحة خاصة",
+        "مجمع سكني",
+        "مجمع فلل",
+        "قصر أفراح",
+        "دوبلكس",
+        "فيلا دوبلكس",
+        "البيت اللي على الزاوية",
+        "آخر بيت في الشارع",
+        "عمارة تحت الإنشاء",
+        "مدخل الخدمة",
+        "البوابة الرئيسية",
+        "البوابة رقم 2",
+        "الجهة الشرقية",
+        "طرف الحي",
+        "سكن العمال",
+        "سور أبيض",
+        "الملحق الخارجي",
+        "عمارة ثلاث أدوار",
+        "البيت الرمادي",
+        "الباب الأسود الكبير",
     ],
     "en": [
         "black gate",
@@ -143,8 +174,18 @@ DESCRIPTORS = {
         "big gate",
         "new building",
         "green metal door",
+        "side entrance",
+        "service gate",
+        "corner house",
+        "last house on the street",
+        "residential compound",
+        "staff housing",
+        "duplex",
+        "grey building",
+        "gate 2",
+        "under construction",
     ],
-    "arabizi": ["el bab aswad", "bawaba sawda"],
+    "arabizi": ["el bab aswad", "bawaba sawda", "el bait el abyadh", "mojama3 skni", "este7a"],
 }
 INSTRUCTIONS = {
     "ar": [
@@ -179,11 +220,22 @@ SHORT_CODE_CUES = {
     "en": ["short address", "code", ""],
     "arabizi": ["el code", ""],
 }
+# Cues written *inside* the POSTCODE span ("ص ب 14321") and labels written before it.
 POSTCODE_CUES = {
-    "ar": ["الرمز البريدي", "ص.ب", ""],
-    "en": ["postal code", "zip", ""],
+    "ar": ["ص ب", "ص.ب", "ص. ب", "", ""],
+    "en": ["zip", "P.O. Box", "", ""],
     "arabizi": ["zip", ""],
 }
+POSTCODE_LABELS = {"ar": ["الرمز البريدي", ""], "en": ["postal code", ""], "arabizi": [""]}
+# Unlabelled words people add right after a landmark ("ورا كودو بشوي").
+LANDMARK_TRAILERS = {
+    "ar": ["بشوي", "شوي", "على طول", "بالضبط", "بعده بشوي", "تقريبا"],
+    "en": ["a bit", "roughly", "exactly", "a little further"],
+    "arabizi": ["shwy", "b shwy", "tamaman"],
+}
+# Two landmarks under one relation: "قريب هرفي والنهدي". Arabic "و" is attached to a word with
+# the article (the tokenizer splits it off again), and written apart otherwise.
+LANDMARK_AND = {"ar": [" و"], "en": [" and ", " & "], "arabizi": [" w ", " and "]}
 FILLERS_START = {
     "ar": ["", "", "", "البيت ", "بيتنا ", "العنوان: ", "السلام عليكم، ", "يا كابتن "],
     "en": ["", "", "", "Address: ", "hi, ", "my house is "],

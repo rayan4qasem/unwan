@@ -33,6 +33,7 @@ def _init(parsers: list[str], calibrator: str | None) -> None:
     from unwan.geo.gazetteer import Gazetteer
     from unwan.parse.features import Lexicons
     from unwan.resolve.fusion import Resolver
+    from unwan.service import load_parser
 
     g = Gazetteer.load()
     _W["g"] = g
@@ -40,16 +41,7 @@ def _init(parsers: list[str], calibrator: str | None) -> None:
     _W["clarifier"] = Clarifier(_W["r"])
     _W["cal"] = Calibrator.load(Path(calibrator)) if calibrator else Calibrator()
     lex = Lexicons.load()
-    _W["parsers"] = {}
-    for name in parsers:
-        if name == "crf":
-            from unwan.parse.crf import CRFParser
-
-            _W["parsers"][name] = CRFParser.load(MODELS / "crf.pkl", lex)
-        elif name == "bilstm_crf":
-            from unwan.parse.neural import NeuralParser
-
-            _W["parsers"][name] = NeuralParser.load(MODELS / "bilstm_crf", lex)
+    _W["parsers"] = {name: load_parser(name, lex) for name in parsers}
 
 
 def _one(args: tuple[dict[str, Any], str, bool]) -> dict[str, Any]:
@@ -88,29 +80,21 @@ def _one(args: tuple[dict[str, Any], str, bool]) -> dict[str, Any]:
     }
     if clarify:
         cl = _W["clarifier"]
-        out["asked"] = False
-        out["error_after"] = err
-        out["after_xy"] = [res.x, res.y]
-        out["error_after2"] = err
-        if cl.should_ask(res):
+        q = cl.best_question(res) if cl.should_ask(res) else None
+        out.update(asked=q is not None, after_xy=[res.x, res.y])
+        errs = [err]
+        for k in range(2):  # up to two yes/no questions, answered truthfully
+            if q is None:
+                break
+            ans = cl.simulate_answer(q, tx, ty)
+            x, y, _ = cl.update(res, q, ans)  # updates the posterior grid in place
+            errs.append(float(np.hypot(x - tx, y - ty)))
+            if k == 0:
+                out.update(question=q.text_en, question_ar=q.text_ar, answer_yes=ans)
+                out["after_xy"] = [x, y]
             q = cl.best_question(res)
-            if q is not None:
-                ans = cl.simulate_answer(q, tx, ty)
-                x, y, _ = cl.update(res, q, ans)
-                out.update(
-                    asked=True,
-                    question=q.text_en,
-                    question_ar=q.text_ar,
-                    answer_yes=ans,
-                    error_after=float(np.hypot(x - tx, y - ty)),
-                    after_xy=[x, y],
-                    error_after2=float(np.hypot(x - tx, y - ty)),
-                )
-                # a second question, on the updated posterior (the grid was updated in place)
-                q2 = cl.best_question(res)
-                if q2 is not None:
-                    x2, y2, _ = cl.update(res, q2, cl.simulate_answer(q2, tx, ty))
-                    out["error_after2"] = float(np.hypot(x2 - tx, y2 - ty))
+        errs += [errs[-1]] * (3 - len(errs))
+        out["error_after"], out["error_after2"] = errs[1], errs[2]
     return out
 
 
@@ -200,7 +184,7 @@ def main() -> None:
     ap.add_argument("--n-test", type=int, default=800)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--parsers", nargs="+", default=["crf", "bilstm_crf"])
-    ap.add_argument("--primary", default="bilstm_crf")
+    ap.add_argument("--primary", default="crf", help="parses used for calibration + questions")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     rng = random.Random(0)

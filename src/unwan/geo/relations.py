@@ -42,8 +42,6 @@ LIMITS = {
 @dataclass(frozen=True)
 class Frontage:
     street_idx: int
-    fx: float  # nearest point on the street to the landmark
-    fy: float
     nx: float  # unit normal pointing from the street towards the landmark
     ny: float
 
@@ -71,7 +69,7 @@ def _frontage(g: Gazetteer, place_idx: int) -> Frontage | None:
     norm = float(np.hypot(vx, vy))
     if norm < 1.0:
         return None
-    return Frontage(sidx, near.x, near.y, vx / norm, vy / norm)
+    return Frontage(sidx, vx / norm, vy / norm)
 
 
 def valid_relations(g: Gazetteer, px: float, py: float, place_idx: int) -> dict[str, int | None]:

@@ -64,6 +64,11 @@ class TestNormalize:
 
 
 class TestMatchKey:
+    @given(st.text(max_size=40))
+    def test_same_steps_as_normalize(self, s: str) -> None:
+        # match_key skips normalize's offset bookkeeping; it must still start from its text
+        assert match_key(s) == match_key(normalize(s).text)
+
     def test_article_and_ta_marbuta(self) -> None:
         assert match_key("مسجد الراجحي") == match_key("مسجد راجحى")
         assert match_key("مدرسة") == match_key("مدرسه")
@@ -81,8 +86,12 @@ class TestTokenize:
         assert toks("وجنب مسجد") == ["و", "جنب", "مسجد"]
         assert toks("بشارع التخصصي") == ["ب", "شارع", "التخصصي"]
 
+    def test_and_before_article(self) -> None:
+        assert toks("هرفي والنهدي") == ["هرفي", "و", "النهدي"]
+
     def test_no_false_split(self) -> None:
         assert toks("بنده بعد ورا") == ["بنده", "بعد", "ورا"]
+        assert toks("وادي الحال") == ["وادي", "الحال"]
 
     def test_punctuation_and_numbers(self) -> None:
         assert toks("فيلا 12, الدور 2") == ["فيلا", "12", ",", "الدور", "2"]

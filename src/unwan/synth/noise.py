@@ -49,10 +49,6 @@ def _inside_span(spans: list[Span], a: int, b: int) -> bool:
     return any(s.start <= a and b <= s.end for s in spans)
 
 
-def _boundary_ok(spans: list[Span], pos: int) -> bool:
-    return all(pos not in (s.start, s.end) for s in spans)
-
-
 Op = Callable[[str, list[Span], random.Random], tuple[str, list[Span]]]
 
 

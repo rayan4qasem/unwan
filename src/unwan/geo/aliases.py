@@ -78,3 +78,9 @@ CATEGORIES: dict[str, tuple[str, str, str, float]] = {
     "shopping": ("store", "محل", "store", 0.3),
     "automotive_service": ("store", "ورشه", "workshop", 0.3),
 }
+
+# A category word on its own ("مسجد", "pharmacy") names no particular place, so it is never a
+# landmark name (annotation rule 4).
+GENERIC_WORDS: frozenset[str] = frozenset(
+    {"جامع", *(w for _, ar, en, _ in CATEGORIES.values() for w in (ar, en) if w)}
+)

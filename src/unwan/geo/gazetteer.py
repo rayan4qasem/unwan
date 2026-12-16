@@ -27,7 +27,7 @@ from shapely.geometry.base import BaseGeometry
 
 from unwan.config import CITIES, ROOT, processed_dir, raw_dir
 from unwan.geo import official
-from unwan.geo.aliases import BRANDS, CATEGORIES
+from unwan.geo.aliases import BRANDS, CATEGORIES, GENERIC_WORDS
 from unwan.parse.features import Lexicons
 from unwan.text.normalize import is_arabic, match_key
 
@@ -368,10 +368,15 @@ def _place_aliases(r: Any) -> list[str]:
         names.add(f"{head_ar} {name_ar}")
     if r.category == "mosque" and name_ar:
         base = re.sub(r"^(?:مسجد|جامع)\s*", "", name_ar)
-        names.update({f"مسجد {base}", f"جامع {base}"})
+        if base:
+            names.update({f"مسجد {base}", f"جامع {base}"})
     if head_en and name_en and head_en not in name_en.lower():
         names.add(f"{name_en} {head_en}")
-    return sorted(names)
+    clean = {" ".join(n.split()) for n in names}
+    return sorted(n for n in clean if n and match_key(n) not in _GENERIC_KEYS)
+
+
+_GENERIC_KEYS = {match_key(w) for w in GENERIC_WORDS}
 
 
 def build_streets(city: str, proj: Projector, districts_xy: list[BaseGeometry]) -> pd.DataFrame:

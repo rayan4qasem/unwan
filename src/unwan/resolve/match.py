@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 from rapidfuzz import fuzz, process
 
+from unwan.geo.aliases import GENERIC_WORDS
 from unwan.geo.gazetteer import Gazetteer
 from unwan.text.lexicon import arabizi_to_arabic, looks_like_arabizi
 from unwan.text.normalize import is_arabic, match_key
@@ -26,21 +27,7 @@ _DISTRICT_WORDS = re.compile(
 _STREET_WORDS = re.compile(
     r"^(?:شارع|طريق|ش|ط|street|st|road|rd|share3)\s+|\s+(?:street|st|road|rd|avenue|ave)$"
 )
-_GENERIC_LANDMARK = {
-    "مسجد",
-    "جامع",
-    "صيدليه",
-    "مدرسه",
-    "مستشفي",
-    "مطعم",
-    "كافيه",
-    "mosque",
-    "pharmacy",
-    "school",
-    "hospital",
-    "restaurant",
-    "cafe",
-}
+_GENERIC_LANDMARK = {match_key(w) for w in GENERIC_WORDS}
 
 
 @dataclass(frozen=True)

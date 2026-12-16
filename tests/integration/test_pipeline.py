@@ -45,3 +45,19 @@ def test_clarify_round_trip(engine) -> None:  # type: ignore[no-untyped-def]
     if "clarify" in out:
         upd = engine.answer(out["clarify"]["session_id"], yes=True)
         assert "lon" in upd and upd["radius_m"] > 0
+
+
+def test_generator_spans_survive_tokenization() -> None:
+    from unwan.geo.gazetteer import Gazetteer
+    from unwan.parse.bio import bio_to_spans, spans_to_bio, tokenize_raw
+    from unwan.synth.generator import Generator
+
+    gen = Generator(Gazetteer.load(), seed=1)
+    examples = [e for e in (gen.example(i) for i in range(300)) if e is not None]
+    for ex in examples:  # no noise: every generated span must map onto whole tokens
+        tk = tokenize_raw(ex.text)
+        back = bio_to_spans(tk, spans_to_bio(tk, ex.spans))
+        assert {(s.start, s.end, s.label) for s in back} == {
+            (s.start, s.end, s.label) for s in ex.spans
+        }, ex.text
+    assert not any("|" in e.text for e in examples)  # the two-unit marker never leaks

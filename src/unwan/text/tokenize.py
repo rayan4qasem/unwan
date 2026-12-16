@@ -2,7 +2,8 @@
 
 Splits on whitespace and punctuation, keeps numbers and Latin words whole, and separates a
 one-letter Arabic proclitic (و "and", ب "in/at", ل "to", ف "then") from a following address
-word: ``"وجنب"`` -> ``"و" "جنب"``, ``"بشارع"`` -> ``"ب" "شارع"``. That way entity spans in the
+word: ``"وجنب"`` -> ``"و" "جنب"``, ``"بشارع"`` -> ``"ب" "شارع"``, and "and" from a word with the
+article: ``"والنهدي"`` -> ``"و" "النهدي"``. That way entity spans in the
 training data always start and end on token boundaries.
 """
 
@@ -29,10 +30,6 @@ class Token:
     text: str
     start: int
     end: int
-
-    @property
-    def is_punct(self) -> bool:
-        return len(self.text) == 1 and not self.text.isalnum()
 
 
 def tokenize(text: str) -> list[Token]:
@@ -61,7 +58,8 @@ def tokenize(text: str) -> list[Token]:
 def _split_proclitic(word: str, start: int) -> list[Token]:
     if len(word) > 2 and word[0] in _PROCLITICS:
         rest = word[1:]
-        if rest in PROCLITIC_HOSTS:
+        # "والنهدي" is "and" + "النهدي": before the article و is almost always "and"
+        if rest in PROCLITIC_HOSTS or (word[0] == "و" and rest.startswith("ال") and len(rest) > 4):
             return [Token(word[0], start, start + 1), Token(rest, start + 1, start + len(word))]
         # two proclitics: "وب" + host  (e.g. "وبجانب")
         if len(word) > 3 and word[1] in _PROCLITICS and word[2:] in PROCLITIC_HOSTS:

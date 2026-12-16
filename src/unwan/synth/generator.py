@@ -14,6 +14,7 @@ Because the generator writes every entity itself, the character spans are exact.
 from __future__ import annotations
 
 import random
+import re
 import string
 from dataclasses import dataclass, field
 from typing import Any
@@ -83,7 +84,9 @@ class Generator:
         has_name = places["name_ar"].notna() | places["name_en"].notna()
         # Very short names ("قد") cannot identify anything and make poor landmarks.
         too_short = places["name_ar"].fillna("").str.fullmatch(r"\S{1,2}")
-        self.landmark_ok = (has_name & (places["salience"] >= 0.3) & ~too_short).to_numpy().copy()
+        has_alias = places["aliases"].map(len) > 0  # a bare "مسجد" has none
+        ok = has_name & has_alias & (places["salience"] >= 0.3) & ~too_short
+        self.landmark_ok = ok.to_numpy().copy()
 
     # -- context ------------------------------------------------------------------------
 
@@ -116,8 +119,13 @@ class Generator:
         if script == "en":
             return en or ar
         if script == "arabizi":
-            return en.lower() if en else None
+            return self._arabizi(en) if en else None
         return ar or en
+
+    def _arabizi(self, en: str) -> str:
+        """Lower-cased, with the article as people type it: al / el / il ("7ay el malqa")."""
+        art = self.rng.choices(["al ", "el ", "il ", "al-", "el-"], [0.45, 0.35, 0.08, 0.06, 0.06])
+        return re.sub(r"\b(?:(?:al|el|ar)[- ]|(?:an|as|ad|at|ash|az)-)(?=\w)", art[0], en.lower())
 
     def _landmark_surface(self, pidx: int, script: str) -> str:
         row = self.g.places.iloc[pidx]
@@ -130,7 +138,7 @@ class Generator:
             name = " ".join(words[: self.rng.randint(2, 3)])
         if script == "arabizi" and is_arabic(name):
             en = _str(row["name_en"])
-            name = en.lower() if en else name
+            name = self._arabizi(en) if en else name
         elif script == "en" and not is_arabic(name) and self.rng.random() < 0.3:
             name = name.lower()
         return name
@@ -157,29 +165,31 @@ class Generator:
             form = "{n} st" if self.rng.random() < 0.5 else "{n} street"
         return [(form.format(n=name, k=row["kind"]), "STREET")]
 
-    def clue(self, pidx: int, rel: str, sidx: int | None, persona: str, script: str) -> Segs:
+    def clue(self, pidxs: list[int], rel: str, sidx: int | None, persona: str, script: str) -> Segs:
+        """One relation and its landmark(s): "ورا كودو", "قريب هرفي والنهدي"."""
         rel_forms = S.RELATIONS.get(persona) or S.RELATIONS["najdi"]
         if script == "en":
             rel_forms = S.RELATIONS["expat_en"]
         elif script == "arabizi":
             rel_forms = S.RELATIONS["arabizi"]
-        segs: Segs = [
-            (self.rng.choice(rel_forms[rel]), "SPATIAL_REL"),
-            (" ", None),
-            (self._landmark_surface(pidx, script), "LANDMARK"),
-        ]
-        if (
-            sidx is not None
-            and rel in ("after", "before", "opposite", "corner")
-            and self.rng.random() < 0.55
-        ):
-            key = script if script in ("en", "arabizi") else "ar"
+        key = script if script in ("en", "arabizi") else "ar"
+        segs: Segs = [(self.rng.choice(rel_forms[rel]), "SPATIAL_REL"), (" ", None)]
+        for n, pidx in enumerate(pidxs):
+            name = self._landmark_surface(pidx, script)
+            if n:
+                join = self.rng.choice(S.LANDMARK_AND[key])
+                segs.append((join if name.startswith("ال") else join.rstrip() + " ", None))
+            segs.append((name, "LANDMARK"))
+        on_street = rel in ("after", "before", "opposite", "corner") and len(pidxs) == 1
+        if sidx is not None and on_street and self.rng.random() < 0.55:  # "... على شارع X"
             st = self.street(sidx, key)
             join = self.rng.choice(S.STREET_JOIN[key])
             if join == "ب" and st[0][0].startswith(("شارع", "طريق")):
                 segs += [(" ب", None), *st]
             else:
                 segs += [(f" {'على' if join == 'ب' else join} ", None), *st]
+        if self.rng.random() < 0.08:
+            segs.append((" " + self.rng.choice(S.LANDMARK_TRAILERS[key]), None))
         return segs
 
     def ordinal_side(self, script: str) -> Segs:
@@ -220,17 +230,14 @@ class Generator:
 
     def unit(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
-        form = self.rng.choice(S.UNIT_FORMS[key])
-        return [
-            (
-                form.format(
-                    u=self.rng.randint(1, 30),
-                    fl=self.rng.choice(S.FLOORS_AR),
-                    fle=self.rng.choice(S.FLOORS_EN),
-                ),
-                "UNIT",
-            )
-        ]
+        form = self.rng.choice(S.UNIT_FORMS[key]).format(
+            u=self.rng.randint(1, 30),
+            fl=self.rng.choice(S.FLOORS_AR),
+            fle=self.rng.choice(S.FLOORS_EN),
+            fla=self.rng.choice(S.FLOORS_ARABIZI),
+        )
+        first, _, second = form.partition("|")
+        return [(first, "UNIT")] + ([(" ", None), (second, "UNIT")] if second else [])
 
     def short_code(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
@@ -243,9 +250,11 @@ class Generator:
 
     def postcode(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
+        label = self.rng.choice(S.POSTCODE_LABELS[key])
         cue = self.rng.choice(S.POSTCODE_CUES[key])
-        return ([(cue + " ", None)] if cue else []) + [
-            (f"1{self.rng.randint(1000, 4999)}", "POSTCODE")
+        code = f"{cue} " if cue else ""
+        return ([(label + " ", None)] if label else []) + [
+            (f"{code}1{self.rng.randint(1000, 4999)}", "POSTCODE")
         ]
 
     def simple(self, table: dict[str, list[str]], label: str, script: str) -> Segs:
@@ -284,6 +293,7 @@ class Generator:
             truth_streets.append(sidx)
         n_clues = rng.choices([0, 1, 2], weights=[0.22, 0.58, 0.2])[0] if options else 0
         used: set[int] = set()
+        sal = self.g.places["salience"].to_numpy()
         for _ in range(n_clues):
             pool = [o for o in options if o[0] not in used]
             if not pool:
@@ -293,22 +303,31 @@ class Generator:
             rels = sorted({o[1] for o in pool})
             rel_pick = rng.choices(rels, weights=[REL_PREFERENCE[r] for r in rels])[0]
             pool = [o for o in pool if o[1] == rel_pick]
-            sal = self.g.places["salience"].to_numpy()
-            pidx, rel, csidx = rng.choices(pool, weights=[sal[o[0]] for o in pool])[0]
-            used.add(pidx)
-            segs = self.clue(pidx, rel, csidx, persona, comp_script())
+            picks = [rng.choices(pool, weights=[sal[o[0]] for o in pool])[0]]
+            rel = picks[0][1]
+            used.add(picks[0][0])
+            # Sometimes a second landmark shares the relation: "قريب هرفي والنهدي".
+            same = [o for o in pool if o[0] not in used]
+            if n_clues == 2 and same and rng.random() < 0.3:
+                picks.append(rng.choices(same, weights=[sal[o[0]] for o in same])[0])
+                used.add(picks[1][0])
+            csidx = picks[0][2] if len(picks) == 1 else None
+            segs = self.clue([o[0] for o in picks], rel, csidx, persona, comp_script())
             if any(lab == "STREET" for _, lab in segs) and csidx is not None:
                 truth_streets.append(csidx)
             geo.append(("clue", segs))
-            px, py = float(self.g.places.at[pidx, "x"]), float(self.g.places.at[pidx, "y"])
-            truth_clues.append(
-                ClueTruth(
-                    relation=rel,
-                    place_id=self.g.places.at[pidx, "place_id"],
-                    street_id=csidx,
-                    distance_m=float(np.hypot(px - x, py - y)),
+            for pidx, _, psidx in picks:
+                px, py = float(self.g.places.at[pidx, "x"]), float(self.g.places.at[pidx, "y"])
+                truth_clues.append(
+                    ClueTruth(
+                        relation=rel,
+                        place_id=self.g.places.at[pidx, "place_id"],
+                        street_id=psidx,
+                        distance_m=float(np.hypot(px - x, py - y)),
+                    )
                 )
-            )
+            if len(picks) == 2:
+                break
         if not geo:
             geo.append(("district", self.district(did, comp_script())))
 

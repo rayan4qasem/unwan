@@ -31,6 +31,10 @@ log = logging.getLogger(__name__)
 
 
 def load_parser(name: str, lex: Lexicons | None) -> Parser:
+    from unwan.parse.rules import RuleParser
+
+    if name == "rules":
+        return RuleParser(lex)
     if name == "bilstm_crf" and (MODELS / "bilstm_crf" / "model.pt").exists():
         from unwan.parse.neural import NeuralParser
 
@@ -39,8 +43,6 @@ def load_parser(name: str, lex: Lexicons | None) -> Parser:
         from unwan.parse.crf import CRFParser
 
         return CRFParser.load(MODELS / "crf.pkl", lex)
-    from unwan.parse.rules import RuleParser
-
     log.warning("no trained parser found in %s; using the rule baseline", MODELS)
     return RuleParser(lex)
 
@@ -50,7 +52,7 @@ class Session:
     """A resolution kept in memory so a clarifying answer can update it."""
 
     res: Resolution
-    question: Question | None
+    question: Question
     created: float = field(default_factory=time.time)
 
 
@@ -83,9 +85,12 @@ class Unwan:
         return {"text": n.text}
 
     def parse(self, text: str) -> dict[str, Any]:
+        return self._parse(text)[1]
+
+    def _parse(self, text: str) -> tuple[ParsedAddress, dict[str, Any]]:
         spans = self.parser.spans(text)
         parsed = to_structure(text, spans)
-        return {
+        return parsed, {
             "spans": [
                 {"start": s.start, "end": s.end, "label": s.label, "text": s.text_of(text)}
                 for s in spans
@@ -102,8 +107,7 @@ class Unwan:
     ) -> dict[str, Any]:
         """``pin`` is (lon, lat) from a map/WhatsApp pin, if the customer sent one."""
         t0 = time.perf_counter()
-        p = self.parse(text)
-        parsed = ParsedAddress.model_validate(p["structured"])
+        parsed, p = self._parse(text)
         pin_xy = None
         if pin is not None:
             x, y = self.g.proj.to_xy([pin[0]], [pin[1]])
@@ -126,7 +130,6 @@ class Unwan:
 
     def answer(self, session_id: str, yes: bool) -> dict[str, Any]:
         s = self.sessions.pop(session_id)
-        assert s.question is not None
         x, y, radius = self.clarifier.update(s.res, s.question, yes)
         lon, lat = self.g.proj.to_lonlat([x], [y])
         s.res.x, s.res.y, s.res.radius_m = x, y, radius
