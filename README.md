@@ -12,7 +12,7 @@ Arabic NLP · probabilistic geospatial reasoning · last-mile routing
 
 <sub>"Al Yarmouk, behind Aldrees, building 12": the district has many Aldrees stations (orange), so
 Unwan reports 8% confidence and asks one question instead of guessing. Run it with
-`uv run streamlit run demo/app.py`, or host it free on Hugging Face ([deploy/space](deploy/space/HOWTO.md)).</sub>
+`uv run streamlit run demo/app.py`, or host it free on Streamlit Community Cloud ([deploy](deploy/README.md)).</sub>
 
 </div>
 
@@ -221,7 +221,7 @@ src/unwan/
 data/gold/       challenge set (checksummed)      docs/       design, domain, guidelines, model card
 data/real/       protocol for real addresses       demo/       map demo, labelling tool
 models/          CRF, BiLSTM-CRF, calibrator       notebooks/  CAMeLBERT fine-tune on Colab
-reports/         every number in this README       deploy/     Hugging Face Space
+reports/         every number in this README       deploy/     hosting the demo
 ```
 
 ## Tech stack

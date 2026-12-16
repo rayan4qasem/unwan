@@ -1,6 +1,6 @@
-# Hugging Face Space (Docker SDK) for the Unwan demo. The Space holds only this file and
-# README.md: the code, gazetteer and models are downloaded from GitHub at build time, so
-# "Factory rebuild" in the Space settings picks up the latest commit on main.
+# The Unwan demo as a Docker image (Hugging Face Docker Space or any Docker host). The code,
+# gazetteer and models are downloaded from GitHub at build time; rebuild to pick up new commits.
+# Free hosting without Docker: Streamlit Community Cloud, see deploy/README.md.
 FROM python:3.13-slim
 RUN pip install --no-cache-dir uv && useradd -m -u 1000 user
 USER user
