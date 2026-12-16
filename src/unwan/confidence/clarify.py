@@ -124,9 +124,12 @@ class Clarifier:
             ),
             key=lambda s: -lengths[s],
         )[:max_each]
-        pts = shapely.points(X, Y)
         for s in sidx:
-            d = shapely.distance(g.streets.at[s, "geom_xy"], pts)
+            geom = g.streets.at[s, "geom_xy"]
+            bx0, by0, bx1, by1 = shapely.bounds(geom)  # beyond 450 m the match term is ~0
+            m = (bx0 - 450 < X) & (bx1 + 450 > X) & (by0 - 450 < Y) & (by1 + 450 > Y)
+            d = np.full(len(X), np.inf)
+            d[m] = shapely.distance(geom, shapely.points(X[m], Y[m]))
             yes = _soft(np.exp(-0.5 * (d / 45.0) ** 2))
             row = g.streets.loc[s]
             en = row["name_en"] if isinstance(row["name_en"], str) else row["name_ar"]
@@ -170,15 +173,8 @@ class Clarifier:
         lik = q.answer_model if answer_yes else 1 - q.answer_model
         p = res.grid["p"] * lik
         p = p / p.sum()
-        i = int(p.argmax())
-        near = np.hypot(X - X[i], Y - Y[i]) < 120
-        x, y = (
-            float(np.average(X[near], weights=p[near])),
-            float(np.average(Y[near], weights=p[near])),
-        )
-        d = np.hypot(X - x, Y - y)
-        order = np.argsort(d)
-        radius = float(d[order][np.searchsorted(np.cumsum(p[order]), 0.8)])
+        x, y = Resolver.peak(X, Y, p)
+        radius = Resolver.radius(X, Y, p, x, y, res.grid["cell"])
         res.grid["p"] = p
         return x, y, radius
 

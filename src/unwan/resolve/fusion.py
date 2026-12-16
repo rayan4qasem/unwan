@@ -335,13 +335,8 @@ class Resolver:
         inside = (fbox[0] <= X) & (fbox[2] >= X) & (fbox[1] <= Y) & (fbox[3] >= Y)
         covered = float(p[inside].sum())
         fmodes = self._modes(FX, FY, fp, sep=250.0, k=3)
-        bx, by = fmodes[0][0], fmodes[0][1]
-        near = np.hypot(FX - bx, FY - by) < 120
-        px_, py_ = (
-            float(np.average(FX[near], weights=fp[near])),
-            float(np.average(FY[near], weights=fp[near])),
-        )
-        radius = self._radius(FX, FY, fp, px_, py_, fine)
+        px_, py_ = self.peak(FX, FY, fp)
+        radius = self.radius(FX, FY, fp, px_, py_, fine)
         # A diffuse posterior (e.g. only a district is known) has an arbitrary peak: report the
         # point with the smallest expected error instead, judged on the full coarse grid.
         gx, gy = float(np.average(X, weights=p)), float(np.average(Y, weights=p))
@@ -350,7 +345,7 @@ class Resolver:
         only_area = not any(e.matched and e.kind in ("street", "landmark", "pin") for e in ev)
         if self.diffuse_to_mean and only_area and e_mean < self.mean_ratio * e_mode:
             px_, py_ = gx, gy
-            radius = self._radius(X, Y, p, px_, py_, coarse)
+            radius = self.radius(X, Y, p, px_, py_, coarse)
         top_mass = float(fmodes[0][2] * covered)
         entropy = float(-(p[p > 0] * np.log(p[p > 0])).sum() / np.log(len(p)))
         lon, lat = self.g.proj.to_lonlat([px_], [py_])
@@ -376,7 +371,16 @@ class Resolver:
         return res
 
     @staticmethod
-    def _radius(
+    def peak(X: np.ndarray, Y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
+        """The posterior's best point: its mean within 120 m of the highest cell."""
+        i = int(np.argmax(p))
+        near = np.hypot(X - X[i], Y - Y[i]) < 120
+        return float(np.average(X[near], weights=p[near])), float(
+            np.average(Y[near], weights=p[near])
+        )
+
+    @staticmethod
+    def radius(
         X: np.ndarray, Y: np.ndarray, p: np.ndarray, x: float, y: float, cell: float
     ) -> float:
         """Radius around (x, y) that holds 80% of the posterior mass."""
