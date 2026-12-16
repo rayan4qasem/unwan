@@ -13,7 +13,7 @@ import pandas as pd
 from unwan.config import processed_dir
 from unwan.geo.aliases import BRANDS
 from unwan.text import lexicon as L
-from unwan.text.lexicon import looks_like_arabizi
+from unwan.text.lexicon import LATIN_ARTICLE, looks_like_arabizi
 from unwan.text.normalize import match_key
 
 _SHORT_CODE = re.compile(r"^[a-z]{4}\d{4}$")
@@ -59,7 +59,7 @@ class Lexicons:
         for col in ("name_ar", "name_en"):
             for n in districts[col].dropna():
                 k = match_key(n)
-                lex.district_names.add(k)
+                lex.district_names.update({k, LATIN_ARTICLE.sub("", k)})  # "yarmouk" too
                 lex.district_tokens.update(k.split())
         st = Counter(
             t

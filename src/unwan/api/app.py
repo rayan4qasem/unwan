@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from unwan import __version__
 from unwan.service import Unwan
 
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Load models and build the name/geometry indexes before the first request (~3 s).

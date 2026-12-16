@@ -18,7 +18,7 @@ from rapidfuzz import fuzz, process
 
 from unwan.geo.aliases import GENERIC_WORDS
 from unwan.geo.gazetteer import Gazetteer
-from unwan.text.lexicon import arabizi_to_arabic, looks_like_arabizi
+from unwan.text.lexicon import LATIN_ARTICLE, arabizi_to_arabic, looks_like_arabizi
 from unwan.text.normalize import is_arabic, match_key
 
 _DISTRICT_WORDS = re.compile(
@@ -46,7 +46,7 @@ def _variants(mention: str, strip: re.Pattern[str] | None) -> list[str]:
         ar = " ".join(arabizi_to_arabic(t) for t in k.split())
         out.append(match_key(ar))
     if not is_arabic(k):  # "al nakheel" vs "nakheel"
-        out.append(re.sub(r"^(?:al|el|an|ar|as|ad|at|ash|az)\s+", "", k))
+        out.append(LATIN_ARTICLE.sub("", k))
     return [v for v in dict.fromkeys(out) if v]
 
 
@@ -87,7 +87,7 @@ class Matcher:
                     k = match_key(v)
                     names.append(k)
                     owners.append(i)
-                    stripped = re.sub(r"^(?:al|an|ar|as|ad|at|ash|az)\s+", "", k)
+                    stripped = LATIN_ARTICLE.sub("", k)
                     if stripped != k:
                         names.append(stripped)
                         owners.append(i)

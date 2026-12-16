@@ -77,7 +77,7 @@ DISTRICT_FORMS = {
     "arabizi": [("7ay {n}", 0.6), ("hay {n}", 0.4)],
 }
 STREET_FORMS = {
-    "ar": [("{k} {n}", 0.85), ("{n}", 0.08), ("ش {n}", 0.07)],
+    "ar": [("{k} {n}", 0.78), ("{n}", 0.15), ("ش {n}", 0.07)],  # people often drop "شارع"
     "en": [("{n} st", 0.35), ("{n} street", 0.35), ("{n} rd", 0.1), ("{n} road", 0.2)],
     "arabizi": [("share3 {n}", 0.7), ("{n} st", 0.3)],
 }

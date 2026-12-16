@@ -6,6 +6,11 @@ ya instead of alef maqsura, lower-case Latin.
 
 from __future__ import annotations
 
+import re
+
+# The Arabic article as written in Latin script ("al nakheel", "el malqa", "ar rimal").
+LATIN_ARTICLE = re.compile(r"^(?:al|el|an|ar|as|ad|at|ash|az)\s+")
+
 # canonical relation -> surface forms (Arabic MSA, Saudi dialect, English)
 RELATIONS: dict[str, list[str]] = {
     "next_to": [
