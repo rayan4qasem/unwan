@@ -13,10 +13,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
-      - name: Install (CPU torch)
-        run: uv sync --extra neural --group dev
-        env:
-          UV_TORCH_BACKEND: cpu
+      - name: Install (all extras, so mypy and the tests see every optional dependency)
+        run: uv sync --all-extras --group dev --frozen
       - name: Gold set checksums
         run: sha256sum -c data/gold/CHECKSUMS.sha256
       - name: Lint
