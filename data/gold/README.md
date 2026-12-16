@@ -18,7 +18,7 @@
 
 ## Important: who wrote it
 
-**These addresses were written by Claude (an AI assistant), not by Saudi customers.** They are
+**These addresses were written by an AI assistant, not by Saudi customers.** They are
 independent of the generator's templates, so they test generalisation to unseen phrasing, but
 they are *not* a substitute for real, human-written addresses.
 

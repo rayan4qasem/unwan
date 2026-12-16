@@ -67,7 +67,7 @@ def main() -> None:
                 street_ids=[c["street_id"]] if has_street and c["street_id"] is not None else [],
                 clues=clues,
                 split="challenge",
-                meta={"source": "challenge", "written_by": "claude (AI), see data/gold/README.md"},
+                meta={"source": "challenge", "written_by": "AI assistant, see data/gold/README.md"},
             )
         )
     n = write_jsonl(GOLD / "challenge.jsonl", out)

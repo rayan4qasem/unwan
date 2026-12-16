@@ -29,7 +29,7 @@ and research project, not a production system.
 Synthetic, generated from Overture Maps places/streets/buildings in Riyadh (see `docs/design.md`
 §3), split **by district** so test districts are unseen. A 130-address challenge set was written
 as free-form prose for building points in validation/test districts. **It was written by an AI
-assistant (Claude), not by Saudi customers**, so it measures robustness to wording the generator
+assistant, not by Saudi customers**, so it measures robustness to wording the generator
 never produced, not real-world accuracy. A human-written test set is the most important next step.
 
 ## Evaluation
