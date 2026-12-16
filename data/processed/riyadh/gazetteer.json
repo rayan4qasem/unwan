@@ -16,6 +16,7 @@
     "streets": 29983,
     "building_points": 190526
   },
+  "districts_source": "overture",
   "district_geometry_sources": {
     "polygon": 60,
     "voronoi": 8

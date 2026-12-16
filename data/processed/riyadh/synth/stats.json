@@ -1,10 +1,10 @@
 {
   "generated": 40000,
-  "after_dedupe": 38928,
+  "after_dedupe": 38986,
   "splits": {
-    "train": 26713,
-    "val": 6779,
-    "test": 5436
+    "train": 26076,
+    "val": 6896,
+    "test": 6014
   },
   "districts_per_split": {
     "train": 48,
@@ -12,51 +12,51 @@
     "test": 10
   },
   "personas": {
-    "najdi": 9540,
-    "expat_en": 7703,
-    "formal_ar": 7094,
-    "terse": 3548,
-    "mixed": 5123,
-    "hijazi": 3207,
-    "arabizi": 2713
+    "najdi": 9354,
+    "expat_en": 7950,
+    "formal_ar": 7220,
+    "mixed": 5096,
+    "terse": 3426,
+    "arabizi": 2768,
+    "hijazi": 3172
   },
   "labels": {
-    "CITY": 10767,
-    "DISTRICT": 35552,
-    "STREET": 15530,
-    "SPATIAL_REL": 29929,
-    "LANDMARK": 29929,
-    "ORDINAL": 6251,
-    "SIDE": 6251,
-    "BUILDING_NO": 16839,
-    "DESCRIPTOR": 10940,
-    "INSTRUCTION": 11076,
-    "UNIT": 4900,
-    "SHORT_CODE": 2362,
-    "POSTCODE": 2019
+    "CITY": 10817,
+    "DISTRICT": 35646,
+    "STREET": 15363,
+    "SPATIAL_REL": 28617,
+    "LANDMARK": 30632,
+    "ORDINAL": 6327,
+    "SIDE": 6327,
+    "BUILDING_NO": 16899,
+    "UNIT": 5642,
+    "DESCRIPTOR": 10960,
+    "INSTRUCTION": 10995,
+    "POSTCODE": 1922,
+    "SHORT_CODE": 2375
   },
   "relations": {
-    "near": 20066,
-    "next_to": 670,
-    "behind": 4988,
-    "after": 1642,
-    "opposite": 1824,
-    "before": 619,
-    "corner": 120
+    "behind": 4751,
+    "opposite": 1710,
+    "near": 21107,
+    "after": 1662,
+    "before": 632,
+    "next_to": 647,
+    "corner": 123
   },
   "noise_ops": {
-    "alef_variants": 5972,
-    "drop_punctuation": 4195,
-    "tatweel": 1180,
-    "eastern_digits": 3210,
-    "join_proclitic": 1824,
-    "typo": 8539,
-    "random_case": 1448,
-    "ta_marbuta": 2661,
-    "ya_maqsura": 2746,
-    "emoji": 1684,
-    "diacritics": 774,
-    "stretch_letter": 946
+    "alef_variants": 6020,
+    "typo": 8695,
+    "drop_punctuation": 4332,
+    "diacritics": 739,
+    "emoji": 1732,
+    "eastern_digits": 3156,
+    "random_case": 1494,
+    "ta_marbuta": 2594,
+    "ya_maqsura": 2838,
+    "join_proclitic": 1850,
+    "tatweel": 1131,
+    "stretch_letter": 944
   },
   "seed": 7
 }

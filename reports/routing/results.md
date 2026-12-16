@@ -1,31 +1,31 @@
 | Strategy | First-attempt success | Found without a call | Failed / 1000 | Extra min / stop | Extra km / stop | Cost SAR / 1000 |
 |---|---|---|---|---|---|---|
-| district_centre | 71.4% | 0.1% | 286.2 | 13.83 | 3.918 | 16098 |
-| best_landmark | 73.0% | 6.4% | 270.0 | 9.8 | 2.33 | 12747 |
-| customer_pin | 89.9% | 64.2% | 101.2 | 3.66 | 0.783 | 4774 |
-| unwan | 78.1% | 22.1% | 218.8 | 7.97 | 1.827 | 10353 |
-| unwan_ask | 78.4% | 25.1% | 216.2 | 9.21 | 2.376 | 11230 |
-| unwan_pin | 91.9% | 70.5% | 81.2 | 2.94 | 0.578 | 3828 |
+| district_centre | 71.3% | 0.0% | 287.5 | 14.27 | 4.095 | 16449 |
+| best_landmark | 73.0% | 5.9% | 270.0 | 9.87 | 2.358 | 12801 |
+| customer_pin | 89.9% | 64.2% | 101.2 | 3.72 | 0.806 | 4814 |
+| unwan | 76.9% | 20.9% | 231.2 | 7.94 | 1.774 | 10577 |
+| unwan_ask | 76.9% | 23.0% | 231.2 | 9.12 | 2.287 | 11466 |
+| unwan_pin | 91.4% | 69.5% | 86.2 | 2.88 | 0.535 | 3885 |
 
 One van day per scenario (VRPTW on the true points, replayed with each strategy's search time and failures):
 
 | Scenario | Served / dropped | Planned drive (min) | Strategy | Replayed drive (min) | Late stops | Failed | Last return (h) |
 |---|---|---|---|---|---|---|---|
-| normal | 60 / 0 | 596.0 | district_centre | 587.0 | 20 | 16 | 26.72 |
-| normal | 60 / 0 | 596.0 | customer_pin | 623.8 | 8 | 3 | 21.67 |
-| normal | 60 / 0 | 596.0 | unwan | 614.4 | 11 | 12 | 23.52 |
-| normal | 60 / 0 | 596.0 | unwan_pin | 621.1 | 8 | 3 | 21.8 |
-| ramadan | 60 / 0 | 594.0 | district_centre | 548.2 | 11 | 16 | 29.47 |
-| ramadan | 60 / 0 | 594.0 | customer_pin | 525.6 | 2 | 3 | 26.26 |
-| ramadan | 60 / 0 | 594.0 | unwan | 525.7 | 6 | 12 | 27.16 |
-| ramadan | 60 / 0 | 594.0 | unwan_pin | 524.7 | 2 | 3 | 26.32 |
-| summer | 53 / 7 | 604.0 | district_centre | 598.2 | 29 | 15 | 27.41 |
-| summer | 53 / 7 | 604.0 | customer_pin | 615.2 | 7 | 2 | 22.9 |
-| summer | 53 / 7 | 604.0 | unwan | 596.0 | 21 | 11 | 24.8 |
-| summer | 53 / 7 | 604.0 | unwan_pin | 621.5 | 6 | 2 | 23.21 |
-| friday | 60 / 0 | 555.0 | district_centre | 500.1 | 27 | 16 | 26.75 |
-| friday | 60 / 0 | 555.0 | customer_pin | 547.3 | 8 | 3 | 22.09 |
-| friday | 60 / 0 | 555.0 | unwan | 551.5 | 12 | 12 | 22.9 |
-| friday | 60 / 0 | 555.0 | unwan_pin | 547.3 | 8 | 3 | 22.01 |
+| normal | 60 / 0 | 653.0 | district_centre | 654.6 | 17 | 16 | 25.12 |
+| normal | 60 / 0 | 653.0 | customer_pin | 684.6 | 6 | 3 | 21.85 |
+| normal | 60 / 0 | 653.0 | unwan | 673.8 | 10 | 11 | 23.35 |
+| normal | 60 / 0 | 653.0 | unwan_pin | 684.6 | 6 | 3 | 21.82 |
+| ramadan | 60 / 0 | 655.0 | district_centre | 597.8 | 15 | 16 | 29.02 |
+| ramadan | 60 / 0 | 655.0 | customer_pin | 593.2 | 3 | 3 | 26.32 |
+| ramadan | 60 / 0 | 655.0 | unwan | 585.9 | 8 | 11 | 27.36 |
+| ramadan | 60 / 0 | 655.0 | unwan_pin | 581.6 | 2 | 3 | 26.21 |
+| summer | 52 / 8 | 659.0 | district_centre | 640.3 | 27 | 15 | 26.5 |
+| summer | 52 / 8 | 659.0 | customer_pin | 664.0 | 4 | 3 | 22.77 |
+| summer | 52 / 8 | 659.0 | unwan | 665.0 | 19 | 10 | 24.07 |
+| summer | 52 / 8 | 659.0 | unwan_pin | 673.9 | 3 | 3 | 22.56 |
+| friday | 60 / 0 | 601.0 | district_centre | 587.4 | 17 | 16 | 25.03 |
+| friday | 60 / 0 | 601.0 | customer_pin | 586.6 | 8 | 3 | 22.62 |
+| friday | 60 / 0 | 601.0 | unwan | 590.0 | 11 | 11 | 23.38 |
+| friday | 60 / 0 | 601.0 | unwan_pin | 586.6 | 8 | 3 | 22.3 |
 
 Assumptions: found_within_m = 75.0; p_customer_answers = 0.7; call_min = 3.0; wait_before_giving_up_min = 5.0; walk_search_m_per_min = 60.0; failed_attempt_cost_sar = 20.0; driver_cost_sar_per_min = 0.75; pin_model = 65% accurate (N(0, 15 m)); 25% stale or dropped elsewhere (150-2000 m off); 10% no pin (falls back to district centre)

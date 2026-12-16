@@ -4,311 +4,311 @@
   "history": [
     {
       "epoch": 1,
-      "loss": 336.29371609864756,
-      "val_f1": 0.9004,
-      "sec": 433.1511940956116
+      "loss": 341.6985481590964,
+      "val_f1": 0.8864,
+      "sec": 80.84922194480896
     },
     {
       "epoch": 2,
-      "loss": 14.670474710059352,
-      "val_f1": 0.9447,
-      "sec": 109.79314994812012
+      "loss": 18.04408224474173,
+      "val_f1": 0.9336,
+      "sec": 74.1372721195221
     },
     {
       "epoch": 3,
-      "loss": 4.388065282488242,
-      "val_f1": 0.9334,
-      "sec": 147.986097574234
+      "loss": 5.138221130473539,
+      "val_f1": 0.8986,
+      "sec": 77.79759216308594
     },
     {
       "epoch": 4,
-      "loss": 1.4784609116759384,
-      "val_f1": 0.9425,
-      "sec": 84.79283618927002
+      "loss": 1.9733233607694274,
+      "val_f1": 0.911,
+      "sec": 73.02629089355469
     }
   ],
   "test": {
     "micro": {
-      "precision": 0.9355,
-      "recall": 0.9544,
-      "f1": 0.9449,
-      "support": 25422
+      "precision": 0.9128,
+      "recall": 0.9414,
+      "f1": 0.9269,
+      "support": 27933
     },
-    "exact_match": 0.821,
-    "n": 5436,
-    "ms_per_address": 0.713,
+    "exact_match": 0.7757,
+    "n": 6014,
+    "ms_per_address": 0.529,
     "per_label": {
       "BUILDING_NO": {
-        "precision": 0.979,
-        "recall": 0.9992,
-        "f1": 0.989,
-        "support": 2381
+        "precision": 0.9811,
+        "recall": 0.9939,
+        "f1": 0.9874,
+        "support": 2608
       },
       "CITY": {
-        "precision": 0.9947,
-        "recall": 0.9901,
-        "f1": 0.9924,
-        "support": 1520
+        "precision": 0.9868,
+        "recall": 0.9914,
+        "f1": 0.9891,
+        "support": 1736
       },
       "DESCRIPTOR": {
-        "precision": 0.9888,
-        "recall": 0.996,
-        "f1": 0.9924,
-        "support": 1507
+        "precision": 0.974,
+        "recall": 0.9883,
+        "f1": 0.9811,
+        "support": 1628
       },
       "DISTRICT": {
-        "precision": 0.9288,
-        "recall": 0.8727,
-        "f1": 0.8999,
-        "support": 4989
+        "precision": 0.8921,
+        "recall": 0.8353,
+        "f1": 0.8628,
+        "support": 5494
       },
       "INSTRUCTION": {
-        "precision": 0.9877,
-        "recall": 0.9954,
-        "f1": 0.9915,
-        "support": 1530
+        "precision": 0.9869,
+        "recall": 0.9958,
+        "f1": 0.9913,
+        "support": 1667
       },
       "LANDMARK": {
-        "precision": 0.8755,
-        "recall": 0.9277,
-        "f1": 0.9008,
-        "support": 4299
+        "precision": 0.855,
+        "recall": 0.9094,
+        "f1": 0.8813,
+        "support": 4799
       },
       "ORDINAL": {
-        "precision": 0.9978,
-        "recall": 0.9956,
-        "f1": 0.9967,
-        "support": 902
+        "precision": 0.996,
+        "recall": 0.995,
+        "f1": 0.9955,
+        "support": 996
       },
       "POSTCODE": {
-        "precision": 0.9927,
-        "recall": 0.9927,
-        "f1": 0.9927,
-        "support": 275
+        "precision": 0.9396,
+        "recall": 0.9842,
+        "f1": 0.9614,
+        "support": 253
       },
       "SHORT_CODE": {
-        "precision": 0.9217,
-        "recall": 0.9474,
-        "f1": 0.9344,
-        "support": 323
+        "precision": 0.9158,
+        "recall": 0.9587,
+        "f1": 0.9367,
+        "support": 363
       },
       "SIDE": {
-        "precision": 1.0,
-        "recall": 0.9956,
-        "f1": 0.9978,
-        "support": 902
+        "precision": 0.998,
+        "recall": 1.0,
+        "f1": 0.999,
+        "support": 996
       },
       "SPATIAL_REL": {
-        "precision": 0.9914,
-        "recall": 0.9919,
-        "f1": 0.9916,
-        "support": 4299
+        "precision": 0.988,
+        "recall": 0.9924,
+        "f1": 0.9902,
+        "support": 4494
       },
       "STREET": {
-        "precision": 0.7405,
-        "recall": 0.9372,
-        "f1": 0.8273,
-        "support": 1815
+        "precision": 0.6638,
+        "recall": 0.914,
+        "f1": 0.7691,
+        "support": 2057
       },
       "UNIT": {
-        "precision": 0.9796,
-        "recall": 0.9897,
-        "f1": 0.9846,
-        "support": 680
+        "precision": 0.9778,
+        "recall": 0.9941,
+        "f1": 0.9859,
+        "support": 842
       }
     },
     "groups": {
       "noise=any": {
-        "precision": 0.9289,
-        "recall": 0.9504,
-        "f1": 0.9395,
-        "support": 12639
+        "precision": 0.9033,
+        "recall": 0.9343,
+        "f1": 0.9186,
+        "support": 14095
       },
       "noise=none": {
-        "precision": 0.9421,
-        "recall": 0.9584,
-        "f1": 0.9502,
-        "support": 12783
+        "precision": 0.9225,
+        "recall": 0.9486,
+        "f1": 0.9354,
+        "support": 13838
       },
       "noise_op=alef_variants": {
-        "precision": 0.9325,
-        "recall": 0.9505,
-        "f1": 0.9414,
-        "support": 4100
+        "precision": 0.9046,
+        "recall": 0.9328,
+        "f1": 0.9185,
+        "support": 4584
       },
       "noise_op=diacritics": {
-        "precision": 0.9294,
-        "recall": 0.953,
-        "f1": 0.9411,
-        "support": 511
+        "precision": 0.9024,
+        "recall": 0.9332,
+        "f1": 0.9176,
+        "support": 674
       },
       "noise_op=drop_punctuation": {
-        "precision": 0.9295,
-        "recall": 0.9468,
-        "f1": 0.9381,
-        "support": 3008
+        "precision": 0.8986,
+        "recall": 0.9289,
+        "f1": 0.9135,
+        "support": 3205
       },
       "noise_op=eastern_digits": {
-        "precision": 0.9255,
-        "recall": 0.947,
-        "f1": 0.9361,
-        "support": 2190
+        "precision": 0.9164,
+        "recall": 0.9419,
+        "f1": 0.929,
+        "support": 2549
       },
       "noise_op=emoji": {
-        "precision": 0.9275,
-        "recall": 0.951,
-        "f1": 0.9391,
-        "support": 1103
+        "precision": 0.9152,
+        "recall": 0.9363,
+        "f1": 0.9256,
+        "support": 1256
       },
       "noise_op=join_proclitic": {
-        "precision": 0.9367,
-        "recall": 0.9531,
-        "f1": 0.9448,
-        "support": 1428
+        "precision": 0.9035,
+        "recall": 0.9258,
+        "f1": 0.9145,
+        "support": 1739
       },
       "noise_op=random_case": {
-        "precision": 0.934,
-        "recall": 0.9572,
-        "f1": 0.9455,
-        "support": 1005
+        "precision": 0.8824,
+        "recall": 0.9255,
+        "f1": 0.9034,
+        "support": 1208
       },
       "noise_op=stretch_letter": {
-        "precision": 0.8895,
-        "recall": 0.9192,
-        "f1": 0.9041,
-        "support": 569
+        "precision": 0.882,
+        "recall": 0.9109,
+        "f1": 0.8962,
+        "support": 550
       },
       "noise_op=ta_marbuta": {
-        "precision": 0.911,
-        "recall": 0.9436,
-        "f1": 0.927,
-        "support": 1790
+        "precision": 0.8934,
+        "recall": 0.9271,
+        "f1": 0.91,
+        "support": 1935
       },
       "noise_op=tatweel": {
-        "precision": 0.9216,
-        "recall": 0.9434,
-        "f1": 0.9324,
-        "support": 760
+        "precision": 0.9011,
+        "recall": 0.9358,
+        "f1": 0.9181,
+        "support": 779
       },
       "noise_op=typo": {
-        "precision": 0.9158,
-        "recall": 0.9415,
-        "f1": 0.9285,
-        "support": 5439
+        "precision": 0.8843,
+        "recall": 0.9241,
+        "f1": 0.9038,
+        "support": 5955
       },
       "noise_op=ya_maqsura": {
-        "precision": 0.9227,
-        "recall": 0.9469,
-        "f1": 0.9347,
-        "support": 1828
+        "precision": 0.9106,
+        "recall": 0.9438,
+        "f1": 0.9269,
+        "support": 2082
       },
       "persona=arabizi": {
-        "precision": 0.9387,
-        "recall": 0.9603,
-        "f1": 0.9494,
-        "support": 1738
+        "precision": 0.9102,
+        "recall": 0.9493,
+        "f1": 0.9293,
+        "support": 1933
       },
       "persona=expat_en": {
-        "precision": 0.9297,
-        "recall": 0.9586,
-        "f1": 0.9439,
-        "support": 5094
+        "precision": 0.8871,
+        "recall": 0.9366,
+        "f1": 0.9112,
+        "support": 5979
       },
       "persona=formal_ar": {
-        "precision": 0.9337,
-        "recall": 0.953,
-        "f1": 0.9433,
-        "support": 4850
+        "precision": 0.9323,
+        "recall": 0.9532,
+        "f1": 0.9426,
+        "support": 5169
       },
       "persona=hijazi": {
-        "precision": 0.9508,
-        "recall": 0.9601,
-        "f1": 0.9554,
-        "support": 2153
+        "precision": 0.9344,
+        "recall": 0.9477,
+        "f1": 0.941,
+        "support": 2179
       },
       "persona=mixed": {
-        "precision": 0.9328,
-        "recall": 0.951,
-        "f1": 0.9418,
-        "support": 3430
+        "precision": 0.9134,
+        "recall": 0.9413,
+        "f1": 0.9271,
+        "support": 3677
       },
       "persona=najdi": {
-        "precision": 0.9401,
-        "recall": 0.9544,
-        "f1": 0.9472,
-        "support": 6446
+        "precision": 0.9215,
+        "recall": 0.9395,
+        "f1": 0.9304,
+        "support": 6937
       },
       "persona=terse": {
-        "precision": 0.9236,
-        "recall": 0.9398,
-        "f1": 0.9316,
-        "support": 1711
+        "precision": 0.8907,
+        "recall": 0.9184,
+        "f1": 0.9044,
+        "support": 2059
       }
     }
   },
   "challenge": {
     "micro": {
-      "precision": 0.7202,
-      "recall": 0.7285,
-      "f1": 0.7243,
+      "precision": 0.7127,
+      "recall": 0.7208,
+      "f1": 0.7167,
       "support": 523
     },
     "exact_match": 0.3308,
     "n": 130,
-    "ms_per_address": 0.513,
+    "ms_per_address": 0.34,
     "per_label": {
       "BUILDING_NO": {
-        "precision": 0.7778,
+        "precision": 0.8235,
         "recall": 0.875,
-        "f1": 0.8235,
+        "f1": 0.8485,
         "support": 16
       },
       "CITY": {
-        "precision": 0.6667,
-        "recall": 1.0,
-        "f1": 0.8,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
         "support": 2
       },
       "DESCRIPTOR": {
-        "precision": 0.1111,
-        "recall": 0.0588,
-        "f1": 0.0769,
+        "precision": 0.3333,
+        "recall": 0.2941,
+        "f1": 0.3125,
         "support": 17
       },
       "DISTRICT": {
-        "precision": 0.7831,
-        "recall": 0.5,
-        "f1": 0.6103,
+        "precision": 0.6889,
+        "recall": 0.4769,
+        "f1": 0.5636,
         "support": 130
       },
       "INSTRUCTION": {
-        "precision": 0.5,
-        "recall": 0.6667,
-        "f1": 0.5714,
+        "precision": 0.3333,
+        "recall": 0.5,
+        "f1": 0.4,
         "support": 6
       },
       "LANDMARK": {
-        "precision": 0.777,
-        "recall": 0.8438,
-        "f1": 0.809,
+        "precision": 0.8613,
+        "recall": 0.9219,
+        "f1": 0.8906,
         "support": 128
       },
       "ORDINAL": {
-        "precision": 0.7143,
+        "precision": 0.8333,
         "recall": 1.0,
-        "f1": 0.8333,
+        "f1": 0.9091,
         "support": 5
       },
       "POSTCODE": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "support": 1
-      },
-      "SHORT_CODE": {
         "precision": 0.5,
         "recall": 1.0,
         "f1": 0.6667,
+        "support": 1
+      },
+      "SHORT_CODE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "support": 1
       },
       "SIDE": {
@@ -318,29 +318,29 @@
         "support": 4
       },
       "SPATIAL_REL": {
-        "precision": 0.9669,
-        "recall": 0.9435,
-        "f1": 0.9551,
+        "precision": 0.9833,
+        "recall": 0.9516,
+        "f1": 0.9672,
         "support": 124
       },
       "STREET": {
-        "precision": 0.44,
-        "recall": 0.6875,
-        "f1": 0.5366,
+        "precision": 0.322,
+        "recall": 0.475,
+        "f1": 0.3838,
         "support": 80
       },
       "UNIT": {
-        "precision": 0.625,
-        "recall": 0.5556,
-        "f1": 0.5882,
+        "precision": 0.875,
+        "recall": 0.7778,
+        "f1": 0.8235,
         "support": 9
       }
     },
     "groups": {
       "persona=n/a": {
-        "precision": 0.7202,
-        "recall": 0.7285,
-        "f1": 0.7243,
+        "precision": 0.7127,
+        "recall": 0.7208,
+        "f1": 0.7167,
         "support": 523
       }
     }

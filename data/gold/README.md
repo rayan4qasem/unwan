@@ -26,6 +26,14 @@ Phase 5 of [PLAN.md](../../PLAN.md) still applies: collect 300–500 addresses w
 (no real personal data), annotate them in Label Studio with `scripts/sample_challenge_contexts.py`
 as the prompt source, and report results on that set as the headline numbers.
 
+## Later use for error analysis
+
+The set was never trained on, but in the second version its parser errors were read to find gaps
+in the generator. Some phrasing listed above is now produced by it (coordinated landmarks such as
+"قريب هرفي والنهدي", trailers such as "بشوي", two-part units, "ص ب" postcodes, street names without
+"شارع"). The exact challenge strings were not copied into the generator, but results on this set
+are now somewhat optimistic: it works partly as a development set.
+
 ## Integrity
 
 `CHECKSUMS.sha256` locks the three files. CI fails if they change without the checksums being

@@ -47,7 +47,10 @@ set written by real residents is needed to choose.
 `normalize()` removes diacritics, tatweel and invisible marks, unifies alef/ya/digit variants,
 lowercases Latin, splits digits from Arabic letters, and keeps a character offset map so every
 span found on normalized text maps back to the raw text. `match_key()` folds further (ة→ه, ال
-prefixes) for name matching only. The tokenizer splits proclitics (و، ب، ل، ف) and recognises
+prefixes) for name matching only. It runs on every gazetteer name at start-up, so it skips the
+offset bookkeeping and caches the per-character fold; a property test checks it still agrees with
+`normalize()`. The tokenizer splits proclitics (و، ب، ل، ف) before address words and "و" before
+the article ("والنهدي" → و + النهدي, so two coordinated landmarks are two spans), and recognises
 Arabizi.
 
 ## 3. Synthetic data (`unwan.synth`)
@@ -60,6 +63,12 @@ issues. Training data is generated from the map:
   after, before, near, on the corner; definitions in `geo/relations.py`, shared with the resolver).
   Render with one of seven personas (Najdi, Hijazi, formal Arabic, expat English, mixed, Arabizi,
   terse). Spans and the true coordinates are exact by construction.
+  After error analysis on the challenge set the generator also writes two landmarks under one
+  relation ("قريب هرفي والنهدي"), unlabelled words after a landmark ("بشوي"), a wider descriptor
+  and unit vocabulary, "شقة 4 الدور الثاني" as two UNIT spans and "ص ب 14321" as one POSTCODE span
+  (as the guidelines say), street names without "شارع", and the Arabizi article as al/el/il.
+  Because the challenge set guided these changes, it now works partly as a development set and
+  its numbers are optimistic.
 * **Layer B, LLM rewrites** (`synth/llm.py`, Message Batches API). Claude rewrites a template in a
   persona's voice and returns entities as substrings; rewrites are kept only if every district,
   street and landmark survives. Code and tests are in place; it was not run for the published
@@ -91,7 +100,8 @@ UNIT, SHORT_CODE, POSTCODE, DESCRIPTOR, INSTRUCTION.
 
 **Matching.** RapidFuzz over aliases: districts (WRatio ≥ 72), streets (≥ 80, boosted inside the
 stated district), places (≥ 78, boosted near the district, generic heads like "مسجد" alone
-excluded). Arabizi mentions are transliterated first.
+excluded). Arabizi mentions are transliterated first. Scoring runs over all cores (`rapidfuzz.process.cdist`, with the
+same hits and order as `process.extract`) and is cached per query.
 
 **Fusion.** A log-posterior over a metric grid (UTM 38N):
 
@@ -104,6 +114,13 @@ the truth. Relation likelihoods use the same geometry as the generator: "behind"
 across that street; "after/before" lie along the frontage street; and so on. The grid is solved
 coarse (≤ 40k cells) and then fine (≥ 15 m) around the top modes. Output: the weighted mean
 near the arg-max, the radius holding 80% of the mass, and up to three modes.
+
+**Speed.** Each candidate is evaluated only in a window of the grid around it (5 km for a district,
+400 m for a street, 2 km for a landmark), beyond which its term is under 1e-8 of the floor; points
+inside a district polygon skip the distance computation; the capped building count is a 3-nearest
+query in a cKDTree. Together with the matcher changes this took resolution from 0.47 to 0.15 s per
+address on the challenge set (one core), and Matcher start-up from ~23 s to under 3 s, with every
+output unchanged (checked address by address before and after).
 
 When the address names only an area (district, no street or landmark), the posterior is flat and
 its peak is arbitrary; the resolver then reports the posterior mean (if its expected error is at

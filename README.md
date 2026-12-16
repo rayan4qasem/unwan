@@ -46,7 +46,7 @@ $ unwan resolve "حي اليرموك ورا الدريس، عمارة 12 الد�
 ```
 ```jsonc
 {
-  "lon": 46.7589, "lat": 24.8006, "radius_m": 1091.1, "confidence": 0.15,
+  "lon": 46.7589, "lat": 24.8006, "radius_m": 1091.1, "confidence": 0.08,
   "district": {"name_ar": "اليرموك", "name_en": "Al Yarmouk"},
   "evidence": [{"kind": "district", "mention": "حي اليرموك", …},
                {"kind": "landmark", "mention": "الدريس", "relation": "behind", …}],
@@ -88,51 +88,54 @@ Details and every design decision are in **[docs/design.md](docs/design.md)**.
 
 All numbers come from `make eval`. Two test sets:
 
-- **Synthetic test:** 5,436 addresses (800 sampled for resolution) in 10 districts held out from training.
-- **Challenge set:** 130 free-form addresses for real buildings in held-out districts, written to differ from the templates. ⚠️ They were written by an AI assistant, not by Saudi customers ([data/gold/README.md](data/gold/README.md)), so they test robustness to unseen phrasing, not real-world accuracy.
+- **Synthetic test:** 6,014 addresses (800 sampled for resolution) in 10 districts held out from training.
+- **Challenge set:** 130 free-form addresses for real buildings in held-out districts, written to differ from the templates. ⚠️ They were written by an AI assistant, not by Saudi customers ([data/gold/README.md](data/gold/README.md)), so they test robustness to unseen phrasing, not real-world accuracy. Its errors also guided the second version of the generator, so treat it as partly a development set.
 
 ### Parsing (span micro-F1)
 
 | Parser | Synthetic test | Challenge | Challenge exact match | ms / address |
 |---|---|---|---|---|
-| Rules + gazetteer | 0.797 | 0.801 | 0.28 | 0.2 |
-| **CRF** | 0.993 | **0.925** | **0.77** | 0.3 |
-| BiLSTM-CRF (3 seeds) | **0.995** | 0.920 ± 0.004 | 0.75 | 0.7 |
-| Transformer from scratch (4-layer BERT, 4 epochs) | 0.945 | 0.724 | 0.33 | 0.5 |
+| Rules + gazetteer | 0.775 | 0.810 | 0.29 | 0.08 |
+| **CRF** | **0.992** | 0.939 | **0.83** | 0.2 |
+| BiLSTM-CRF (3 seeds) | **0.992** ± 0.001 | **0.942** ± 0.003 | **0.83** | 0.4 |
+| Transformer from scratch (4-layer BERT, 4 epochs) | 0.927 | 0.717 | 0.33 | 0.3 |
 
-The near-perfect synthetic scores and the ~7-point drop on the challenge set are the honest
-picture: templates are easy, real phrasing is not. The CRF generalises slightly better and is the default. A transformer
+The near-perfect synthetic scores and the ~5-point drop on the challenge set are the honest
+picture: templates are easy, real phrasing is not. CRF and BiLSTM-CRF are within noise of each
+other; the CRF is the default because it is twice as fast and needs no PyTorch (the API image ships without it). A transformer
 trained from random weights does much worse: without pretraining or the gazetteer features it
 memorises template wording. This is why the next step is fine-tuning a pretrained Arabic model
 (CAMeLBERT; the script is ready).
-Weakest labels on the challenge set: DESCRIPTOR (0.69), UNIT (0.67), POSTCODE (0/1).
+Weakest CRF labels on the challenge set: DESCRIPTOR (0.76), CITY (0.80, 2 spans), UNIT (0.88).
 Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 
 ### Resolution (error from the true building, CRF parses)
 
 | Set | Method | Median error | ≤ 100 m | ≤ 150 m | ≤ 500 m |
 |---|---|---|---|---|---|
-| Challenge | District centre | 1,794 m | 1% | 1% | 5% |
-| Challenge | Best landmark match | 311 m | 8% | 16% | 62% |
-| Challenge | **Unwan** | **137 m** | **43%** | **54%** | **81%** |
-| Challenge | Unwan with gold parses | 117 m | 47% | 57% | 83% |
-| Synthetic | District centre | 2,252 m | 0% | 1% | 4% |
-| Synthetic | Best landmark match | 341 m | 10% | 16% | 54% |
-| Synthetic | **Unwan** | **264 m** | **28%** | **35%** | **64%** |
+| Challenge | District centre | 1,803 m | 1% | 1% | 4% |
+| Challenge | Best landmark match | 308 m | 9% | 17% | 63% |
+| Challenge | **Unwan** | **141 m** | **42%** | **53%** | **80%** |
+| Challenge | Unwan with BiLSTM-CRF parses | 128 m | 45% | 57% | 83% |
+| Challenge | Unwan with gold parses | 112 m | 48% | 58% | 84% |
+| Synthetic | District centre | 2,715 m | 0% | 0% | 4% |
+| Synthetic | Best landmark match | 343 m | 9% | 17% | 53% |
+| Synthetic | **Unwan** | **292 m** | **26%** | **34%** | **61%** |
 
-By clue type (challenge, gold parses): *behind* 52 m median, *opposite* 53 m, *next to* 51 m,
-*near* 196 m. On the synthetic set 27% of addresses name only a district; nothing can place those
-precisely, which is why its median is higher.
+By clue type (challenge, gold parses): *behind* 56 m median, *opposite* 53 m, *next to* 51 m,
+*near* 196 m. On the synthetic set 37% of addresses name no landmark (a district, sometimes a
+street); nothing can place those precisely, which is why its median is higher. The resolver
+takes about 0.15 s per address on one CPU core.
 
 ### Confidence and clarification
 
 | | Challenge | Synthetic |
 |---|---|---|
-| Expected calibration error | 0.097 | 0.033 |
-| True point inside the 80% radius | 86% | 86% |
-| Auto-dispatch the most confident 40% | 83% within 150 m | 65% within 150 m |
-| Share where Unwan asks a question | 67% | 75% |
-| Within 150 m: before → 1 question → 2 questions | 54% → 61% → 62% | 35% → 39% → 42% |
+| Expected calibration error | 0.104 | 0.067 |
+| True point inside the 80% radius | 85% | 82% |
+| Auto-dispatch the most confident 40% | 81% within 150 m | 65% within 150 m |
+| Share where Unwan asks a question | 67% | 77% |
+| Within 150 m: before → 1 question → 2 questions | 53% → 59% → 62% | 34% → 37% → 40% |
 
 The calibrator is fit on validation districts; ECE is higher on the challenge set (distribution
 shift), which is exactly what a real deployment would need to monitor.
@@ -141,15 +144,15 @@ shift), which is exactly what a real deployment would need to monitor.
 
 | Where the driver goes | First-attempt success | Found without a call | Failed / 1000 | Extra min / stop |
 |---|---|---|---|---|
-| District centre | 71.4% | 0.1% | 286 | 13.8 |
-| Best landmark | 73.0% | 6.4% | 270 | 9.8 |
+| District centre | 71.3% | 0.0% | 288 | 14.3 |
+| Best landmark | 73.0% | 5.9% | 270 | 9.9 |
 | Customer pin only | 89.9% | 64.2% | 101 | 3.7 |
-| Unwan, text only | 78.1% | 22.1% | 219 | 8.0 |
-| **Unwan + pin check** | **91.9%** | **70.5%** | **81** | **2.9** |
+| Unwan, text only | 76.9% | 20.9% | 231 | 7.9 |
+| **Unwan + pin check** | **91.4%** | **69.5%** | **86** | **2.9** |
 
 Text alone is far better than text-only geocoding, but a good pin beats text alone. The best
 strategy uses both: trust the pin when it falls inside Unwan's radius, and fall back to the text
-when the pin is stale. That cuts failed deliveries by 20% versus the pin alone. The simulation
+when the pin is stale. That cuts failed deliveries by 15% versus the pin alone. The simulation
 assumes a pin error model (65% accurate, 25% stale, 10% missing), 70% of customers answering the
 phone, and SAR unit costs; all are listed in
 [reports/routing/results.md](reports/routing/results.md), together with one van-day replay per
@@ -168,7 +171,7 @@ uv run unwan resolve "حطين جنب ستاربكس، شقة 4"
 uv run unwan serve                          # API docs at http://localhost:8000/docs
 uv run streamlit run demo/app.py            # interactive map demo
 
-# Rebuild everything from scratch (~45 min on 4 CPUs):
+# Rebuild everything from scratch (~40 min on 4 CPUs, half of it training):
 make data gazetteer roads synth train eval simulate
 make test lint typecheck
 ```
@@ -197,7 +200,7 @@ uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-came
 
 ```
 src/unwan/
-├── geo/         Overture reader, gazetteer, district territories, spatial relations
+├── geo/         Overture reader, gazetteer, district territories, official boundaries (opt-in), spatial relations
 ├── text/        Arabic/Arabizi normalization with offset maps, lexicon, tokenizer
 ├── synth/       template generator, noise, dedup + district split, Claude rewriter
 ├── parse/       BIO tools, rules, CRF, BiLSTM-CRF, transformer, Claude parser, training
@@ -225,7 +228,8 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 
 - **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. `make official` builds a local gazetteer with all official district boundaries (GPL-2.0 data, so it is not committed); the evaluation sets were drawn against the Overture districts and cannot judge it fairly ([design notes](docs/design.md#1-gazetteer-unwangeo)).
 - **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people (PLAN phase 5) is the most important next step.
-- **Arabizi gaps.** The generator writes the article as "al", so "7ay el malqa" is mis-tagged while "7ay al malqa" works.
+- **Run-together names.** A bare district followed by a bare street with no comma ("ام الحمام سابق البربري") can still be read as one street, which loses the district and can put the point kilometres away.
+- **The challenge set is no longer untouched.** Its errors were used to find generator gaps (coordinated landmarks, units, postcodes, dropped "شارع"), so its numbers are somewhat optimistic. A fresh, human-written set is the honest test.
 - **Not run in this build:** the Claude data generator and parser (no API key), CAMeLBERT fine-tuning (no access to huggingface.co). Both are implemented and unit-tested with mocks.
 - **Routing** uses class-based speeds and assumed hourly congestion, ignores one-way streets, and the simulation's costs are assumptions. Read the strategy *ordering*, not the SAR figures.
 
