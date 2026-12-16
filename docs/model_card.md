@@ -20,7 +20,7 @@ and research project, not a production system.
 |---|---|---|---|
 | CRF tagger | linear-chain CRF | 0.5 MB | 26,713 synthetic addresses (48 districts) |
 | BiLSTM-CRF tagger | word + char-CNN BiLSTM, CRF head | 6 MB | same |
-| Transformer tagger | 4-layer BERT from scratch | 17 MB | same |
+| Transformer tagger | 4-layer BERT from scratch (not shipped: challenge F1 0.72) | 17 MB | same |
 | Resolver | probabilistic fusion, no trained weights | – | geometry from Overture Maps |
 | Calibrator | logistic regression, 11 features | <10 kB | resolver outputs on validation districts |
 

@@ -98,9 +98,13 @@ All numbers come from `make eval`. Two test sets:
 | Rules + gazetteer | 0.797 | 0.801 | 0.28 | 0.2 |
 | **CRF** | 0.993 | **0.925** | **0.77** | 0.3 |
 | BiLSTM-CRF (3 seeds) | **0.995** | 0.920 ± 0.004 | 0.75 | 0.7 |
+| Transformer from scratch (4-layer BERT, 4 epochs) | 0.945 | 0.724 | 0.33 | 0.5 |
 
 The near-perfect synthetic scores and the ~7-point drop on the challenge set are the honest
-picture: templates are easy, real phrasing is not. The CRF generalises slightly better and is the default.
+picture: templates are easy, real phrasing is not. The CRF generalises slightly better and is the default. A transformer
+trained from random weights does much worse: without pretraining or the gazetteer features it
+memorises template wording. This is why the next step is fine-tuning a pretrained Arabic model
+(CAMeLBERT; the script is ready).
 Weakest labels on the challenge set: DESCRIPTOR (0.69), UNIT (0.67), POSTCODE (0/1).
 Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 

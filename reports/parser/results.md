@@ -3,6 +3,7 @@
 | rules | 0.797 | 0.801 | 0.28 | 0.21 |
 | crf | 0.993 | 0.925 | 0.77 | 0.32 |
 | bilstm_crf | 0.995 ± 0.000 | 0.920 ± 0.004 | 0.75 | 0.70 |
+| transformer_scratch | 0.945 | 0.724 | 0.33 | 0.51 |
 
 Per-label F1 on the challenge set:
 
