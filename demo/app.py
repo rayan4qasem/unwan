@@ -114,7 +114,8 @@ if res:
             st.success(f"Updated after your answer: {res['answered']}")
         with st.expander("Evidence"):
             st.json(res["evidence"])
-        st.caption(f"{res.get('ms', 0):.0f} ms · lon {res['lon']}, lat {res['lat']}")
+        took = f"{res['ms']:.0f} ms · " if "ms" in res else ""
+        st.caption(f"{took}lon {res['lon']}, lat {res['lat']}")
     with col2:
         streets = [
             m["street_id"]

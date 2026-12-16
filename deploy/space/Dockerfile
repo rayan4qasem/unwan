@@ -1,15 +1,17 @@
 # Hugging Face Space (Docker SDK) for the Unwan demo. The Space holds only this file and
-# README.md: the code, gazetteer and models are cloned from GitHub at build time, so
+# README.md: the code, gazetteer and models are downloaded from GitHub at build time, so
 # "Factory rebuild" in the Space settings picks up the latest commit on main.
 FROM python:3.13-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git \
-    && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv
-RUN useradd -m -u 1000 user
+RUN pip install --no-cache-dir uv && useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-ARG REPO=https://github.com/rayan4qasem/unwan.git
+ARG REPO=rayan4qasem/unwan
 ARG REF=main
-RUN git clone --depth 1 --branch "$REF" "$REPO" /home/user/app
+# the source tarball of $REF (no git needed in the image)
+RUN python -c "import io, pathlib, tarfile, urllib.request; \
+url = 'https://codeload.github.com/$REPO/tar.gz/$REF'; \
+tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(url).read())).extractall('/home/user', filter='data'); \
+next(pathlib.Path('/home/user').glob('unwan-*')).rename('/home/user/app')"
 WORKDIR /home/user/app
 # CRF parser only: no PyTorch, so the image stays small and starts fast on the free CPU tier
 RUN uv sync --frozen --no-dev --extra demo
