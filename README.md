@@ -190,9 +190,13 @@ uv run python -m unwan.parse.llm --n 130
 # Official district boundaries (GPL-2.0, local build in data/official, never committed)
 make official && UNWAN_DATA=data/official uv run unwan serve
 
-# Fine-tune CAMeLBERT (needs huggingface.co)
+# Fine-tune CAMeLBERT (needs huggingface.co; a GPU is used when present), then resolve with it
 uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix
+uv run python -m unwan.eval.run_resolver --parsers crf camelbert
 ```
+
+No GPU? [Open the notebook in Colab](https://colab.research.google.com/github/rayan4qasem/unwan/blob/main/notebooks/camelbert_colab.ipynb): it runs the fine-tune and
+both evaluations on a free Colab T4 in about 30 minutes.
 
 ---
 
@@ -209,10 +213,13 @@ src/unwan/
 ├── routing/     road graph, Saudi scenarios, VRPTW, failed-delivery simulation
 ├── api/         FastAPI app
 ├── eval/        parser metrics, end-to-end evaluation
+├── real.py      real-address survey import, privacy masking, evaluation
 ├── service.py   the whole pipeline as one object
 └── cli.py       `unwan` command
-data/gold/       challenge set (checksummed)      docs/     design, domain, guidelines, model card
-models/          CRF, BiLSTM-CRF, calibrator       reports/  every number in this README
+data/gold/       challenge set (checksummed)      docs/       design, domain, guidelines, model card
+data/real/       protocol for real addresses       demo/       map demo, labelling tool
+models/          CRF, BiLSTM-CRF, calibrator       notebooks/  CAMeLBERT fine-tune on Colab
+reports/         every number in this README       deploy/     Hugging Face Space
 ```
 
 ## Tech stack
@@ -227,7 +234,7 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 ## Limitations (read these)
 
 - **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. `make official` builds a local gazetteer with all official district boundaries (GPL-2.0 data, so it is not committed); the evaluation sets were drawn against the Overture districts and cannot judge it fairly ([design notes](docs/design.md#1-gazetteer-unwangeo)).
-- **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people (PLAN phase 5) is the most important next step.
+- **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people is the most important next step; the protocol, form, importer, labelling tool and evaluation for it are ready in [data/real/](data/real/README.md).
 - **Run-together names.** A bare district followed by a bare street with no comma ("ام الحمام سابق البربري") can still be read as one street, which loses the district and can put the point kilometres away.
 - **The challenge set is no longer untouched.** Its errors were used to find generator gaps (coordinated landmarks, units, postcodes, dropped "شارع"), so its numbers are somewhat optimistic. A fresh, human-written set is the honest test.
 - **Not run in this build:** the Claude data generator and parser (no API key), CAMeLBERT fine-tuning (no access to huggingface.co). Both are implemented and unit-tested with mocks.

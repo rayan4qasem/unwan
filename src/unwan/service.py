@@ -43,6 +43,10 @@ def load_parser(name: str, lex: Lexicons | None) -> Parser:
         from unwan.parse.crf import CRFParser
 
         return CRFParser.load(MODELS / "crf.pkl", lex)
+    if (MODELS / name / "config.json").exists():  # a Hugging Face model, e.g. camelbert
+        from unwan.parse.hf_finetune import HFParser
+
+        return HFParser.load(MODELS / name)
     log.warning("no trained parser found in %s; using the rule baseline", MODELS)
     return RuleParser(lex)
 
@@ -125,6 +129,7 @@ class Unwan:
             out["clarify"] = {"session_id": sid, **q.as_dict()}
         if heatmap:
             out["heatmap"] = self._heatmap(res)
+            out["landmarks"] = self._landmarks(res)
         out["ms"] = round(1000 * (time.perf_counter() - t0), 1)
         return out
 
@@ -176,6 +181,7 @@ class Unwan:
             "district": None
             if district < 0
             else {
+                "id": int(district),
                 "name_ar": _s(self.g.districts.at[district, "name_ar"]),
                 "name_en": _s(self.g.districts.at[district, "name_en"]),
             },
@@ -188,11 +194,36 @@ class Unwan:
                     "kind": e.kind,
                     "mention": e.mention,
                     "relation": e.relation,
-                    "matches": [{"name": c[2], "weight": round(c[1], 3)} for c in e.candidates[:3]],
+                    "matches": [
+                        {"name": c[2], "weight": round(c[1], 3), **self._where(e.kind, c[0])}
+                        for c in e.candidates[:3]
+                    ],
                 }
                 for e in res.evidence
             ],
         }
+
+    def _where(self, kind: str, idx: int) -> dict[str, Any]:
+        """Where a matched name is: a place's point, or the id of a street or district."""
+        if kind == "landmark":
+            row = self.g.places.iloc[idx]
+            return {"lon": round(float(row["lon"]), 6), "lat": round(float(row["lat"]), 6)}
+        return {f"{kind}_id": int(idx)} if kind in ("street", "district") else {}
+
+    def _landmarks(self, res: Resolution, top: int = 25) -> list[dict[str, Any]]:
+        """Every place a landmark mention may refer to (for the map), strongest first."""
+        out = [
+            {
+                "name": c[2],
+                "mention": e.mention,
+                "weight": round(c[1], 3),
+                **self._where(e.kind, c[0]),
+            }
+            for e in res.evidence
+            if e.kind == "landmark"
+            for c in e.candidates
+        ]
+        return sorted(out, key=lambda d: -d["weight"])[:top]
 
     def _heatmap(self, res: Resolution, top: int = 1500) -> list[dict[str, float]]:
         assert res.grid is not None
