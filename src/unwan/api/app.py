@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Any
 
@@ -16,7 +18,15 @@ from pydantic import BaseModel, Field
 from unwan import __version__
 from unwan.service import Unwan
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Load models and build the name/geometry indexes before the first request (~3 s).
+    engine().resolve("حي العليا قريب بنده", ask=False)
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Unwan",
     version=__version__,
     description="Messy Saudi delivery addresses -> a point, a radius, a confidence and, "

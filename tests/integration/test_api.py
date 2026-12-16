@@ -42,3 +42,12 @@ def test_route() -> None:
     out = client.post("/route", json=body).json()
     assert sorted(s for r in out["routes"] for s in r) == [str(i) for i in range(6)]
     assert client.post("/route", json={**body, "scenario": "unknown"}).status_code == 422
+
+
+def test_startup_builds_the_indexes() -> None:
+    from unwan.api.app import engine
+
+    engine.cache_clear()  # a fresh engine, as at process start
+    with TestClient(app) as c:  # runs the lifespan warm-up
+        assert "_place_names" in engine().resolver.matcher.__dict__  # cached_property filled
+        assert c.get("/health").status_code == 200
