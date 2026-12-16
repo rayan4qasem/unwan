@@ -108,6 +108,11 @@ class Resolver:
         self.g = g
         self.matcher = matcher or Matcher(g)
         self.fine_cell = fine_cell
+        self.diffuse_to_mean = True  # report the posterior mean when the peak is arbitrary
+        # widen the radius when the fine window misses mass (tested: too wide, off)
+        self.coarse_radius = False
+        self.mean_ratio = 0.8
+        self.condition_on_district = False  # A/B: double-counts the district term, slightly worse
         self.px = g.places["x"].to_numpy()
         self.py = g.places["y"].to_numpy()
         self.salience = g.places["salience"].to_numpy()
@@ -149,6 +154,7 @@ class Resolver:
                 ][:10]
             ev.append(e)
         near = None
+        dist_ev = next((e for e in ev if e.kind == "district" and e.candidates), None)
         if dist_ids:
             d = self.g.districts.loc[dist_ids[0]]
             near = (float(d["x"]), float(d["y"]), 2500.0 + 1000 * float(np.sqrt(d["area_km2"])))
@@ -159,9 +165,15 @@ class Resolver:
                 w = _weights([m.score for m in ms], 4.0) * (
                     0.5 + self.salience[[m.index for m in ms]]
                 )
+                if self.condition_on_district and dist_ev is not None:
+                    # P(branch | district): a branch outside the stated district is unlikely
+                    w = w * self._district_factor(
+                        dist_ev, self.px[[m.index for m in ms]], self.py[[m.index for m in ms]]
+                    )
                 w = w / w.sum()
+                order = np.argsort(-w)
                 e.candidates = [
-                    (m.index, float(wi), m.name) for m, wi in zip(ms, w, strict=True) if wi > 0.005
+                    (ms[k].index, float(w[k]), ms[k].name) for k in order if w[k] > 0.005
                 ][:40]
             ev.append(e)
         if pin is not None:
@@ -179,6 +191,17 @@ class Resolver:
             np.column_stack([X, Y]), r=radius, count_only=True
         )
         return 0.5 * np.log(0.25 + np.minimum(counts, 3))
+
+    def _district_factor(self, dist_ev: Evidence, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """How compatible points are with the district evidence (same shape as its term)."""
+        L = np.zeros(len(x))
+        pts = shapely.points(x, y)
+        for idx, w, _ in dist_ev.candidates:
+            poly = self.g.districts.at[idx, "geom_xy"]
+            inside = shapely.contains_xy(poly, x, y)
+            d = np.where(inside, 0.0, shapely.distance(poly, pts))
+            L += w * np.exp(-d / 250.0)
+        return FLOOR["district"] + L
 
     def _term(self, e: Evidence, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         L = np.zeros_like(X)
@@ -306,10 +329,18 @@ class Resolver:
             float(np.average(FX[near], weights=fp[near])),
             float(np.average(FY[near], weights=fp[near])),
         )
-        dist = np.hypot(FX - px_, FY - py_)
-        order = np.argsort(dist)
-        cum = np.cumsum(fp[order])
-        radius = float(max(dist[order][np.searchsorted(cum, 0.8)], fine))
+        radius = self._radius(FX, FY, fp, px_, py_, fine)
+        # A diffuse posterior (e.g. only a district is known) has an arbitrary peak: report the
+        # point with the smallest expected error instead, judged on the full coarse grid.
+        gx, gy = float(np.average(X, weights=p)), float(np.average(Y, weights=p))
+        e_mode = float((p * np.hypot(X - px_, Y - py_)).sum())
+        e_mean = float((p * np.hypot(X - gx, Y - gy)).sum())
+        only_area = not any(e.matched and e.kind in ("street", "landmark", "pin") for e in ev)
+        if self.diffuse_to_mean and only_area and e_mean < self.mean_ratio * e_mode:
+            px_, py_ = gx, gy
+            radius = self._radius(X, Y, p, px_, py_, coarse)
+        elif self.coarse_radius and covered < 0.85:
+            radius = max(radius, self._radius(X, Y, p, px_, py_, coarse))
         top_mass = float(fmodes[0][2] * covered)
         entropy = float(-(p[p > 0] * np.log(p[p > 0])).sum() / np.log(len(p)))
         lon, lat = self.g.proj.to_lonlat([px_], [py_])
@@ -336,13 +367,24 @@ class Resolver:
         return res
 
     @staticmethod
+    def _radius(
+        X: np.ndarray, Y: np.ndarray, p: np.ndarray, x: float, y: float, cell: float
+    ) -> float:
+        """Radius around (x, y) that holds 80% of the posterior mass."""
+        dist = np.hypot(X - x, Y - y)
+        order = np.argsort(dist)
+        cum = np.cumsum(p[order])
+        k = min(int(np.searchsorted(cum, 0.8)), len(order) - 1)
+        return float(max(dist[order][k], cell))
+
+    @staticmethod
     def _modes(
         X: np.ndarray, Y: np.ndarray, p: np.ndarray, sep: float, k: int
     ) -> list[tuple[float, float, float]]:
         q = p.copy()
         out = []
         for _ in range(k):
-            i = int(q.argmax())
+            i = int(np.argmax(q))
             if q[i] <= 0:
                 break
             near = np.hypot(X - X[i], Y - Y[i]) < sep

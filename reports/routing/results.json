@@ -1,0 +1,238 @@
+{
+  "n_addresses": 800,
+  "assumptions": {
+    "found_within_m": 75.0,
+    "p_customer_answers": 0.7,
+    "call_min": 3.0,
+    "wait_before_giving_up_min": 5.0,
+    "walk_search_m_per_min": 60.0,
+    "failed_attempt_cost_sar": 20.0,
+    "driver_cost_sar_per_min": 0.75,
+    "pin_model": "65% accurate (N(0, 15 m)); 25% stale or dropped elsewhere (150-2000 m off); 10% no pin (falls back to district centre)"
+  },
+  "strategies": {
+    "district_centre": {
+      "first_attempt_success": 0.714,
+      "found_without_call": 0.001,
+      "failed_per_1000": 286.2,
+      "extra_min_per_stop": 13.83,
+      "extra_km_per_stop": 3.918,
+      "cost_sar_per_1000": 16098.0
+    },
+    "best_landmark": {
+      "first_attempt_success": 0.73,
+      "found_without_call": 0.064,
+      "failed_per_1000": 270.0,
+      "extra_min_per_stop": 9.8,
+      "extra_km_per_stop": 2.33,
+      "cost_sar_per_1000": 12747.0
+    },
+    "customer_pin": {
+      "first_attempt_success": 0.899,
+      "found_without_call": 0.642,
+      "failed_per_1000": 101.2,
+      "extra_min_per_stop": 3.66,
+      "extra_km_per_stop": 0.783,
+      "cost_sar_per_1000": 4774.0
+    },
+    "unwan": {
+      "first_attempt_success": 0.781,
+      "found_without_call": 0.221,
+      "failed_per_1000": 218.8,
+      "extra_min_per_stop": 7.97,
+      "extra_km_per_stop": 1.827,
+      "cost_sar_per_1000": 10353.0
+    },
+    "unwan_ask": {
+      "first_attempt_success": 0.784,
+      "found_without_call": 0.251,
+      "failed_per_1000": 216.2,
+      "extra_min_per_stop": 9.21,
+      "extra_km_per_stop": 2.376,
+      "cost_sar_per_1000": 11230.0
+    },
+    "unwan_pin": {
+      "first_attempt_success": 0.919,
+      "found_without_call": 0.705,
+      "failed_per_1000": 81.2,
+      "extra_min_per_stop": 2.94,
+      "extra_km_per_stop": 0.578,
+      "cost_sar_per_1000": 3828.0
+    }
+  },
+  "route_day": {
+    "normal": {
+      "plan": {
+        "scenario": "normal",
+        "vehicles_used": 3,
+        "served": 60,
+        "dropped": 0,
+        "planned_drive_min": 596.0
+      },
+      "replay": {
+        "district_centre": {
+          "replay_drive_min": 587.0,
+          "late_stops": 20,
+          "mean_late_min": 133.2,
+          "wait_min": 751.2,
+          "failed": 16,
+          "last_return_h": 26.72
+        },
+        "customer_pin": {
+          "replay_drive_min": 623.8,
+          "late_stops": 8,
+          "mean_late_min": 26.5,
+          "wait_min": 1069.5,
+          "failed": 3,
+          "last_return_h": 21.67
+        },
+        "unwan": {
+          "replay_drive_min": 614.4,
+          "late_stops": 11,
+          "mean_late_min": 48.6,
+          "wait_min": 906.5,
+          "failed": 12,
+          "last_return_h": 23.52
+        },
+        "unwan_pin": {
+          "replay_drive_min": 621.1,
+          "late_stops": 8,
+          "mean_late_min": 26.9,
+          "wait_min": 1066.1,
+          "failed": 3,
+          "last_return_h": 21.8
+        }
+      }
+    },
+    "ramadan": {
+      "plan": {
+        "scenario": "ramadan",
+        "vehicles_used": 3,
+        "served": 60,
+        "dropped": 0,
+        "planned_drive_min": 594.0
+      },
+      "replay": {
+        "district_centre": {
+          "replay_drive_min": 548.2,
+          "late_stops": 11,
+          "mean_late_min": 64.5,
+          "wait_min": 591.9,
+          "failed": 16,
+          "last_return_h": 29.47
+        },
+        "customer_pin": {
+          "replay_drive_min": 525.6,
+          "late_stops": 2,
+          "mean_late_min": 22.0,
+          "wait_min": 1101.6,
+          "failed": 3,
+          "last_return_h": 26.26
+        },
+        "unwan": {
+          "replay_drive_min": 525.7,
+          "late_stops": 6,
+          "mean_late_min": 44.7,
+          "wait_min": 910.8,
+          "failed": 12,
+          "last_return_h": 27.16
+        },
+        "unwan_pin": {
+          "replay_drive_min": 524.7,
+          "late_stops": 2,
+          "mean_late_min": 29.8,
+          "wait_min": 1116.6,
+          "failed": 3,
+          "last_return_h": 26.32
+        }
+      }
+    },
+    "summer": {
+      "plan": {
+        "scenario": "summer",
+        "vehicles_used": 3,
+        "served": 53,
+        "dropped": 7,
+        "planned_drive_min": 604.0
+      },
+      "replay": {
+        "district_centre": {
+          "replay_drive_min": 598.2,
+          "late_stops": 29,
+          "mean_late_min": 183.7,
+          "wait_min": 1107.7,
+          "failed": 15,
+          "last_return_h": 27.41
+        },
+        "customer_pin": {
+          "replay_drive_min": 615.2,
+          "late_stops": 7,
+          "mean_late_min": 46.1,
+          "wait_min": 1202.2,
+          "failed": 2,
+          "last_return_h": 22.9
+        },
+        "unwan": {
+          "replay_drive_min": 596.0,
+          "late_stops": 21,
+          "mean_late_min": 76.0,
+          "wait_min": 1166.4,
+          "failed": 11,
+          "last_return_h": 24.8
+        },
+        "unwan_pin": {
+          "replay_drive_min": 621.5,
+          "late_stops": 6,
+          "mean_late_min": 20.1,
+          "wait_min": 998.1,
+          "failed": 2,
+          "last_return_h": 23.21
+        }
+      }
+    },
+    "friday": {
+      "plan": {
+        "scenario": "friday",
+        "vehicles_used": 3,
+        "served": 60,
+        "dropped": 0,
+        "planned_drive_min": 555.0
+      },
+      "replay": {
+        "district_centre": {
+          "replay_drive_min": 500.1,
+          "late_stops": 27,
+          "mean_late_min": 153.6,
+          "wait_min": 814.6,
+          "failed": 16,
+          "last_return_h": 26.75
+        },
+        "customer_pin": {
+          "replay_drive_min": 547.3,
+          "late_stops": 8,
+          "mean_late_min": 27.8,
+          "wait_min": 1164.8,
+          "failed": 3,
+          "last_return_h": 22.09
+        },
+        "unwan": {
+          "replay_drive_min": 551.5,
+          "late_stops": 12,
+          "mean_late_min": 58.2,
+          "wait_min": 924.9,
+          "failed": 12,
+          "last_return_h": 22.9
+        },
+        "unwan_pin": {
+          "replay_drive_min": 547.3,
+          "late_stops": 8,
+          "mean_late_min": 22.6,
+          "wait_min": 1154.0,
+          "failed": 3,
+          "last_return_h": 22.01
+        }
+      }
+    }
+  },
+  "scenario_today": "normal"
+}

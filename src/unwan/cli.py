@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("text")
         if name == "resolve":
             p.add_argument("--pin", nargs=2, type=float, metavar=("LON", "LAT"))
-            p.add_argument("--parser", default="bilstm_crf", choices=["bilstm_crf", "crf", "rules"])
+            p.add_argument("--parser", default="crf", choices=["bilstm_crf", "crf", "rules"])
     s = sub.add_parser("serve")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     from unwan.service import Unwan
 
-    u = Unwan.load(parser=getattr(args, "parser", "bilstm_crf"))
+    u = Unwan.load(parser=getattr(args, "parser", "crf"))
     out = (
         u.parse(args.text)
         if args.cmd == "parse"

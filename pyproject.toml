@@ -41,7 +41,6 @@ dev = [
     "mypy>=1.11",
     "httpx>=0.27",
     "pre-commit>=3.8",
-    "pandas-stubs",
     "types-PyYAML",
 ]
 

@@ -4,6 +4,14 @@
 
 This is the full build plan: tools, languages, methods and data, in the order to do them.
 
+> **Status (December 2026).** The first full version is built: phases 0–4 and 6–12 are done.
+> Some tools differ from this plan (an in-memory gazetteer instead of PostGIS, a metric grid
+> instead of H3, a CRF/BiLSTM-CRF parser because the Hugging Face hub was not reachable from the
+> build environment, an Overture road graph with scipy instead of OSRM). Each change and its reason is
+> listed in [docs/design.md](docs/design.md#choices-that-differ-from-the-original-plan).
+> Still open: phase 5 (a test set written by real people), running the Claude-based generator and
+> parser, fine-tuning CAMeLBERT, and phase 13 (write-up and video).
+
 ---
 
 ## Table of contents

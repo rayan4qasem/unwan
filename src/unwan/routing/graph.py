@@ -194,7 +194,7 @@ def build(city: str = "riyadh") -> RoadGraph:
     )
     # keep the largest connected component, so every snapped point is reachable
     _, lab = connected_components(rg.matrix(rg.length_m), directed=False)
-    big = np.bincount(lab).argmax()
+    big = int(np.argmax(np.bincount(lab)))
     keep_n = lab == big
     remap = -np.ones(rg.n_nodes, dtype=np.int64)
     remap[keep_n] = np.arange(keep_n.sum())

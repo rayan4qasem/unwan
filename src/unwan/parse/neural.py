@@ -82,11 +82,11 @@ class CRF(nn.Module):
         lengths = mask.long().sum(1).tolist()
         out = []
         for b in range(B):
-            best = int(score[b].argmax())
-            path = [best]
+            cur = int(score[b].argmax())
+            path = [cur]
             for t in range(T - 2, -1, -1):
-                best = int(back[t][b, best])
-                path.append(best)
+                cur = int(back[t][b, cur])
+                path.append(cur)
             path.reverse()
             out.append(path[: lengths[b]])
         return out

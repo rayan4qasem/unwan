@@ -6,6 +6,8 @@ streamlit run demo/app.py
 
 from __future__ import annotations
 
+import math
+
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
@@ -22,11 +24,11 @@ st.markdown(
 )
 
 EXAMPLES = [
-    "حي الياسمين، شارع الثمامة، مقابل مسجد، عمارة 12 الدور الثاني",
-    "Al Malqa, opposite Starbucks on Anas bin Malik Rd, villa with black gate",
-    "حي النرجس ورا الدانوب ثاني شارع يمين بيت لونه بيج",
-    "fe 7ay el sulaimaniya wara tamimi, call me when u arrive",
-    "العليا جنب جرير، شقة 4",
+    "حي اليرموك ورا الدريس، عمارة 12 الدور الثاني",
+    "As Sahafah, opposite Al Rajhi bank, villa with black gate",
+    "حطين جنب ستاربكس، شقة 4",
+    "fe 7ay al yarmook gonb al drees, call me when u arrive",
+    "اشبيلية مقابل محطة الدريس ثاني شارع يمين",
 ]
 LABEL_COLOURS = {
     "DISTRICT": "#1f77b4",
@@ -62,6 +64,11 @@ def highlight(text: str, spans: list[dict]) -> str:
         pos = s["end"]
     out.append(text[pos:])
     return '<div class="rtl">' + "".join(out) + "</div>"
+
+
+def _zoom(radius_m: float) -> float:
+    # fit roughly three radii across the map
+    return max(11.0, min(17.0, 16.2 - math.log2(max(radius_m, 30.0) / 100.0)))
 
 
 def show_map(res: dict) -> None:
@@ -103,7 +110,9 @@ def show_map(res: dict) -> None:
         pdk.Deck(
             layers=layers,
             map_style=None,
-            initial_view_state=pdk.ViewState(longitude=res["lon"], latitude=res["lat"], zoom=14.5),
+            initial_view_state=pdk.ViewState(
+                longitude=res["lon"], latitude=res["lat"], zoom=_zoom(res["radius_m"])
+            ),
         )
     )
 

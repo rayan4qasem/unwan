@@ -13,6 +13,7 @@ import itertools
 import pickle
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -27,7 +28,7 @@ class Calibrator:
     model: object | None = None
 
     def fit(self, features: np.ndarray, found: np.ndarray) -> Calibrator:
-        self.model = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=1000))
+        self.model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
         self.model.fit(features, found.astype(int))  # type: ignore[attr-defined]
         return self
 
@@ -45,9 +46,7 @@ class Calibrator:
         return cls(pickle.loads(path.read_bytes())) if path.exists() else cls()
 
 
-def ece(
-    prob: np.ndarray, found: np.ndarray, bins: int = 10
-) -> tuple[float, list[dict[str, float]]]:
+def ece(prob: np.ndarray, found: np.ndarray, bins: int = 10) -> tuple[float, list[dict[str, Any]]]:
     """Expected calibration error and the reliability table behind it."""
     edges = np.linspace(0, 1, bins + 1)
     table = []

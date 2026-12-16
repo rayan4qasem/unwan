@@ -18,7 +18,7 @@ jobs:
         env:
           UV_TORCH_BACKEND: cpu
       - name: Gold set checksums
-        run: cd data/gold && sha256sum -c CHECKSUMS.sha256
+        run: sha256sum -c data/gold/CHECKSUMS.sha256
       - name: Lint
         run: uv run ruff check src tests scripts demo
       - name: Types

@@ -2,11 +2,15 @@
 
 # Unwan · عنوان
 
-**AI that understands Saudi delivery addresses: where the customer means, not just what they typed.**
+**Turning messy Saudi delivery addresses into a point on the map, with an honest estimate of how sure it is.**
 
-Arabic NLP · Geospatial reasoning · Last-mile route planning
+Arabic NLP · probabilistic geospatial reasoning · last-mile routing
 
-`Status: 🚧 in development (see the roadmap below)`
+`Status: v0.1, working end to end for Riyadh (see Results and Limitations)`
+
+<img src="docs/img/demo.png" width="860" alt="Unwan demo: an Arabic address is tagged, placed on a probability map with an 80% radius, and a clarifying question is asked">
+
+<sub>Demo screenshot. The base map is blank because map tiles were blocked in the build sandbox; they load normally when you run it.</sub>
 
 </div>
 
@@ -14,54 +18,43 @@ Arabic NLP · Geospatial reasoning · Last-mile route planning
 
 ## The problem
 
-In Saudi Arabia, a delivery address often looks like this:
+Saudi customers rarely type a structured address. They write:
 
-> حي النرجس، شارع بعد مسجد الراجحي، ثاني فيلا يمين، البوابة سوداء
+> حي اليرموك، ورا الدريس، عمارة 12 الدور الثاني
 >
-> *Al Narjis district, the street after Al Rajhi Mosque, second villa on the right, black gate*
+> *Al Yarmouk district, behind the Aldrees station, building 12, second floor*
 
-> Al Narjis, behind Panda, near the new mosque, call when u arrive
+> As Sahafah, opposite Al Rajhi bank, villa with black gate
 
-> 📍 a WhatsApp pin that's 400 m off + "Villa 12"
+> fe 7ay al yarmook gonb al drees, call me when u arrive
 
-Addresses are written in dialect, English, Arabizi or a mix, and described by **landmarks** rather than structured fields. Couriers end up calling customers, driving in circles, or failing the delivery. Standard geocoders aren't built for this kind of input.
+The text mixes dialect, English and Arabizi, and the location is carried by **landmarks and
+relations** ("behind", "opposite", "the second street on the right"), not by fields a geocoder can
+read. Drivers phone customers, circle blocks, or fail the delivery.
 
-## What Unwan does
+## What Unwan returns
 
-Unwan takes the raw address (plus an optional pin) and returns:
+For any address text (plus an optional map pin):
 
-- 📍 **a precise drop-off point** with an **uncertainty radius**
-- 🎯 **a calibrated confidence score**
-- 💬 **one clarifying question in Arabic** when it isn't sure, e.g. *"هل تقصد مسجد الراجحي في شارع الأمير…؟"* ("Do you mean the Al Rajhi mosque on Prince… Street?")
-- 🚚 **delivery routes** that account for time windows, Ramadan hours and summer heat
+- 📍 **a point** and the **radius that holds 80% of the probability**
+- 🎯 **a calibrated confidence**: P(the point is within 150 m of the door)
+- 💬 **one yes/no question in Arabic and English** when it is unsure, chosen to remove the most uncertainty, e.g. *"هل البيت على طريق الدمام؟"*
+- 🚚 **delivery routes** with time windows under Saudi day scenarios (normal, Ramadan, summer heat, Friday)
 
-### Example (target output)
-
-```json
-POST /resolve
+```bash
+$ unwan resolve "حي اليرموك ورا الدريس، عمارة 12 الدور الثاني"
+```
+```jsonc
 {
-  "text": "حي النرجس، خلف بنده، ثاني فيلا يمين، البوابة سوداء",
-  "pin": null
+  "lon": 46.7589, "lat": 24.8006, "radius_m": 1091.1, "confidence": 0.15,
+  "district": {"name_ar": "اليرموك", "name_en": "Al Yarmouk"},
+  "evidence": [{"kind": "district", "mention": "حي اليرموك", …},
+               {"kind": "landmark", "mention": "الدريس", "relation": "behind", …}],
+  "clarify": {"text_ar": "هل البيت على طريق الدمام؟", "text_en": "Is it on Dammam street?", …}
 }
 ```
-
-```json
-{
-  "parsed": {
-    "city": "الرياض",
-    "district": "النرجس",
-    "streets": [],
-    "clues": [{ "relation": "behind", "landmark": "بنده", "ordinal": 2 }],
-    "descriptors": ["البوابة سوداء"]
-  },
-  "location": { "lat": 24.0000, "lon": 46.0000 },
-  "radius_m": 60,
-  "confidence": 0.82,
-  "clarifying_question": null
-}
-```
-
-<sub>Coordinates and values above are illustrative placeholders.</sub>
+Al Yarmouk has several Aldrees stations, so "behind Aldrees" is genuinely ambiguous. Unwan reports
+a low confidence and asks, instead of guessing confidently.
 
 ---
 
@@ -69,153 +62,175 @@ POST /resolve
 
 ```mermaid
 flowchart LR
-    A[Raw address text<br/>+ optional pin] --> B[Normalize<br/>Arabic, Arabizi, digits]
-    B --> C[Parse<br/>fine-tuned Arabic BERT]
-    C --> D[Candidate search<br/>fuzzy + embeddings + PostGIS]
-    D --> E[Spatial evidence fusion<br/>H3 probability map]
-    E --> F{Confident?}
-    F -- yes --> G[Point + radius<br/>+ confidence]
-    F -- no --> H[Clarifying question<br/>in Arabic]
-    H -- customer answer --> E
-    G --> I[Route planning<br/>OSRM + OR-Tools]
+    A[Address text<br/>+ optional pin] --> B[Normalize<br/>Arabic, Arabizi, digits<br/>with offset map]
+    B --> C[Tag 13 entity types<br/>CRF / BiLSTM-CRF]
+    C --> D[Match to gazetteer<br/>districts, streets, 42k places]
+    D --> E[Fuse evidence on a metric grid<br/>relation-aware likelihoods]
+    E --> F{Calibrated<br/>confidence}
+    F -- high --> G[Point + 80% radius]
+    F -- low --> H[Ask the max-information<br/>yes/no question]
+    H -- answer --> E
+    G --> I[VRPTW routing<br/>Saudi day scenarios]
 ```
 
-1. **Normalize:** unify Arabic letter forms, strip diacritics, convert Eastern Arabic digits and Arabizi, and keep an offset map back to the original text.
-2. **Parse:** a fine-tuned Arabic transformer (CAMeLBERT / MARBERT) labels the district, street, landmark, spatial relation, building number, short address code and more.
-3. **Find candidates:** look each mention up in a Riyadh gazetteer built from OpenStreetMap and Overture Maps, using fuzzy matching, multilingual embeddings and spatial filters.
-4. **Combine the clues:** each clue ("behind X", "on street Y", "in district Z", the GPS pin) becomes a likelihood over H3 hexagons. Multiplying them gives a probability map; the peak is the point and the spread is the uncertainty.
-5. **Clarify:** if confidence is low or there are two possible locations, ask the single question that reduces uncertainty most.
-6. **Route:** plan delivery routes with time windows, using Saudi scenarios such as Ramadan evening peaks, summer midday heat and Friday prayer.
+1. **Gazetteer from Overture Maps:** 68 districts (with territories that tile the city), 42,333 places with brand aliases (بنده/Panda, الدريس/Aldrees), 29,983 named streets and 190k building points, read straight from Overture's cloud GeoParquet with HTTP range requests.
+2. **Synthetic training data:** 38,928 addresses generated from real buildings and the landmarks actually *behind / opposite / next to* them, in 7 personas (Najdi, Hijazi, formal, expat English, mixed, Arabizi, terse), with realistic noise. Split **by district**, so test districts are never seen in training.
+3. **Parsing:** rules → CRF → BiLSTM-CRF → small transformer; a Claude structured-output parser for comparison.
+4. **Resolution:** each clue becomes a likelihood over space. "Behind X" is a band on the far side of X from the street it faces; "opposite" is across that street; "after" runs along it. Multiplying these with a weak building-density prior gives a posterior; it is solved coarse-to-fine.
+5. **Confidence and clarification:** logistic calibration of the posterior's shape, then expected-information-gain question selection.
+6. **Routing:** Overture road graph (228k nodes), OR-Tools VRPTW, Ramadan via the Hijri calendar, and a failed-delivery simulation.
+
+Details and every design decision are in **[docs/design.md](docs/design.md)**.
 
 ---
 
-## Tech stack
+## Results
 
-| Area | Tools |
-|---|---|
-| Language | Python 3.12, SQL (PostGIS), TypeScript (optional frontend) |
-| NLP / ML | PyTorch, Hugging Face Transformers, CAMeL Tools, seqeval, sklearn-crfsuite, LightGBM, ONNX Runtime |
-| Retrieval | rapidfuzz, BGE-M3 / multilingual-E5, FAISS |
-| Geospatial | PostgreSQL + PostGIS, GeoPandas, Shapely, H3, OSMnx, pyrosm, DuckDB |
-| LLM | Claude API: Message Batches, structured outputs, prompt caching (synthetic data + baseline) |
-| Routing | OSRM, Google OR-Tools, hijridate |
-| Serving | FastAPI, Pydantic v2, Docker |
-| Demo | Streamlit or React + MapLibre GL |
-| Quality | uv, ruff, pyright, pytest, hypothesis, pre-commit, GitHub Actions, MLflow |
+All numbers come from `make eval`. Two test sets:
+
+- **Synthetic test:** 5,436 addresses (800 sampled for resolution) in 10 districts held out from training.
+- **Challenge set:** 130 free-form addresses for real buildings in held-out districts, written to differ from the templates. ⚠️ They were written by an AI assistant, not by Saudi customers ([data/gold/README.md](data/gold/README.md)), so they test robustness to unseen phrasing, not real-world accuracy.
+
+### Parsing (span micro-F1)
+
+| Parser | Synthetic test | Challenge | Challenge exact match | ms / address |
+|---|---|---|---|---|
+| Rules + gazetteer | 0.797 | 0.801 | 0.28 | 0.2 |
+| **CRF** | 0.993 | **0.925** | **0.77** | 0.3 |
+| BiLSTM-CRF (3 seeds) | **0.995** | 0.920 ± 0.004 | 0.75 | 0.7 |
+
+The near-perfect synthetic scores and the ~7-point drop on the challenge set are the honest
+picture: templates are easy, real phrasing is not. The CRF generalises slightly better and is the default.
+Weakest labels on the challenge set: DESCRIPTOR (0.69), UNIT (0.67), POSTCODE (0/1).
+Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
+
+### Resolution (error from the true building, CRF parses)
+
+| Set | Method | Median error | ≤ 100 m | ≤ 150 m | ≤ 500 m |
+|---|---|---|---|---|---|
+| Challenge | District centre | 1,794 m | 1% | 1% | 5% |
+| Challenge | Best landmark match | 311 m | 8% | 16% | 62% |
+| Challenge | **Unwan** | **137 m** | **43%** | **54%** | **81%** |
+| Challenge | Unwan with gold parses | 117 m | 47% | 57% | 83% |
+| Synthetic | District centre | 2,252 m | 0% | 1% | 4% |
+| Synthetic | Best landmark match | 341 m | 10% | 16% | 54% |
+| Synthetic | **Unwan** | **264 m** | **28%** | **35%** | **64%** |
+
+By clue type (challenge, gold parses): *behind* 52 m median, *opposite* 53 m, *next to* 51 m,
+*near* 196 m. On the synthetic set 27% of addresses name only a district; nothing can place those
+precisely, which is why its median is higher.
+
+### Confidence and clarification
+
+| | Challenge | Synthetic |
+|---|---|---|
+| Expected calibration error | 0.097 | 0.033 |
+| True point inside the 80% radius | 86% | 86% |
+| Auto-dispatch the most confident 40% | 83% within 150 m | 65% within 150 m |
+| Share where Unwan asks a question | 67% | 75% |
+| Within 150 m: before → 1 question → 2 questions | 54% → 61% → 62% | 35% → 39% → 42% |
+
+The calibrator is fit on validation districts; ECE is higher on the challenge set (distribution
+shift), which is exactly what a real deployment would need to monitor.
+
+### Delivery simulation (800 synthetic addresses, stated assumptions)
+
+| Where the driver goes | First-attempt success | Found without a call | Failed / 1000 | Extra min / stop |
+|---|---|---|---|---|
+| District centre | 71.4% | 0.1% | 286 | 13.8 |
+| Best landmark | 73.0% | 6.4% | 270 | 9.8 |
+| Customer pin only | 89.9% | 64.2% | 101 | 3.7 |
+| Unwan, text only | 78.1% | 22.1% | 219 | 8.0 |
+| **Unwan + pin check** | **91.9%** | **70.5%** | **81** | **2.9** |
+
+Text alone is far better than text-only geocoding, but a good pin beats text alone. The best
+strategy uses both: trust the pin when it falls inside Unwan's radius, and fall back to the text
+when the pin is stale. That cuts failed deliveries by 20% versus the pin alone. The simulation
+assumes a pin error model (65% accurate, 25% stale, 10% missing), 70% of customers answering the
+phone, and SAR unit costs; all are listed in
+[reports/routing/results.md](reports/routing/results.md), together with one van-day replay per
+scenario (normal, Ramadan, summer, Friday).
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/rayan4qasem/unwan.git && cd unwan
+uv sync --all-extras --group dev           # Python 3.11+
+
+# The processed gazetteer, road graph and trained models are in the repo, so this works at once:
+uv run unwan resolve "حطين جنب ستاربكس، شقة 4"
+uv run unwan serve                          # API docs at http://localhost:8000/docs
+uv run streamlit run demo/app.py            # interactive map demo
+
+# Rebuild everything from scratch (~45 min on 4 CPUs):
+make data gazetteer roads synth train eval simulate
+make test lint typecheck
+```
+
+API: `POST /normalize`, `/parse`, `/resolve`, `/clarify` (answer a question), `/route`, `GET /health`.
+Docker: `docker build -t unwan . && docker run -p 8000:8000 unwan`.
+
+Optional, needs credentials or network access the build environment did not have:
+
+```bash
+# Claude: LLM-rewritten training data (Batch API) and an LLM parser baseline
+ant auth login   # or set ANTHROPIC_API_KEY
+uv run python -m unwan.synth.llm submit --n 2000 && uv run python -m unwan.synth.llm collect
+uv run python -m unwan.parse.llm --n 130
+
+# Fine-tune CAMeLBERT (needs huggingface.co)
+uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix
+```
 
 ---
 
 ## Project structure
 
 ```
-unwan/
-├── docs/          design, domain notes, annotation guidelines, results
-├── configs/       data, training, resolver and routing configs
-├── data/          raw/ interim/ processed/ gold/ (locked test set)
-├── src/unwan/
-│   ├── geo/         gazetteer, PostGIS, H3, road graph
-│   ├── text/        Arabic normalization, Arabizi, offset mapping
-│   ├── synth/       synthetic data generation and validation
-│   ├── parse/       rule, CRF, transformer and LLM parsers
-│   ├── resolve/     candidate search and spatial evidence fusion
-│   ├── confidence/  calibration and clarifying questions
-│   ├── routing/     OSRM client, OR-Tools solver, simulation
-│   ├── api/         FastAPI service
-│   └── eval/        metrics and reports
-├── app/           demo UI
-└── tests/         unit, integration and evaluation regression tests
+src/unwan/
+├── geo/         Overture reader, gazetteer, district territories, spatial relations
+├── text/        Arabic/Arabizi normalization with offset maps, lexicon, tokenizer
+├── synth/       template generator, noise, dedup + district split, Claude rewriter
+├── parse/       BIO tools, rules, CRF, BiLSTM-CRF, transformer, Claude parser, training
+├── resolve/     fuzzy matching, evidence fusion, baselines
+├── confidence/  calibration, clarifying questions
+├── routing/     road graph, Saudi scenarios, VRPTW, failed-delivery simulation
+├── api/         FastAPI app
+├── eval/        parser metrics, end-to-end evaluation
+├── service.py   the whole pipeline as one object
+└── cli.py       `unwan` command
+data/gold/       challenge set (checksummed)      docs/     design, domain, guidelines, model card
+models/          CRF, BiLSTM-CRF, calibrator       reports/  every number in this README
 ```
 
----
+## Tech stack
 
-## Getting started
-
-> ⚠️ These commands describe the intended workflow and will work once Phase 0 is complete.
-
-```bash
-git clone https://github.com/<your-username>/unwan.git
-cd unwan
-
-uv sync                      # install dependencies
-docker compose up -d db      # start PostGIS
-
-make data                    # download OSM/Overture, build the gazetteer, generate synthetic data
-make train                   # train the parser
-make eval                    # evaluate on the held-out districts and the hand-written test set
-make serve                   # start the API at http://localhost:8000/docs
-```
-
-To generate synthetic data with the Claude API, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`.
+Python 3.13 · PyTorch · sklearn-crfsuite · scikit-learn · Hugging Face Transformers/Tokenizers ·
+RapidFuzz · Shapely 2 · pyproj · PyArrow (Overture GeoParquet over HTTP) · SciPy (graphs) ·
+OR-Tools · hijridate · FastAPI · Streamlit + pydeck · Anthropic SDK (Batches, structured outputs,
+prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions · Docker
 
 ---
 
-## Evaluation
+## Limitations (read these)
 
-How the numbers are kept honest:
+- **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. Loading official district boundaries would fix this; the code takes any polygons.
+- **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people (PLAN phase 5) is the most important next step.
+- **Arabizi gaps.** The generator writes the article as "al", so "7ay el malqa" is mis-tagged while "7ay al malqa" works.
+- **Not run in this build:** the Claude data generator and parser (no API key), CAMeLBERT fine-tuning (no access to huggingface.co). Both are implemented and unit-tested with mocks.
+- **Routing** uses class-based speeds and assumed hourly congestion, ignores one-way streets, and the simulation's costs are assumptions. Read the strategy *ordering*, not the SAR figures.
 
-- **District-level split:** test districts are never seen in training.
-- **Hand-written test set:** 300–500 addresses written by people, with hand-placed true pins, never used for training.
-- **Every component is compared with baselines:** rules, CRF and a zero-shot LLM for parsing; district center, single landmark and LLM-guessed coordinates for location.
+More in the [model card](docs/model_card.md).
 
-### Results
+## Data, licences and privacy
 
-<sub>To be filled in as each phase finishes.</sub>
-
-| Component | Metric | Baseline | Unwan |
-|---|---|---|---|
-| Parser | Entity F1 (hand-written set) | – | – |
-| Resolver | Median error (m) | – | – |
-| Resolver | Share within 100 m | – | – |
-| Confidence | ECE | – | – |
-| Clarification | Accuracy after one question | – | – |
-| Routing | Failed deliveries (simulated) | – | – |
-
----
-
-## Roadmap
-
-- [ ] **Phase 0:** repository, tooling, CI, design doc
-- [ ] **Phase 1:** domain research and address patterns
-- [ ] **Phase 2:** Riyadh gazetteer (OSM + Overture) in PostGIS
-- [ ] **Phase 3:** address schema and annotation guidelines
-- [ ] **Phase 4:** synthetic dataset (templates + LLM + noise)
-- [ ] **Phase 5:** hand-written test set
-- [ ] **Phase 6:** Arabic normalization library
-- [ ] **Phase 7:** parsers: rules → CRF → Arabic BERT → LLM comparison
-- [ ] **Phase 8:** spatial evidence fusion resolver
-- [ ] **Phase 9:** calibrated confidence and clarifying questions
-- [ ] **Phase 10:** route planning and delivery simulation
-- [ ] **Phase 11:** API and interactive map demo
-- [ ] **Phase 12:** testing, model card, deployment
-- [ ] **Phase 13:** write-up and video
-
-The full plan is in [PLAN.md](PLAN.md).
-
----
-
-## Data and licenses
-
-- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
-- Place data from [Overture Maps Foundation](https://overturemaps.org/). See each dataset's license.
-- Administrative boundaries from [geoBoundaries](https://www.geoboundaries.org/).
-- Full details in [DATA_LICENSES.md](DATA_LICENSES.md).
-
-## Privacy
-
-Unwan uses **no real customer data**. All training data is synthetic or written by hand, with fictional names and phone numbers, in line with Saudi Arabia's Personal Data Protection Law (PDPL).
-
-## Limitations
-
-- Coverage depends on OpenStreetMap and Overture, which may miss places in newer districts.
-- The synthetic data may not capture every real-world writing style; the hand-written test set measures that gap.
-- The routing failure model is a stated simulation assumption, not real courier data.
-- The first version covers Riyadh only.
-
-## License
-
-[MIT](LICENSE)
+Map data © OpenStreetMap contributors and Overture Maps Foundation (ODbL / CDLA-Permissive-2.0);
+derived databases in `data/processed/` are ODbL. Code is [MIT](LICENSE). Details:
+[DATA_LICENSES.md](DATA_LICENSES.md). No real personal data is used anywhere, in line with
+Saudi Arabia's PDPL.
 
 ## Author
 
-**Your Name**: CS graduate specializing in AI
-[LinkedIn](#) · [Portfolio](#)
+**Your Name**: CS graduate specializing in AI · [LinkedIn](#) · [Portfolio](#)

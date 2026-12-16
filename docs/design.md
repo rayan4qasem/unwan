@@ -1,0 +1,152 @@
+# Design
+
+Unwan turns a free-text Saudi delivery address into a point, an uncertainty radius, a calibrated
+probability that the point is right, and, when it is not sure, one yes/no question for the customer.
+
+```
+text ─► normalize ─► tag (BIO) ─► structure ─► match (gazetteer) ─► fuse (grid posterior)
+                                                                       │
+                                     point, 80% radius, modes ◄────────┤
+                                     calibrated confidence ◄── logistic regression
+                                     clarifying question ◄── expected information gain
+                                     routing ◄── road graph + VRPTW + Saudi day scenarios
+```
+
+## 1. Gazetteer (`unwan.geo`)
+
+Built from an Overture Maps extract of the Riyadh bounding box (HTTP range reads on the public
+GeoParquet files, pruned with row-group bbox statistics; no DuckDB or PostGIS needed).
+
+| Table | Rows | Notes |
+|---|---|---|
+| districts | 68 | Overture `neighborhood`/`microhood` areas. Municipality names and squares/campuses removed. |
+| places | 42,333 | confidence ≥ 0.2, open; brand aliases (بنده/Panda, العثيم/Othaim, ...) and category heads (مسجد، صيدلية، مدرسة) |
+| streets | 29,983 | named segments merged per (name key, district) |
+| buildings | 190,526 | building centroids (a sample), the prior and the evaluation targets |
+
+**District territories.** Overture's neighbourhood polygons are small: 51% of building points in
+a district's synthetic addresses fell *outside* its polygon (median 727 m outside). Real Riyadh
+districts tile the city. Each district therefore gets a *territory*: every 100 m cell within 1.5 km
+of a polygon is assigned to the nearest polygon, and the cells are merged with the core. This alone
+took the challenge-set median error from 199 m to 117 m (gold parses).
+
+## 2. Text (`unwan.text`)
+
+`normalize()` removes diacritics, tatweel and invisible marks, unifies alef/ya/digit variants,
+lowercases Latin, splits digits from Arabic letters, and keeps a character offset map so every
+span found on normalized text maps back to the raw text. `match_key()` folds further (ة→ه, ال
+prefixes) for name matching only. The tokenizer splits proclitics (و، ب، ل، ف) and recognises
+Arabizi.
+
+## 3. Synthetic data (`unwan.synth`)
+
+Real labelled Saudi addresses are not public, and collecting customer addresses raises PDPL
+issues. Training data is generated from the map:
+
+* **Layer A, templates.** Pick a real building, its district, the street it fronts and up to two
+  landmarks that *actually* stand in a valid spatial relation to it (behind, opposite, next to,
+  after, before, near, on the corner; definitions in `geo/relations.py`, shared with the resolver).
+  Render with one of seven personas (Najdi, Hijazi, formal Arabic, expat English, mixed, Arabizi,
+  terse). Spans and the true coordinates are exact by construction.
+* **Layer B, LLM rewrites** (`synth/llm.py`, Message Batches API). Claude rewrites a template in a
+  persona's voice and returns entities as substrings; rewrites are kept only if every district,
+  street and landmark survives. Code and tests are in place; it was not run for the published
+  numbers (no API key in the build environment).
+* **Layer C, noise.** Alef/ya/ta-marbuta variants, Eastern digits, typos, dropped punctuation,
+  diacritics, tatweel, joined proclitics, emoji, letter stretching. Every edit keeps spans aligned
+  (property-tested).
+
+Near-duplicates are removed with MinHash (Jaccard 0.9). **Splits are by district** (48/10/10):
+test addresses are in districts no model saw in training.
+
+## 4. Parsing (`unwan.parse`)
+
+13 labels in BIO: CITY, DISTRICT, STREET, LANDMARK, SPATIAL_REL, ORDINAL, SIDE, BUILDING_NO,
+UNIT, SHORT_CODE, POSTCODE, DESCRIPTOR, INSTRUCTION.
+
+| Parser | What it is |
+|---|---|
+| rules | lexicon heads + gazetteer lookup; the floor |
+| CRF | sklearn-crfsuite with word shape, affixes, lexicon and gazetteer-match features, ±2 window |
+| BiLSTM-CRF | word embeddings + char-CNN + the same lexicon flags → 2-layer BiLSTM → CRF (PyTorch, from scratch) |
+| transformer | 4-layer BERT trained from scratch with its own WordPiece vocabulary (`hf_finetune.py`); the same script fine-tunes CAMeLBERT/MARBERT when huggingface.co is reachable |
+| Claude | few-shot structured-output parser (`parse/llm.py`), for comparison and hard cases (not run here) |
+
+`structure.py` turns spans into a `ParsedAddress`: district, streets, and *clues*
+(relation + landmark + ordinal + side), with dialect relation words mapped to canonical relations.
+
+## 5. Resolution (`unwan.resolve`)
+
+**Matching.** RapidFuzz over aliases: districts (WRatio ≥ 72), streets (≥ 80, boosted inside the
+stated district), places (≥ 78, boosted near the district, generic heads like "مسجد" alone
+excluded). Arabizi mentions are transliterated first.
+
+**Fusion.** A log-posterior over a metric grid (UTM 38N):
+
+    log p(cell) = log prior(building density, weak)
+                + Σ_clues log( floor + Σ_candidates w_c · L_relation(cell | candidate) )
+
+Each term is a mixture over candidate matches with a floor, so one wrong match cannot zero out
+the truth. Relation likelihoods use the same geometry as the generator: "behind" is a band
+30–220 m away on the side of the landmark facing away from its frontage street; "opposite" is
+across that street; "after/before" lie along the frontage street; and so on. The grid is solved
+coarse (≤ 40k cells) and then fine (≥ 15 m) around the top modes. Output: the weighted mean
+near the arg-max, the radius holding 80% of the mass, and up to three modes.
+
+When the address names only an area (district, no street or landmark), the posterior is flat and
+its peak is arbitrary; the resolver then reports the posterior mean (if its expected error is at
+least 20% lower) and measures the radius on the coarse grid. In an A/B on the same 300 synthetic
+and 130 challenge addresses this left point accuracy unchanged and raised the share of true points
+inside the 80% radius from 0.63 to 0.87 (synthetic) and from 0.85 to 0.90 (challenge). Switching
+to the mean for *all* diffuse posteriors was worse (median error 265 → 358 m), because the mean of
+a multi-modal posterior falls between the modes; that variant was rejected.
+
+A second rejected idea: re-weighting a brand's branches by how well each fits the stated district
+before mixing them (`Resolver.condition_on_district`). It double-counts the district term that the
+posterior already multiplies in, and lowered accuracy within 150 m by about one point on both sets
+(challenge 0.577 → 0.562, synthetic 0.347 → 0.337), so it is off by default. "Behind Starbucks in
+Hittin" is genuinely ambiguous when Hittin has several Starbucks; the right answer there is a
+low confidence and a clarifying question, which is what the resolver does.
+
+**Baselines.** District centre; best landmark match.
+
+## 6. Confidence and clarification (`unwan.confidence`)
+
+A logistic regression on 11 features of the posterior (top mass, radius, entropy, matched
+evidence, second-mode mass, ...) predicts P(error ≤ 150 m). It is fit on validation districts
+and reported with ECE, a reliability table and a coverage curve (how many addresses can be
+dispatched automatically at a given accuracy).
+
+When confidence is below 0.5 or a second mode is strong, the clarifier scores yes/no questions
+about landmarks, streets and districts in the hot region by **expected information gain** on the
+posterior grid, with an answer model P(yes | cell) = 0.06 + 0.86·match(cell) (customers make
+mistakes). The answer multiplies into the grid.
+
+## 7. Routing (`unwan.routing`)
+
+* **Road graph**: Overture segments cut at their connectors (227,823 nodes, 332,416 edges,
+  29,700 km), class-based free-flow speeds, scipy Dijkstra. Undirected (one-way restrictions were
+  not downloaded).
+* **Scenarios**: normal weekday, Ramadan (Hijri calendar via `hijridate`; late shift, pre-iftar
+  rush, iftar blackout), summer heat (midday break, slower service), Friday (Jumu'ah blackout).
+* **VRPTW**: OR-Tools with time windows, capacity, optional drops, blocked periods removed from
+  arrival domains. Plans are replayed hour by hour with the scenario's congestion profile.
+* **Simulation**: drivers go to each strategy's believed point; outcomes (found / phone call /
+  failed) follow stated assumptions; costs in SAR under stated unit costs.
+
+## 8. Serving
+
+`unwan.service.Unwan` wraps the pipeline; FastAPI (`/normalize`, `/parse`, `/resolve`, `/clarify`,
+`/route`, `/health`), a CLI and a Streamlit + pydeck demo use it. Clarification state is kept per
+session id in memory (15 min).
+
+## Choices that differ from the original plan
+
+| Plan | Built | Why |
+|---|---|---|
+| PostGIS + Martin | in-memory GeoPandas-free tables + shapely STRtree | 11 MB of data; one process; no Docker daemon in the build environment |
+| H3 cells for the posterior | metric numpy grid | exact metric distances, simpler coarse-to-fine |
+| Fine-tuned CAMeLBERT | BiLSTM-CRF + small BERT from scratch; CAMeLBERT script ready | huggingface.co was not reachable |
+| BGE-M3 retrieval | RapidFuzz over aliases | no model download; matching is not the bottleneck |
+| OSRM | scipy Dijkstra over an Overture graph | no Docker; good enough for city-scale matrices |
+| LLM-written layer B | code + mocked tests | no API key during the build |

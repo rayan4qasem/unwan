@@ -69,7 +69,7 @@ def scratch_tokenizer(sentences: list[list[str]], vocab_size: int = 8000) -> Any
 def scratch_model(vocab_size: int) -> Any:
     from transformers import BertConfig, BertForTokenClassification
 
-    cfg = BertConfig(
+    cfg = BertConfig(  # type: ignore[call-arg]
         vocab_size=vocab_size,
         hidden_size=256,
         num_hidden_layers=4,
@@ -85,7 +85,7 @@ def scratch_model(vocab_size: int) -> Any:
 
 def encode(
     tokenizer: Any, words: list[list[str]], tags: list[list[str]] | None, max_len: int = 128
-) -> dict[str, Any]:
+) -> Any:
     enc = tokenizer(
         words,
         is_split_into_words=True,

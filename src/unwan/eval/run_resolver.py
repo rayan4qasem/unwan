@@ -91,6 +91,7 @@ def _one(args: tuple[dict[str, Any], str, bool]) -> dict[str, Any]:
         out["asked"] = False
         out["error_after"] = err
         out["after_xy"] = [res.x, res.y]
+        out["error_after2"] = err
         if cl.should_ask(res):
             q = cl.best_question(res)
             if q is not None:
@@ -103,7 +104,13 @@ def _one(args: tuple[dict[str, Any], str, bool]) -> dict[str, Any]:
                     answer_yes=ans,
                     error_after=float(np.hypot(x - tx, y - ty)),
                     after_xy=[x, y],
+                    error_after2=float(np.hypot(x - tx, y - ty)),
                 )
+                # a second question, on the updated posterior (the grid was updated in place)
+                q2 = cl.best_question(res)
+                if q2 is not None:
+                    x2, y2, _ = cl.update(res, q2, cl.simulate_answer(q2, tx, ty))
+                    out["error_after2"] = float(np.hypot(x2 - tx, y2 - ty))
     return out
 
 
@@ -166,6 +173,9 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             )
             if asked
             else None,
+            "acc_150m_after_two": round(
+                float((np.array([r["error_after2"] for r in rows]) <= FOUND_M).mean()), 3
+            ),
             "median_error_after_m": round(float(np.median(after)), 1),
             "example_questions": [r["question"] for r in asked[:5]],
         }
@@ -252,7 +262,7 @@ def to_markdown(results: dict[str, Any], primary: str) -> str:
             )
     lines += [
         "",
-        "| Set | ECE | truth inside 80% radius | asked | ≤150 m before → after one question |",
+        "| Set | ECE | truth inside 80% radius | asked | ≤150 m: before → 1 question → 2 questions |",
         "|---|---|---|---|---|",
     ]
     for key, r in results.items():
@@ -260,7 +270,7 @@ def to_markdown(results: dict[str, Any], primary: str) -> str:
             c = r["clarification"]
             lines.append(
                 f"| {key} | {r['calibration']['ece']:.3f} | {r['truth_inside_80pct_radius']:.2f} | "
-                f"{c['asked_share']:.0%} | {c['acc_150m_before']:.2f} → {c['acc_150m_after']:.2f} |"
+                f"{c['asked_share']:.0%} | {c['acc_150m_before']:.2f} → {c['acc_150m_after']:.2f} → {c['acc_150m_after_two']:.2f} |"
             )
     return "\n".join(lines) + "\n"
 

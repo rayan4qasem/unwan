@@ -64,7 +64,7 @@ class Unwan:
         self.sessions: dict[str, Session] = {}
 
     @classmethod
-    def load(cls, city: str = "riyadh", parser: str = "bilstm_crf") -> Unwan:
+    def load(cls, city: str = "riyadh", parser: str = "crf") -> Unwan:
         g = Gazetteer.load(city)
         lex = Lexicons.load(city=city)
         cal_path = MODELS / "calibrator.pkl"
@@ -148,7 +148,7 @@ class Unwan:
         sx, sy = self.g.proj.to_xy([s["lon"] for s in stops], [s["lat"] for s in stops])
         dx, dy = self.g.proj.to_xy([depot[0]], [depot[1]])
         st = [
-            Stop(float(x), float(y), tuple(s.get("window", sc.shift)), id=str(s.get("id", k)))  # type: ignore[arg-type]
+            Stop(float(x), float(y), _window(s.get("window"), sc.shift), id=str(s.get("id", k)))
             for k, (x, y, s) in enumerate(zip(sx, sy, stops, strict=True))
         ]
         plan = solve(
@@ -211,3 +211,7 @@ class Unwan:
 
 def _s(v: Any) -> str | None:
     return v if isinstance(v, str) else None
+
+
+def _window(w: Any, default: tuple[float, float]) -> tuple[float, float]:
+    return (float(w[0]), float(w[1])) if w else default

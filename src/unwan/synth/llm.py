@@ -153,7 +153,7 @@ def submit(n: int, model: str, seed: int = 0) -> str:
         for ex in chosen
     ]
     client = anthropic.Anthropic()
-    batch = client.messages.batches.create(requests=requests)
+    batch = client.messages.batches.create(requests=requests)  # type: ignore[arg-type]
     (d / "llm_batch.json").write_text(
         json.dumps({"batch_id": batch.id, "n": len(requests), "model": model})
     )

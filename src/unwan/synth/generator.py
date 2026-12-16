@@ -96,8 +96,7 @@ class Generator:
         return int(cand[int(np.argmin(d))])
 
     def _landmark_options(self, x: float, y: float) -> list[tuple[int, str, int | None]]:
-        idx = self.g.places_near(x, y, 450.0)
-        idx = [int(i) for i in idx if self.landmark_ok[i]]
+        idx = [int(i) for i in self.g.places_near(x, y, 450.0) if self.landmark_ok[i]]
         if not idx:
             return []
         sal = self.g.places["salience"].to_numpy()[idx]

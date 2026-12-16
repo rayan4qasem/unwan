@@ -43,7 +43,7 @@ typecheck:
 	$(PY) -m mypy src
 
 check-gold:       ## the challenge set must not change silently
-	cd data/gold && sha256sum -c CHECKSUMS.sha256
+	sha256sum -c data/gold/CHECKSUMS.sha256
 
 serve:
 	$(PY) -m uvicorn unwan.api.app:app --port 8000

@@ -1,0 +1,1033 @@
+{
+  "rules": {
+    "test": {
+      "micro": {
+        "precision": 0.8348,
+        "recall": 0.763,
+        "f1": 0.7973,
+        "support": 25422
+      },
+      "exact_match": 0.3232,
+      "n": 5436,
+      "ms_per_address": 0.369,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 0.8832,
+          "recall": 0.756,
+          "f1": 0.8147,
+          "support": 2381
+        },
+        "CITY": {
+          "precision": 0.6516,
+          "recall": 0.7507,
+          "f1": 0.6976,
+          "support": 1520
+        },
+        "DESCRIPTOR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1507
+        },
+        "DISTRICT": {
+          "precision": 0.826,
+          "recall": 0.9,
+          "f1": 0.8614,
+          "support": 4989
+        },
+        "INSTRUCTION": {
+          "precision": 0.8213,
+          "recall": 0.8412,
+          "f1": 0.8311,
+          "support": 1530
+        },
+        "LANDMARK": {
+          "precision": 0.7426,
+          "recall": 0.7048,
+          "f1": 0.7232,
+          "support": 4299
+        },
+        "ORDINAL": {
+          "precision": 0.9127,
+          "recall": 0.6608,
+          "f1": 0.7666,
+          "support": 902
+        },
+        "POSTCODE": {
+          "precision": 1.0,
+          "recall": 0.8982,
+          "f1": 0.9464,
+          "support": 275
+        },
+        "SHORT_CODE": {
+          "precision": 1.0,
+          "recall": 0.8793,
+          "f1": 0.9357,
+          "support": 323
+        },
+        "SIDE": {
+          "precision": 1.0,
+          "recall": 0.9723,
+          "f1": 0.9859,
+          "support": 902
+        },
+        "SPATIAL_REL": {
+          "precision": 0.9864,
+          "recall": 0.9463,
+          "f1": 0.9659,
+          "support": 4299
+        },
+        "STREET": {
+          "precision": 0.7351,
+          "recall": 0.6848,
+          "f1": 0.7091,
+          "support": 1815
+        },
+        "UNIT": {
+          "precision": 0.6838,
+          "recall": 0.4897,
+          "f1": 0.5707,
+          "support": 680
+        }
+      },
+      "groups": {
+        "noise=any": {
+          "precision": 0.8115,
+          "recall": 0.7271,
+          "f1": 0.767,
+          "support": 12639
+        },
+        "noise=none": {
+          "precision": 0.8569,
+          "recall": 0.7984,
+          "f1": 0.8266,
+          "support": 12783
+        },
+        "noise_op=alef_variants": {
+          "precision": 0.8041,
+          "recall": 0.7298,
+          "f1": 0.7651,
+          "support": 4100
+        },
+        "noise_op=diacritics": {
+          "precision": 0.8004,
+          "recall": 0.7534,
+          "f1": 0.7762,
+          "support": 511
+        },
+        "noise_op=drop_punctuation": {
+          "precision": 0.7836,
+          "recall": 0.6971,
+          "f1": 0.7379,
+          "support": 3008
+        },
+        "noise_op=eastern_digits": {
+          "precision": 0.8181,
+          "recall": 0.7416,
+          "f1": 0.778,
+          "support": 2190
+        },
+        "noise_op=emoji": {
+          "precision": 0.8084,
+          "recall": 0.7307,
+          "f1": 0.7676,
+          "support": 1103
+        },
+        "noise_op=join_proclitic": {
+          "precision": 0.808,
+          "recall": 0.7486,
+          "f1": 0.7772,
+          "support": 1428
+        },
+        "noise_op=random_case": {
+          "precision": 0.8353,
+          "recall": 0.7572,
+          "f1": 0.7944,
+          "support": 1005
+        },
+        "noise_op=stretch_letter": {
+          "precision": 0.8008,
+          "recall": 0.6714,
+          "f1": 0.7304,
+          "support": 569
+        },
+        "noise_op=ta_marbuta": {
+          "precision": 0.7956,
+          "recall": 0.733,
+          "f1": 0.763,
+          "support": 1790
+        },
+        "noise_op=tatweel": {
+          "precision": 0.8207,
+          "recall": 0.7408,
+          "f1": 0.7787,
+          "support": 760
+        },
+        "noise_op=typo": {
+          "precision": 0.7966,
+          "recall": 0.6806,
+          "f1": 0.7341,
+          "support": 5439
+        },
+        "noise_op=ya_maqsura": {
+          "precision": 0.8065,
+          "recall": 0.7276,
+          "f1": 0.765,
+          "support": 1828
+        },
+        "persona=arabizi": {
+          "precision": 0.8302,
+          "recall": 0.7819,
+          "f1": 0.8053,
+          "support": 1738
+        },
+        "persona=expat_en": {
+          "precision": 0.8942,
+          "recall": 0.7915,
+          "f1": 0.8397,
+          "support": 5094
+        },
+        "persona=formal_ar": {
+          "precision": 0.8417,
+          "recall": 0.7872,
+          "f1": 0.8136,
+          "support": 4850
+        },
+        "persona=hijazi": {
+          "precision": 0.7946,
+          "recall": 0.7185,
+          "f1": 0.7546,
+          "support": 2153
+        },
+        "persona=mixed": {
+          "precision": 0.834,
+          "recall": 0.7615,
+          "f1": 0.7961,
+          "support": 3430
+        },
+        "persona=najdi": {
+          "precision": 0.8092,
+          "recall": 0.7474,
+          "f1": 0.7771,
+          "support": 6446
+        },
+        "persona=terse": {
+          "precision": 0.7961,
+          "recall": 0.7072,
+          "f1": 0.749,
+          "support": 1711
+        }
+      }
+    },
+    "challenge": {
+      "micro": {
+        "precision": 0.896,
+        "recall": 0.7247,
+        "f1": 0.8013,
+        "support": 523
+      },
+      "exact_match": 0.2769,
+      "n": 130,
+      "ms_per_address": 0.211,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 0.9286,
+          "recall": 0.8125,
+          "f1": 0.8667,
+          "support": 16
+        },
+        "CITY": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "support": 2
+        },
+        "DESCRIPTOR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 17
+        },
+        "DISTRICT": {
+          "precision": 0.9669,
+          "recall": 0.9,
+          "f1": 0.9323,
+          "support": 130
+        },
+        "INSTRUCTION": {
+          "precision": 1.0,
+          "recall": 0.8333,
+          "f1": 0.9091,
+          "support": 6
+        },
+        "LANDMARK": {
+          "precision": 0.8158,
+          "recall": 0.7266,
+          "f1": 0.7686,
+          "support": 128
+        },
+        "ORDINAL": {
+          "precision": 0.25,
+          "recall": 0.2,
+          "f1": 0.2222,
+          "support": 5
+        },
+        "POSTCODE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SHORT_CODE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SIDE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "SPATIAL_REL": {
+          "precision": 0.9435,
+          "recall": 0.9435,
+          "f1": 0.9435,
+          "support": 124
+        },
+        "STREET": {
+          "precision": 0.7812,
+          "recall": 0.3125,
+          "f1": 0.4464,
+          "support": 80
+        },
+        "UNIT": {
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "support": 9
+        }
+      },
+      "groups": {
+        "persona=n/a": {
+          "precision": 0.896,
+          "recall": 0.7247,
+          "f1": 0.8013,
+          "support": 523
+        }
+      }
+    }
+  },
+  "crf": {
+    "test": {
+      "micro": {
+        "precision": 0.9934,
+        "recall": 0.9932,
+        "f1": 0.9933,
+        "support": 25422
+      },
+      "exact_match": 0.9768,
+      "n": 5436,
+      "ms_per_address": 0.755,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 0.9987,
+          "recall": 1.0,
+          "f1": 0.9994,
+          "support": 2381
+        },
+        "CITY": {
+          "precision": 0.9928,
+          "recall": 0.9967,
+          "f1": 0.9947,
+          "support": 1520
+        },
+        "DESCRIPTOR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1507
+        },
+        "DISTRICT": {
+          "precision": 0.9938,
+          "recall": 0.9918,
+          "f1": 0.9928,
+          "support": 4989
+        },
+        "INSTRUCTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1530
+        },
+        "LANDMARK": {
+          "precision": 0.9798,
+          "recall": 0.9795,
+          "f1": 0.9796,
+          "support": 4299
+        },
+        "ORDINAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 902
+        },
+        "POSTCODE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 275
+        },
+        "SHORT_CODE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 323
+        },
+        "SIDE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 902
+        },
+        "SPATIAL_REL": {
+          "precision": 0.9988,
+          "recall": 0.9979,
+          "f1": 0.9984,
+          "support": 4299
+        },
+        "STREET": {
+          "precision": 0.9824,
+          "recall": 0.9835,
+          "f1": 0.9829,
+          "support": 1815
+        },
+        "UNIT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 680
+        }
+      },
+      "groups": {
+        "noise=any": {
+          "precision": 0.9922,
+          "recall": 0.9912,
+          "f1": 0.9917,
+          "support": 12639
+        },
+        "noise=none": {
+          "precision": 0.9945,
+          "recall": 0.9951,
+          "f1": 0.9948,
+          "support": 12783
+        },
+        "noise_op=alef_variants": {
+          "precision": 0.9932,
+          "recall": 0.991,
+          "f1": 0.9921,
+          "support": 4100
+        },
+        "noise_op=diacritics": {
+          "precision": 0.9902,
+          "recall": 0.9922,
+          "f1": 0.9912,
+          "support": 511
+        },
+        "noise_op=drop_punctuation": {
+          "precision": 0.9917,
+          "recall": 0.9894,
+          "f1": 0.9905,
+          "support": 3008
+        },
+        "noise_op=eastern_digits": {
+          "precision": 0.9927,
+          "recall": 0.99,
+          "f1": 0.9913,
+          "support": 2190
+        },
+        "noise_op=emoji": {
+          "precision": 0.9918,
+          "recall": 0.99,
+          "f1": 0.9909,
+          "support": 1103
+        },
+        "noise_op=join_proclitic": {
+          "precision": 0.9923,
+          "recall": 0.9909,
+          "f1": 0.9916,
+          "support": 1428
+        },
+        "noise_op=random_case": {
+          "precision": 0.995,
+          "recall": 0.993,
+          "f1": 0.994,
+          "support": 1005
+        },
+        "noise_op=stretch_letter": {
+          "precision": 0.9699,
+          "recall": 0.9631,
+          "f1": 0.9665,
+          "support": 569
+        },
+        "noise_op=ta_marbuta": {
+          "precision": 0.99,
+          "recall": 0.9922,
+          "f1": 0.9911,
+          "support": 1790
+        },
+        "noise_op=tatweel": {
+          "precision": 0.9855,
+          "recall": 0.9829,
+          "f1": 0.9842,
+          "support": 760
+        },
+        "noise_op=typo": {
+          "precision": 0.9873,
+          "recall": 0.9853,
+          "f1": 0.9863,
+          "support": 5439
+        },
+        "noise_op=ya_maqsura": {
+          "precision": 0.9934,
+          "recall": 0.9929,
+          "f1": 0.9932,
+          "support": 1828
+        },
+        "persona=arabizi": {
+          "precision": 0.9925,
+          "recall": 0.9925,
+          "f1": 0.9925,
+          "support": 1738
+        },
+        "persona=expat_en": {
+          "precision": 0.9957,
+          "recall": 0.9951,
+          "f1": 0.9954,
+          "support": 5094
+        },
+        "persona=formal_ar": {
+          "precision": 0.9942,
+          "recall": 0.9948,
+          "f1": 0.9945,
+          "support": 4850
+        },
+        "persona=hijazi": {
+          "precision": 0.9926,
+          "recall": 0.9926,
+          "f1": 0.9926,
+          "support": 2153
+        },
+        "persona=mixed": {
+          "precision": 0.9959,
+          "recall": 0.9945,
+          "f1": 0.9952,
+          "support": 3430
+        },
+        "persona=najdi": {
+          "precision": 0.9915,
+          "recall": 0.9918,
+          "f1": 0.9916,
+          "support": 6446
+        },
+        "persona=terse": {
+          "precision": 0.9877,
+          "recall": 0.9871,
+          "f1": 0.9874,
+          "support": 1711
+        }
+      }
+    },
+    "challenge": {
+      "micro": {
+        "precision": 0.9373,
+        "recall": 0.914,
+        "f1": 0.9255,
+        "support": 523
+      },
+      "exact_match": 0.7692,
+      "n": 130,
+      "ms_per_address": 0.319,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "support": 16
+        },
+        "CITY": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 2
+        },
+        "DESCRIPTOR": {
+          "precision": 1.0,
+          "recall": 0.5294,
+          "f1": 0.6923,
+          "support": 17
+        },
+        "DISTRICT": {
+          "precision": 0.9841,
+          "recall": 0.9538,
+          "f1": 0.9688,
+          "support": 130
+        },
+        "INSTRUCTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        "LANDMARK": {
+          "precision": 0.8661,
+          "recall": 0.8594,
+          "f1": 0.8627,
+          "support": 128
+        },
+        "ORDINAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "POSTCODE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SHORT_CODE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "SIDE": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "SPATIAL_REL": {
+          "precision": 0.976,
+          "recall": 0.9839,
+          "f1": 0.9799,
+          "support": 124
+        },
+        "STREET": {
+          "precision": 0.9259,
+          "recall": 0.9375,
+          "f1": 0.9317,
+          "support": 80
+        },
+        "UNIT": {
+          "precision": 0.8333,
+          "recall": 0.5556,
+          "f1": 0.6667,
+          "support": 9
+        }
+      },
+      "groups": {
+        "persona=n/a": {
+          "precision": 0.9373,
+          "recall": 0.914,
+          "f1": 0.9255,
+          "support": 523
+        }
+      }
+    }
+  },
+  "bilstm_crf": {
+    "test": {
+      "micro": {
+        "precision": 0.9947,
+        "recall": 0.9955,
+        "f1": 0.9951,
+        "support": 25422
+      },
+      "exact_match": 0.9833,
+      "n": 5436,
+      "ms_per_address": 1.107,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 0.9962,
+          "recall": 1.0,
+          "f1": 0.9981,
+          "support": 2381
+        },
+        "CITY": {
+          "precision": 0.9909,
+          "recall": 0.998,
+          "f1": 0.9944,
+          "support": 1520
+        },
+        "DESCRIPTOR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1507
+        },
+        "DISTRICT": {
+          "precision": 0.9956,
+          "recall": 0.9956,
+          "f1": 0.9956,
+          "support": 4989
+        },
+        "INSTRUCTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1530
+        },
+        "LANDMARK": {
+          "precision": 0.9856,
+          "recall": 0.9863,
+          "f1": 0.9859,
+          "support": 4299
+        },
+        "ORDINAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 902
+        },
+        "POSTCODE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 275
+        },
+        "SHORT_CODE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 323
+        },
+        "SIDE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 902
+        },
+        "SPATIAL_REL": {
+          "precision": 0.9984,
+          "recall": 0.9981,
+          "f1": 0.9983,
+          "support": 4299
+        },
+        "STREET": {
+          "precision": 0.9884,
+          "recall": 0.9884,
+          "f1": 0.9884,
+          "support": 1815
+        },
+        "UNIT": {
+          "precision": 0.9985,
+          "recall": 0.9985,
+          "f1": 0.9985,
+          "support": 680
+        }
+      },
+      "groups": {
+        "noise=any": {
+          "precision": 0.9926,
+          "recall": 0.9937,
+          "f1": 0.9932,
+          "support": 12639
+        },
+        "noise=none": {
+          "precision": 0.9966,
+          "recall": 0.9973,
+          "f1": 0.997,
+          "support": 12783
+        },
+        "noise_op=alef_variants": {
+          "precision": 0.9944,
+          "recall": 0.9934,
+          "f1": 0.9939,
+          "support": 4100
+        },
+        "noise_op=diacritics": {
+          "precision": 0.9922,
+          "recall": 0.9961,
+          "f1": 0.9941,
+          "support": 511
+        },
+        "noise_op=drop_punctuation": {
+          "precision": 0.9947,
+          "recall": 0.9934,
+          "f1": 0.994,
+          "support": 3008
+        },
+        "noise_op=eastern_digits": {
+          "precision": 0.9922,
+          "recall": 0.9927,
+          "f1": 0.9925,
+          "support": 2190
+        },
+        "noise_op=emoji": {
+          "precision": 0.991,
+          "recall": 0.9937,
+          "f1": 0.9923,
+          "support": 1103
+        },
+        "noise_op=join_proclitic": {
+          "precision": 0.9916,
+          "recall": 0.9909,
+          "f1": 0.9912,
+          "support": 1428
+        },
+        "noise_op=random_case": {
+          "precision": 0.993,
+          "recall": 0.995,
+          "f1": 0.994,
+          "support": 1005
+        },
+        "noise_op=stretch_letter": {
+          "precision": 0.9806,
+          "recall": 0.9772,
+          "f1": 0.9789,
+          "support": 569
+        },
+        "noise_op=ta_marbuta": {
+          "precision": 0.9928,
+          "recall": 0.995,
+          "f1": 0.9939,
+          "support": 1790
+        },
+        "noise_op=tatweel": {
+          "precision": 0.9974,
+          "recall": 0.9961,
+          "f1": 0.9967,
+          "support": 760
+        },
+        "noise_op=typo": {
+          "precision": 0.9879,
+          "recall": 0.9895,
+          "f1": 0.9887,
+          "support": 5439
+        },
+        "noise_op=ya_maqsura": {
+          "precision": 0.9956,
+          "recall": 0.9956,
+          "f1": 0.9956,
+          "support": 1828
+        },
+        "persona=arabizi": {
+          "precision": 0.9983,
+          "recall": 0.9983,
+          "f1": 0.9983,
+          "support": 1738
+        },
+        "persona=expat_en": {
+          "precision": 0.9965,
+          "recall": 0.9971,
+          "f1": 0.9968,
+          "support": 5094
+        },
+        "persona=formal_ar": {
+          "precision": 0.9944,
+          "recall": 0.9957,
+          "f1": 0.9951,
+          "support": 4850
+        },
+        "persona=hijazi": {
+          "precision": 0.9968,
+          "recall": 0.9981,
+          "f1": 0.9974,
+          "support": 2153
+        },
+        "persona=mixed": {
+          "precision": 0.9962,
+          "recall": 0.9962,
+          "f1": 0.9962,
+          "support": 3430
+        },
+        "persona=najdi": {
+          "precision": 0.9943,
+          "recall": 0.9946,
+          "f1": 0.9944,
+          "support": 6446
+        },
+        "persona=terse": {
+          "precision": 0.982,
+          "recall": 0.9866,
+          "f1": 0.9843,
+          "support": 1711
+        }
+      }
+    },
+    "challenge": {
+      "micro": {
+        "precision": 0.9228,
+        "recall": 0.914,
+        "f1": 0.9183,
+        "support": 523
+      },
+      "exact_match": 0.7538,
+      "n": 130,
+      "ms_per_address": 0.696,
+      "per_label": {
+        "BUILDING_NO": {
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "support": 16
+        },
+        "CITY": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 2
+        },
+        "DESCRIPTOR": {
+          "precision": 0.7273,
+          "recall": 0.4706,
+          "f1": 0.5714,
+          "support": 17
+        },
+        "DISTRICT": {
+          "precision": 0.9688,
+          "recall": 0.9538,
+          "f1": 0.9612,
+          "support": 130
+        },
+        "INSTRUCTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        "LANDMARK": {
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "support": 128
+        },
+        "ORDINAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "POSTCODE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SHORT_CODE": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 1
+        },
+        "SIDE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "SPATIAL_REL": {
+          "precision": 0.976,
+          "recall": 0.9839,
+          "f1": 0.9799,
+          "support": 124
+        },
+        "STREET": {
+          "precision": 0.9146,
+          "recall": 0.9375,
+          "f1": 0.9259,
+          "support": 80
+        },
+        "UNIT": {
+          "precision": 0.7143,
+          "recall": 0.5556,
+          "f1": 0.625,
+          "support": 9
+        }
+      },
+      "groups": {
+        "persona=n/a": {
+          "precision": 0.9228,
+          "recall": 0.914,
+          "f1": 0.9183,
+          "support": 523
+        }
+      }
+    },
+    "training": {
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 4.415559571938812,
+          "sec": 148.39274215698242,
+          "val_f1": 0.985869208018403
+        },
+        {
+          "epoch": 2,
+          "loss": 0.27281165277293995,
+          "sec": 39.331910371780396,
+          "val_f1": 0.9880521758193577
+        },
+        {
+          "epoch": 3,
+          "loss": 0.14757338761323868,
+          "sec": 37.18349027633667,
+          "val_f1": 0.990699201225517
+        },
+        {
+          "epoch": 4,
+          "loss": 0.10079511958581794,
+          "sec": 36.99272799491882,
+          "val_f1": 0.9909692956050571
+        },
+        {
+          "epoch": 5,
+          "loss": 0.07565065218127418,
+          "sec": 37.69677972793579,
+          "val_f1": 0.9908528235745194
+        },
+        {
+          "epoch": 6,
+          "loss": 0.051328716125625576,
+          "sec": 76.50527620315552,
+          "val_f1": 0.9909702840256116
+        },
+        {
+          "epoch": 7,
+          "loss": 0.04488140534670498,
+          "sec": 48.033095359802246,
+          "val_f1": 0.9917925147734734
+        },
+        {
+          "epoch": 8,
+          "loss": 0.04015701683710556,
+          "sec": 35.137319564819336,
+          "val_f1": 0.9912443909379447
+        }
+      ],
+      "best_val_f1": 0.9917925147734734
+    },
+    "seeds": [
+      {
+        "test": 0.9951,
+        "challenge": 0.9183
+      },
+      {
+        "test": 0.9943,
+        "challenge": 0.9173
+      },
+      {
+        "test": 0.9947,
+        "challenge": 0.9257
+      }
+    ],
+    "test_f1_mean": 0.9947,
+    "test_f1_std": 0.0003,
+    "challenge_f1_mean": 0.9204,
+    "challenge_f1_std": 0.0037
+  }
+}
