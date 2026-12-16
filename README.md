@@ -8,11 +8,13 @@ Arabic NLP · probabilistic geospatial reasoning · last-mile routing
 
 `Status: v0.1, working end to end for Riyadh (see Results and Limitations)`
 
+**[▶ Try the live demo: unwan-riyadh.streamlit.app](https://unwan-riyadh.streamlit.app)**
+
 <img src="docs/img/demo.gif" width="860" alt="Unwan demo: an Arabic address is typed and tagged, placed on a street map with every Aldrees station it could mean, an 80% radius and a probability heatmap; Unwan asks whether the place is on Dammam street, and the answer shrinks the radius from 1,091 m to 570 m">
 
 <sub>"Al Yarmouk, behind Aldrees, building 12": the district has many Aldrees stations (orange), so
-Unwan reports 8% confidence and asks one question instead of guessing. Run it with
-`uv run streamlit run demo/app.py`, or host it free on Streamlit Community Cloud ([deploy](deploy/README.md)).</sub>
+Unwan reports 8% confidence and asks one question instead of guessing. Try it [live](https://unwan-riyadh.streamlit.app)
+(free hosting, so it may need a minute to wake up) or run it locally with `uv run streamlit run demo/app.py`.</sub>
 
 </div>
 

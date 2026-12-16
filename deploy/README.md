@@ -5,7 +5,7 @@
 1. Sign in at **share.streamlit.io** with the GitHub account that owns this repository.
 2. **Create app** → **Deploy a public app from GitHub**.
 3. Repository `rayan4qasem/unwan`, branch `main`, main file path **`demo/app.py`**.
-4. App URL: choose `unwan` (gives `unwan.streamlit.app` if free).
+4. App URL: choose a name (the live demo uses `unwan-riyadh`, at https://unwan-riyadh.streamlit.app).
 5. **Advanced settings** → Python version **3.13**. Deploy.
 
 The first build takes a few minutes. It installs `demo/requirements.txt` (next to the
