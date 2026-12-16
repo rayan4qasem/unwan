@@ -16,6 +16,8 @@ data/raw/
 data/interim/
 # opt-in local build with GPL-2.0 district boundaries (make official): never committed
 data/official/
+# real survey responses and labelling work: published only after a personal-data review (data/real/README.md)
+data/real/private/
 
 # Training outputs (large checkpoints); exported small models are committed under models/
 models/**/checkpoints/

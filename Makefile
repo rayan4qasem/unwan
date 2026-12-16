@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 CITY ?= riyadh
 
-.PHONY: setup data gazetteer official roads synth train transformer eval simulate test lint typecheck serve demo all check-gold
+.PHONY: setup data gazetteer official roads synth train transformer eval simulate test lint typecheck serve demo label real-import real-eval all check-gold
 
 setup:            ## install everything (uv)
 	uv sync --all-extras --group dev
@@ -56,3 +56,12 @@ serve:
 
 demo:
 	$(PY) -m streamlit run demo/app.py
+
+real-import:      ## real addresses from a Google Forms export: make real-import CSV=responses.csv
+	$(PY) -m unwan.real import $(CSV) --expand
+
+label:            ## check the pre-labelled spans of the real addresses
+	$(PY) -m streamlit run demo/label.py
+
+real-eval:        ## results on the real addresses -> reports/real/
+	$(PY) -m unwan.real eval
