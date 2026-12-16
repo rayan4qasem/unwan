@@ -62,7 +62,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]  # Arabic text contains look-alike characters on purpose
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]  # Arabic look-alike characters are on purpose; long lines are prompt/table strings
 
 [tool.mypy]
 python_version = "3.11"

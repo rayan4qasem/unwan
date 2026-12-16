@@ -15,9 +15,9 @@ from unwan.text.lexicon import PROCLITIC_HOSTS
 
 _TOKEN_RE = re.compile(
     r"[ء-يٱ-ۓ]+"  # Arabic letters
-    r"|[a-z]+(?:'[a-z]+)?\d*[a-z\d]*"   # Latin words, Arabizi like 7ay / share3 handled below
-    r"|\d+[a-z]*"                       # numbers, "2nd", "12b"
-    r"|[^\s\w]",                        # single punctuation mark
+    r"|[a-z]+(?:'[a-z]+)?\d*[a-z\d]*"  # Latin words, Arabizi like 7ay / share3 handled below
+    r"|\d+[a-z]*"  # numbers, "2nd", "12b"
+    r"|[^\s\w]",  # single punctuation mark
     re.IGNORECASE,
 )
 _ARABIZI_RE = re.compile(r"[a-z]*[2356789][a-z0-9]*[a-z][a-z0-9]*|[a-z]+[2356789][a-z0-9]*", re.I)

@@ -45,7 +45,12 @@ class TestNormalize:
         a, b = n.to_original_span(start, start + 4)
         assert raw[a:b] == "بنده"
 
-    @given(st.text(alphabet=st.sampled_from(list("ابتثجحخدذرزسشصضطظعغفقكلمنهوي أإآىة ًٌٍَُِّـ٠١٢abcXYZ 123،؟‏")), max_size=60))
+    @given(
+        st.text(
+            alphabet=st.sampled_from(list("ابتثجحخدذرزسشصضطظعغفقكلمنهوي أإآىة ًٌٍَُِّـ٠١٢abcXYZ 123،؟‏")),
+            max_size=60,
+        )
+    )
     def test_offsets_always_valid(self, s: str) -> None:
         n = normalize(s)
         assert len(n.offsets) == len(n.text)

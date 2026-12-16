@@ -22,9 +22,11 @@ from dataclasses import dataclass
 _DIACRITICS = set(range(0x064B, 0x0660)) | {0x0670} | set(range(0x06D6, 0x06EE))
 _TATWEEL = 0x0640
 # Zero-width and bidi control characters that are invisible but break matching.
-_INVISIBLE = {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x061C, 0xFEFF, 0x00AD} | set(
-    range(0x202A, 0x202F)
-) | set(range(0x2066, 0x206A))
+_INVISIBLE = (
+    {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x061C, 0xFEFF, 0x00AD}
+    | set(range(0x202A, 0x202F))
+    | set(range(0x2066, 0x206A))
+)
 
 _CHAR_MAP: dict[str, str] = {
     # Alef variants -> bare alef
@@ -46,6 +48,9 @@ _CHAR_MAP: dict[str, str] = {
     "٫": ".",
     "٬": ",",
     "ـ": "",
+    # A line break separates address parts (WhatsApp style), so keep it as a comma.
+    "\n": ",",
+    "\r": "",
 }
 # Eastern Arabic (٠-٩) and Persian (۰-۹) digits -> ASCII
 for _i in range(10):
@@ -95,9 +100,7 @@ class _Builder:
 
 def _compose(first: Normalized, second: Normalized) -> Normalized:
     """``second`` was computed from ``first.text``; chain the offset maps."""
-    return Normalized(
-        second.text, tuple(first.offsets[i] for i in second.offsets), first.original
-    )
+    return Normalized(second.text, tuple(first.offsets[i] for i in second.offsets), first.original)
 
 
 def _char_pass(text: str, table: dict[str, str], lower: bool = True) -> Normalized:
@@ -160,7 +163,9 @@ def _split_script_boundaries(text: str) -> Normalized:
     for i, ch in enumerate(text):
         if i > 0:
             prev = text[i - 1]
-            if (_ARABIC_RE.match(prev) and ch.isdigit()) or (prev.isdigit() and _ARABIC_RE.match(ch)):
+            if (_ARABIC_RE.match(prev) and ch.isdigit()) or (
+                prev.isdigit() and _ARABIC_RE.match(ch)
+            ):
                 b.add(" ", i)
         b.add(ch, i)
     return b.build()

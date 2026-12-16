@@ -56,8 +56,13 @@ def dedupe(examples: list[Example], threshold: float = 0.9) -> list[Example]:
     return kept
 
 
-def build(n: int = 40_000, seed: int = 7, noise_rate: float = 0.65, city: str = "riyadh",
-          out_dir: Path | None = None) -> dict[str, int]:
+def build(
+    n: int = 40_000,
+    seed: int = 7,
+    noise_rate: float = 0.65,
+    city: str = "riyadh",
+    out_dir: Path | None = None,
+) -> dict[str, int]:
     g = Gazetteer.load(city)
     gen = Generator(g, seed=seed)
     rng = random.Random(seed + 1)
@@ -82,8 +87,12 @@ def build(n: int = 40_000, seed: int = 7, noise_rate: float = 0.65, city: str = 
     out = out_dir or processed_dir(city) / "synth"
     counts = {s: write_jsonl(out / f"{s}.jsonl", rows) for s, rows in by_split.items()}
     stats = {
-        "generated": before, "after_dedupe": len(examples), "splits": counts,
-        "districts_per_split": {s: len({e.district_id for e in rows}) for s, rows in by_split.items()},
+        "generated": before,
+        "after_dedupe": len(examples),
+        "splits": counts,
+        "districts_per_split": {
+            s: len({e.district_id for e in rows}) for s, rows in by_split.items()
+        },
         "personas": Counter(e.meta["persona"] for e in examples),
         "labels": Counter(sp.label for e in examples for sp in e.spans),
         "relations": Counter(c.relation for e in examples for c in e.clues),

@@ -19,8 +19,17 @@ LAYERS: dict[str, tuple[str, str, list[str]]] = {
     "places": (
         "places",
         "place",
-        ["id", "geometry", "bbox", "confidence", "names", "basic_category", "taxonomy", "brand",
-         "operating_status"],
+        [
+            "id",
+            "geometry",
+            "bbox",
+            "confidence",
+            "names",
+            "basic_category",
+            "taxonomy",
+            "brand",
+            "operating_status",
+        ],
     ),
     "division_areas": (
         "divisions",
@@ -30,7 +39,16 @@ LAYERS: dict[str, tuple[str, str, list[str]]] = {
     "divisions": (
         "divisions",
         "division",
-        ["id", "geometry", "bbox", "subtype", "class", "names", "parent_division_id", "admin_level"],
+        [
+            "id",
+            "geometry",
+            "bbox",
+            "subtype",
+            "class",
+            "names",
+            "parent_division_id",
+            "admin_level",
+        ],
     ),
     "segments": (
         "transportation",
@@ -60,7 +78,10 @@ def download(city: str, layers: list[str] | None = None, force: bool = False) ->
             pq.write_table(table, path, compression="zstd")
             log.info("wrote %s (%d rows)", path, table.num_rows)
     (out / "SOURCE.json").write_text(
-        json.dumps({"source": "Overture Maps Foundation", "release": release, "bbox": spec["bbox"]}, indent=2)
+        json.dumps(
+            {"source": "Overture Maps Foundation", "release": release, "bbox": spec["bbox"]},
+            indent=2,
+        )
     )
     return out
 

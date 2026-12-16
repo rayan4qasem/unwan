@@ -27,8 +27,15 @@ from unwan.schema import ClueTruth, Example, Span
 from unwan.synth import surface as S
 from unwan.text.normalize import is_arabic
 
-REL_PREFERENCE = {"behind": 0.24, "opposite": 0.16, "after": 0.14, "next_to": 0.18, "near": 0.18,
-                  "corner": 0.05, "before": 0.05}
+REL_PREFERENCE = {
+    "behind": 0.24,
+    "opposite": 0.16,
+    "after": 0.14,
+    "next_to": 0.18,
+    "near": 0.18,
+    "corner": 0.05,
+    "before": 0.05,
+}
 
 
 @dataclass
@@ -157,16 +164,23 @@ class Generator:
             rel_forms = S.RELATIONS["expat_en"]
         elif script == "arabizi":
             rel_forms = S.RELATIONS["arabizi"]
-        segs: Segs = [(self.rng.choice(rel_forms[rel]), "SPATIAL_REL"), (" ", None),
-                      (self._landmark_surface(pidx, script), "LANDMARK")]
-        if sidx is not None and rel in ("after", "before", "opposite", "corner") and self.rng.random() < 0.55:
+        segs: Segs = [
+            (self.rng.choice(rel_forms[rel]), "SPATIAL_REL"),
+            (" ", None),
+            (self._landmark_surface(pidx, script), "LANDMARK"),
+        ]
+        if (
+            sidx is not None
+            and rel in ("after", "before", "opposite", "corner")
+            and self.rng.random() < 0.55
+        ):
             key = script if script in ("en", "arabizi") else "ar"
             st = self.street(sidx, key)
             join = self.rng.choice(S.STREET_JOIN[key])
             if join == "ب" and st[0][0].startswith(("شارع", "طريق")):
-                segs += [(" ب", None)] + st
+                segs += [(" ب", None), *st]
             else:
-                segs += [(f" {'على' if join == 'ب' else join} ", None)] + st
+                segs += [(f" {'على' if join == 'ب' else join} ", None), *st]
         return segs
 
     def ordinal_side(self, script: str) -> Segs:
@@ -175,34 +189,65 @@ class Generator:
         head = self.rng.choice(S.HOUSE_HEADS[key])
         if key == "ar":
             if self.rng.random() < 0.6:
-                return [(self.rng.choice(S.ORDINALS_AR), "ORDINAL"), (f" {head} ", None), (side, "SIDE")]
-            return [(f"{'ال' + head if not head.startswith('ال') else head} ", None),
-                    (self.rng.choice(S.ORDINALS_AR_FEM), "ORDINAL"), (" على ", None), (side, "SIDE")]
+                return [
+                    (self.rng.choice(S.ORDINALS_AR), "ORDINAL"),
+                    (f" {head} ", None),
+                    (side, "SIDE"),
+                ]
+            return [
+                (f"{'ال' + head if not head.startswith('ال') else head} ", None),
+                (self.rng.choice(S.ORDINALS_AR_FEM), "ORDINAL"),
+                (" على ", None),
+                (side, "SIDE"),
+            ]
         if key == "en":
-            return [(self.rng.choice(S.ORDINALS_EN), "ORDINAL"), (f" {head} on the ", None), (side, "SIDE")]
-        return [(self.rng.choice(S.ORDINALS_ARABIZI), "ORDINAL"), (f" {head} ", None), (side, "SIDE")]
+            return [
+                (self.rng.choice(S.ORDINALS_EN), "ORDINAL"),
+                (f" {head} on the ", None),
+                (side, "SIDE"),
+            ]
+        return [
+            (self.rng.choice(S.ORDINALS_ARABIZI), "ORDINAL"),
+            (f" {head} ", None),
+            (side, "SIDE"),
+        ]
 
     def building(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
         form = self.rng.choice(S.BUILDING_FORMS[key])
-        return [(form.format(v=self.rng.randint(1, 60), b=self.rng.randint(1000, 9999)), "BUILDING_NO")]
+        return [
+            (form.format(v=self.rng.randint(1, 60), b=self.rng.randint(1000, 9999)), "BUILDING_NO")
+        ]
 
     def unit(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
         form = self.rng.choice(S.UNIT_FORMS[key])
-        return [(form.format(u=self.rng.randint(1, 30), fl=self.rng.choice(S.FLOORS_AR),
-                             fle=self.rng.choice(S.FLOORS_EN)), "UNIT")]
+        return [
+            (
+                form.format(
+                    u=self.rng.randint(1, 30),
+                    fl=self.rng.choice(S.FLOORS_AR),
+                    fle=self.rng.choice(S.FLOORS_EN),
+                ),
+                "UNIT",
+            )
+        ]
 
     def short_code(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
-        code = "".join(self.rng.choices(string.ascii_uppercase, k=4)) + f"{self.rng.randint(0, 9999):04d}"
+        code = (
+            "".join(self.rng.choices(string.ascii_uppercase, k=4))
+            + f"{self.rng.randint(0, 9999):04d}"
+        )
         cue = self.rng.choice(S.SHORT_CODE_CUES[key])
         return ([(cue + " ", None)] if cue else []) + [(code, "SHORT_CODE")]
 
     def postcode(self, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
         cue = self.rng.choice(S.POSTCODE_CUES[key])
-        return ([(cue + " ", None)] if cue else []) + [(f"1{self.rng.randint(1000, 4999)}", "POSTCODE")]
+        return ([(cue + " ", None)] if cue else []) + [
+            (f"1{self.rng.randint(1000, 4999)}", "POSTCODE")
+        ]
 
     def simple(self, table: dict[str, list[str]], label: str, script: str) -> Segs:
         key = script if script in ("en", "arabizi") else "ar"
@@ -257,8 +302,14 @@ class Generator:
                 truth_streets.append(csidx)
             geo.append(("clue", segs))
             px, py = float(self.g.places.at[pidx, "x"]), float(self.g.places.at[pidx, "y"])
-            truth_clues.append(ClueTruth(relation=rel, place_id=self.g.places.at[pidx, "place_id"],
-                                         street_id=csidx, distance_m=float(np.hypot(px - x, py - y))))
+            truth_clues.append(
+                ClueTruth(
+                    relation=rel,
+                    place_id=self.g.places.at[pidx, "place_id"],
+                    street_id=csidx,
+                    distance_m=float(np.hypot(px - x, py - y)),
+                )
+            )
         if not geo:
             geo.append(("district", self.district(did, comp_script())))
 
@@ -286,7 +337,9 @@ class Generator:
             city = ("city", self.simple(S.CITY_FORMS, "CITY", comp_script()))
             components = [city, *components] if rng.random() < 0.6 else [*components, city]
         if rng.random() < (0.3 if not terse else 0.05):
-            components.append(("instruction", self.simple(S.INSTRUCTIONS, "INSTRUCTION", comp_script())))
+            components.append(
+                ("instruction", self.simple(S.INSTRUCTIONS, "INSTRUCTION", comp_script()))
+            )
 
         w = Writer()
         fill_key = "en" if script == "en" else ("arabizi" if script == "arabizi" else "ar")
@@ -299,8 +352,17 @@ class Generator:
             w.extend(segs)
         text = w.text
         return Example(
-            id=f"syn-{i:06d}", text=text, spans=w.spans, lon=lon, lat=lat, district_id=did,
-            street_ids=sorted(set(truth_streets)), clues=truth_clues,
-            meta={"persona": persona, "components": [c for c, _ in components],
-                  "source": "template"},
+            id=f"syn-{i:06d}",
+            text=text,
+            spans=w.spans,
+            lon=lon,
+            lat=lat,
+            district_id=did,
+            street_ids=sorted(set(truth_streets)),
+            clues=truth_clues,
+            meta={
+                "persona": persona,
+                "components": [c for c, _ in components],
+                "source": "template",
+            },
         )

@@ -25,7 +25,7 @@ LABELS: tuple[str, ...] = (
     "INSTRUCTION",
 )
 
-BIO_TAGS: tuple[str, ...] = ("O",) + tuple(f"{p}-{lab}" for lab in LABELS for p in ("B", "I"))
+BIO_TAGS: tuple[str, ...] = ("O", *tuple(f"{p}-{lab}" for lab in LABELS for p in ("B", "I")))
 
 
 class Span(BaseModel):

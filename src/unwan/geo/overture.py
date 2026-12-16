@@ -119,7 +119,9 @@ def list_files(client: httpx.Client, prefix: str) -> list[tuple[str, int]]:
 
 
 def latest_release(client: httpx.Client) -> str:
-    resp = client.get(BUCKET_URL + "/", params={"list-type": "2", "prefix": "release/", "delimiter": "/"})
+    resp = client.get(
+        BUCKET_URL + "/", params={"list-type": "2", "prefix": "release/", "delimiter": "/"}
+    )
     resp.raise_for_status()
     releases = re.findall(r"<Prefix>release/([^<]+)/</Prefix>", resp.text)
     if not releases:
@@ -191,7 +193,13 @@ def _iter_tables(
                 groups.append(rg)
         if not groups:
             continue
-        log.info("file %d/%d: reading %d/%d row groups", n + 1, len(files), len(groups), md.num_row_groups)
+        log.info(
+            "file %d/%d: reading %d/%d row groups",
+            n + 1,
+            len(files),
+            len(groups),
+            md.num_row_groups,
+        )
         table = pf.read_row_groups(groups, columns=list(columns) if columns else None)
         b = table.column("bbox").combine_chunks()
         xmin = b.field("xmin").to_numpy(zero_copy_only=False)

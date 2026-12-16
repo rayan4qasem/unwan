@@ -1,0 +1,3470 @@
+[
+{
+"i": 0,
+"lon": 46.610016,
+"lat": 24.810427,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 24209,
+"street": "شارع رقم 377",
+"street_en": "No. 377",
+"landmarks": [
+{
+"place_id": "fbd0ef9b-3664-457c-9243-04dc7677ebda",
+"rel": "corner",
+"street_id": 24231,
+"ar": "جامع عبد العزيز بن محمد النصار",
+"en": null,
+"dist": 63
+},
+{
+"place_id": "417dcd2a-73ee-486b-808c-70d852c68d60",
+"rel": "after",
+"street_id": 24231,
+"ar": "مصرف الراجحي",
+"en": "alrajhi bank",
+"dist": 269
+}
+]
+},
+{
+"i": 1,
+"lon": 46.795765,
+"lat": 24.722265,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16888,
+"street": "شارع يوسف بن الحسين",
+"street_en": "Youssef Bin Al Hussein",
+"landmarks": [
+{
+"place_id": "f5a38e25-f57d-4c89-beb5-98b1695c74df",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "AHLEI Saudi Arabia",
+"dist": 251
+},
+{
+"place_id": "88fcb9b4-8ace-412f-b708-b5a70b2ae508",
+"rel": "near",
+"street_id": null,
+"ar": "بترومين",
+"en": "Petromin Express",
+"dist": 201
+}
+]
+},
+{
+"i": 2,
+"lon": 46.807024,
+"lat": 24.663837,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "eed6acb5-9f85-40af-84b0-62d27cdc251a",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Harun Al Rashid St. Riyadh KSA",
+"dist": 190
+},
+{
+"place_id": "dfc7d3fb-4d1b-4c6f-8f3c-06399161c90c",
+"rel": "near",
+"street_id": null,
+"ar": "ثانوية الأندلس مسارات",
+"en": null,
+"dist": 235
+}
+]
+},
+{
+"i": 3,
+"lon": 46.748793,
+"lat": 24.81494,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 25648,
+"street": "شارع هجر",
+"street_en": "Hajr",
+"landmarks": [
+{
+"place_id": "49bbfdab-dfcc-469c-a32a-07d68041509d",
+"rel": "corner",
+"street_id": 25648,
+"ar": "باسكن روبنز",
+"en": "Baskin Robbins",
+"dist": 6
+},
+{
+"place_id": "068605cf-3448-48f3-a0ce-a92ca1491043",
+"rel": "opposite",
+"street_id": 25648,
+"ar": "صيدلية زهرة الروضة",
+"en": null,
+"dist": 32
+}
+]
+},
+{
+"i": 4,
+"lon": 46.836615,
+"lat": 24.815011,
+"district_id": 57,
+"district": "القادسية",
+"district_en": "Al-Qadisiyah",
+"street_id": 27928,
+"street": "شارع جبل تدوم",
+"street_en": "Tadoum Mountain",
+"landmarks": [
+{
+"place_id": "92e2f88e-2609-4e84-9b26-b0cdbed42cb9",
+"rel": "behind",
+"street_id": null,
+"ar": "شعبيات القادسيه",
+"en": null,
+"dist": 191
+},
+{
+"place_id": "265313ff-0660-4e09-baef-7c0626ba4d2f",
+"rel": "behind",
+"street_id": null,
+"ar": "شعبيات الجنادرية",
+"en": null,
+"dist": 191
+}
+]
+},
+{
+"i": 5,
+"lon": 46.651564,
+"lat": 24.73494,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 6601,
+"street": "شارع سعيد التلمساني",
+"street_en": NaN,
+"landmarks": [
+{
+"place_id": "202f4ba0-a875-4274-9b65-9b723e0c9065",
+"rel": "opposite",
+"street_id": 6603,
+"ar": null,
+"en": "Ghana International School",
+"dist": 123
+},
+{
+"place_id": "c95f90bc-541b-4d7a-88b5-6b2bc44d6bc4",
+"rel": "behind",
+"street_id": null,
+"ar": "جامع العبيكان بالمحمدية",
+"en": null,
+"dist": 220
+}
+]
+},
+{
+"i": 6,
+"lon": 46.601812,
+"lat": 24.725881,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 5954,
+"street": "طريق الملك خالد",
+"street_en": "King Khalid",
+"landmarks": [
+{
+"place_id": "83d876cf-0df5-4a5f-af46-b1e9cd2cfbdd",
+"rel": "next_to",
+"street_id": null,
+"ar": "مسجد آل الشيخ الصحابي",
+"en": null,
+"dist": 47
+},
+{
+"place_id": "39251903-3804-4f71-a4d1-4663bb9cd651",
+"rel": "after",
+"street_id": 5954,
+"ar": "محطة النصار",
+"en": null,
+"dist": 324
+}
+]
+},
+{
+"i": 7,
+"lon": 46.864695,
+"lat": 24.663163,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "949646a1-f7b1-4696-8e5d-474f1d7d2513",
+"rel": "near",
+"street_id": null,
+"ar": "متوسطة ام المؤمنين هند ام سلمة رضي الله عنها",
+"en": null,
+"dist": 131
+}
+]
+},
+{
+"i": 8,
+"lon": 46.587809,
+"lat": 24.781791,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "0108693b-dddc-427d-b49a-4c6633469009",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "CORTADO TRUCK",
+"dist": 294
+}
+]
+},
+{
+"i": 9,
+"lon": 46.602133,
+"lat": 24.871031,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "21acf05c-6e85-4137-a1d4-cdd5eb28fe1a",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Tchaikovsky School",
+"dist": 219
+}
+]
+},
+{
+"i": 10,
+"lon": 46.627686,
+"lat": 24.715039,
+"district_id": 14,
+"district": "الرائد",
+"district_en": "Al Raid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "6aa49bee-df4a-43f3-8433-781dacfa60f9",
+"rel": "next_to",
+"street_id": null,
+"ar": null,
+"en": "College Of Applied Medical Sinces - Ksu",
+"dist": 32
+},
+{
+"place_id": "d2a54888-8ef6-4fb0-a109-3de9ee4bb947",
+"rel": "near",
+"street_id": null,
+"ar": "أسواق العثيم",
+"en": "Othaim Markets",
+"dist": 182
+}
+]
+},
+{
+"i": 11,
+"lon": 46.854624,
+"lat": 24.681401,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "c43a6523-102c-44f2-bc7f-2566ed164f42",
+"rel": "behind",
+"street_id": null,
+"ar": "دانكن",
+"en": "Dunkin Donuts",
+"dist": 191
+},
+{
+"place_id": "9f4d96d0-d85e-4c05-950c-9e24889ed47f",
+"rel": "behind",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 169
+}
+]
+},
+{
+"i": 12,
+"lon": 46.747221,
+"lat": 24.806707,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22426,
+"street": "شارع عبدالله بن مرخان",
+"street_en": "Abdullah Bin Markhan",
+"landmarks": [
+{
+"place_id": "5c3b168d-d087-4e95-834e-209bb390e700",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Shell",
+"dist": 301
+},
+{
+"place_id": "ef2bc40b-83af-4f6f-b39a-30f8c9ce0d31",
+"rel": "near",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 342
+}
+]
+},
+{
+"i": 13,
+"lon": 46.643494,
+"lat": 24.689196,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "39bd037f-33cd-4072-bf06-224e128025ad",
+"rel": "near",
+"street_id": null,
+"ar": "مشاوي الأطلال",
+"en": null,
+"dist": 314
+},
+{
+"place_id": "944980a6-f776-4b81-a986-2b8cd387ff49",
+"rel": "near",
+"street_id": null,
+"ar": "مشويات ابراهيم",
+"en": null,
+"dist": 247
+}
+]
+},
+{
+"i": 14,
+"lon": 46.792421,
+"lat": 24.735652,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 17112,
+"street": "شارع الربايع",
+"street_en": "Al Rabayea",
+"landmarks": [
+{
+"place_id": "32fd61d5-0f4e-4f94-aad9-9cb931985f04",
+"rel": "opposite",
+"street_id": 23702,
+"ar": "بترومين",
+"en": "Petromin Corp",
+"dist": 120
+},
+{
+"place_id": "145dc2d4-d8d2-46d3-83c8-afbfea7c6192",
+"rel": "opposite",
+"street_id": 23694,
+"ar": "سينابون",
+"en": "Cinnabon",
+"dist": 85
+}
+]
+},
+{
+"i": 15,
+"lon": 46.68955,
+"lat": 24.599523,
+"district_id": 34,
+"district": "الدريهمية",
+"district_en": "Ad Duraihimiyah",
+"street_id": 3962,
+"street": "شارع سيدة العز",
+"street_en": "Sayedat Al Ez",
+"landmarks": [
+{
+"place_id": "dcfee432-3589-43f8-b581-49156154d2a8",
+"rel": "after",
+"street_id": 3962,
+"ar": "شاورمر",
+"en": "Shawarmer",
+"dist": 98
+},
+{
+"place_id": "d5cd368b-6c66-4941-a8f4-ac69b1028746",
+"rel": "behind",
+"street_id": null,
+"ar": "برجر كنج",
+"en": "Burger King",
+"dist": 162
+}
+]
+},
+{
+"i": 16,
+"lon": 46.581413,
+"lat": 24.783957,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 18002,
+"street": "شارع الأصفاء",
+"street_en": "Al Asfa",
+"landmarks": [
+{
+"place_id": "7df4ccc0-fec9-4c6b-b04e-08891668dcbe",
+"rel": "near",
+"street_id": null,
+"ar": "مطعم فتيلة",
+"en": null,
+"dist": 275
+},
+{
+"place_id": "e67820bf-af61-43eb-a832-73711c71d3a2",
+"rel": "near",
+"street_id": null,
+"ar": "أفندار",
+"en": "Avindar",
+"dist": 275
+}
+]
+},
+{
+"i": 17,
+"lon": 46.643986,
+"lat": 24.690655,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 6315,
+"street": "شارع عبداللطيف الحسيني",
+"street_en": "Abdullateef Al Husseini",
+"landmarks": [
+{
+"place_id": "dbf51698-33db-4e9d-93b1-295c34d6c92c",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Red Grill Restaurant",
+"dist": 323
+},
+{
+"place_id": "3225589f-79f9-4898-9985-5801ca2f8256",
+"rel": "near",
+"street_id": null,
+"ar": "بيتزا هت",
+"en": "Pizza Hut",
+"dist": 324
+}
+]
+},
+{
+"i": 18,
+"lon": 46.543552,
+"lat": 24.643721,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "ac2eb5cd-4c4f-4b44-bac2-66dd1a3274ab",
+"rel": "behind",
+"street_id": null,
+"ar": "كودو",
+"en": "Kudu",
+"dist": 182
+},
+{
+"place_id": "779c27f2-111d-4c9b-8528-c6ca29aa0cb1",
+"rel": "near",
+"street_id": null,
+"ar": "دكتوره هناء ربيع",
+"en": null,
+"dist": 289
+}
+]
+},
+{
+"i": 19,
+"lon": 46.775795,
+"lat": 24.801608,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22596,
+"street": "شارع المرجل",
+"street_en": "Al Marjal",
+"landmarks": [
+{
+"place_id": "5963b570-4180-4d23-8ab7-11994c3d4ddc",
+"rel": "after",
+"street_id": 22591,
+"ar": null,
+"en": "Riyadh Oasis Hospital Male Villa",
+"dist": 227
+},
+{
+"place_id": "b4ed9c8b-8649-4bd5-91d2-7a853bb0c6a7",
+"rel": "near",
+"street_id": null,
+"ar": "بيت الشاورما",
+"en": "Shawarma House",
+"dist": 179
+}
+]
+},
+{
+"i": 20,
+"lon": 46.891497,
+"lat": 24.798263,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28498,
+"street": "شارع التيسير",
+"street_en": "Al Taysir",
+"landmarks": [
+{
+"place_id": "332eef82-3c02-4dfc-9364-7886955c0105",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Family Union KSA",
+"dist": 293
+},
+{
+"place_id": "50656455-b76f-4397-999a-0617ddb1910f",
+"rel": "near",
+"street_id": null,
+"ar": "ركن دجاجتي",
+"en": null,
+"dist": 307
+}
+]
+},
+{
+"i": 21,
+"lon": 46.839685,
+"lat": 24.746506,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "8f3007e3-9d22-40ed-82ab-2208f02a5718",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Biryani Restaurant",
+"dist": 250
+},
+{
+"place_id": "f866b2b2-d8ea-4149-a318-73d7f487f64d",
+"rel": "near",
+"street_id": null,
+"ar": "مطاعم ومطابخ الشلوي",
+"en": null,
+"dist": 285
+}
+]
+},
+{
+"i": 22,
+"lon": 46.691423,
+"lat": 24.596601,
+"district_id": 34,
+"district": "الدريهمية",
+"district_en": "Ad Duraihimiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "171eee47-25e2-44e2-b33e-78420cf622df",
+"rel": "opposite",
+"street_id": 4358,
+"ar": "حديقة السويدي",
+"en": null,
+"dist": 133
+},
+{
+"place_id": "bffd5bb0-21e6-49c1-a79d-b90dc893c15d",
+"rel": "near",
+"street_id": null,
+"ar": "دانكن",
+"en": "Dunkin",
+"dist": 235
+}
+]
+},
+{
+"i": 23,
+"lon": 46.656435,
+"lat": 24.777241,
+"district_id": 11,
+"district": "مركز الملك عبدالله المالي",
+"district_en": "KAFD",
+"street_id": 19239,
+"street": "شارع البندق",
+"street_en": "Al Bondoq",
+"landmarks": [
+{
+"place_id": "caccfdd9-63f8-4f9a-b225-adcc08c76418",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Al-Ghadeer Play Park",
+"dist": 155
+},
+{
+"place_id": "103e4725-9914-4571-8902-128056e9f7c6",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Food Corner -Exit 5 King Abdulaziz Road",
+"dist": 234
+}
+]
+},
+{
+"i": 24,
+"lon": 46.539572,
+"lat": 24.755517,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": 141,
+"street": "شارع خليفة بن بديع",
+"street_en": "Khalifa Bin Badae",
+"landmarks": [
+{
+"place_id": "30b4b89f-5246-4950-943d-065578ffc3b0",
+"rel": "near",
+"street_id": null,
+"ar": "صراف بنك الجزيره",
+"en": null,
+"dist": 321
+},
+{
+"place_id": "8b8bf8c0-22b3-4c05-8afd-2bee7ea7f49c",
+"rel": "near",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 308
+}
+]
+},
+{
+"i": 25,
+"lon": 46.750174,
+"lat": 24.617609,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "e042a7ed-36a0-4f62-8401-748acc56a9c0",
+"rel": "near",
+"street_id": null,
+"ar": "بروستد المختار",
+"en": null,
+"dist": 275
+},
+{
+"place_id": "7c0c35f3-e2f4-453e-8061-a51bf1237802",
+"rel": "near",
+"street_id": null,
+"ar": "باسكن روبنز",
+"en": "Baskin Robbins",
+"dist": 299
+}
+]
+},
+{
+"i": 26,
+"lon": 46.585054,
+"lat": 24.649874,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "bea0904a-66f5-4c05-b748-d843cc21947a",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Security Forces Specialized Polyclinics",
+"dist": 312
+}
+]
+},
+{
+"i": 27,
+"lon": 46.836826,
+"lat": 24.807945,
+"district_id": 57,
+"district": "القادسية",
+"district_en": "Al-Qadisiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 28,
+"lon": 46.776516,
+"lat": 24.801227,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22572,
+"street": "شارع الخفجي",
+"street_en": "Al Khafji",
+"landmarks": [
+{
+"place_id": "5963b570-4180-4d23-8ab7-11994c3d4ddc",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Riyadh Oasis Hospital Male Villa",
+"dist": 303
+},
+{
+"place_id": "207c1162-f791-40b5-ab7c-0a9f83362855",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Food Island Sri Lankan Restaurant and Bake House",
+"dist": 271
+}
+]
+},
+{
+"i": 29,
+"lon": 46.647936,
+"lat": 24.687728,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 7158,
+"street": "شارع سليمان بن بلال",
+"street_en": "Soliman Bin Bilal",
+"landmarks": [
+{
+"place_id": "e67f666c-570e-405b-8609-a46925e154ca",
+"rel": "behind",
+"street_id": null,
+"ar": "ستاربكس",
+"en": "Starbucks",
+"dist": 202
+},
+{
+"place_id": "3d17599e-5919-443d-a419-9556a4381add",
+"rel": "near",
+"street_id": null,
+"ar": "كيان",
+"en": null,
+"dist": 276
+}
+]
+},
+{
+"i": 30,
+"lon": 46.654642,
+"lat": 24.705868,
+"district_id": 14,
+"district": "الرائد",
+"district_en": "Al Raid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "2587ae14-f2a3-4890-ae67-f017ed253a88",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Tgif",
+"dist": 99
+},
+{
+"place_id": "11fe6bde-b608-4691-b1f8-1f6504766ae5",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Raffles Design Institute Riyadh",
+"dist": 235
+}
+]
+},
+{
+"i": 31,
+"lon": 46.657261,
+"lat": 24.851913,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 32,
+"lon": 46.756594,
+"lat": 24.608715,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "fc76e70a-e65f-4815-ac7a-2c7e973a440e",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Toffee Coffee",
+"dist": 314
+}
+]
+},
+{
+"i": 33,
+"lon": 46.874945,
+"lat": 24.657509,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 34,
+"lon": 46.829969,
+"lat": 24.765564,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28143,
+"street": "شارع بدائع حاير",
+"street_en": "Badai Hayer",
+"landmarks": [
+{
+"place_id": "e93bbabd-069f-47e0-8c85-fda0d1a8e4df",
+"rel": "near",
+"street_id": null,
+"ar": "صراف بنك الجزيره",
+"en": null,
+"dist": 251
+},
+{
+"place_id": "d1af8277-5e41-472e-8661-b01401088f3c",
+"rel": "near",
+"street_id": null,
+"ar": "صب واي",
+"en": null,
+"dist": 346
+}
+]
+},
+{
+"i": 35,
+"lon": 46.550888,
+"lat": 24.758388,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "40b924d7-4755-4365-a8b4-1c30d4ce71e0",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Wadi Cafe",
+"dist": 285
+}
+]
+},
+{
+"i": 36,
+"lon": 46.755522,
+"lat": 24.596928,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": 10924,
+"street": "شارع الشباب",
+"street_en": "Al Shabab",
+"landmarks": [
+{
+"place_id": "679449e1-5565-4b57-98ad-0ecce8b3a8f6",
+"rel": "before",
+"street_id": 10924,
+"ar": "الأفندي",
+"en": null,
+"dist": 403
+},
+{
+"place_id": "aba1a1a6-86c1-4ffb-bd0e-8724b723c8b1",
+"rel": "before",
+"street_id": 10924,
+"ar": "مجمع الوسج الطبي",
+"en": null,
+"dist": 262
+}
+]
+},
+{
+"i": 37,
+"lon": 46.636141,
+"lat": 24.729064,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "32a27d0b-cf27-4f6f-b6a0-83edafb8e42f",
+"rel": "next_to",
+"street_id": null,
+"ar": "سامبا",
+"en": null,
+"dist": 53
+},
+{
+"place_id": "361131e1-6828-40fc-8a8b-cebb62a463d7",
+"rel": "next_to",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 38
+}
+]
+},
+{
+"i": 38,
+"lon": 46.773512,
+"lat": 24.79989,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22572,
+"street": "شارع الخفجي",
+"street_en": "Al Khafji",
+"landmarks": [
+{
+"place_id": "6a73116c-c49e-4da9-96b5-1d70e310fd26",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Tanweer Private School",
+"dist": 348
+}
+]
+},
+{
+"i": 39,
+"lon": 46.643621,
+"lat": 24.687181,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 6302,
+"street": "شارع عبدالقاهر التميمي",
+"street_en": "Abdulqhaher Al Tamimi",
+"landmarks": [
+{
+"place_id": "39bd037f-33cd-4072-bf06-224e128025ad",
+"rel": "near",
+"street_id": null,
+"ar": "مشاوي الأطلال",
+"en": null,
+"dist": 345
+},
+{
+"place_id": "e775a0ea-a704-4049-be65-ed2788665ee3",
+"rel": "near",
+"street_id": null,
+"ar": "مجمع عيادات أم الحمام الطبي",
+"en": "Omm Al Hamam Polyclinic",
+"dist": 298
+}
+]
+},
+{
+"i": 40,
+"lon": 46.870516,
+"lat": 24.741509,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 41,
+"lon": 46.756594,
+"lat": 24.617128,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": 11063,
+"street": "شارع الأبهري",
+"street_en": "Al Abhari",
+"landmarks": [
+{
+"place_id": "eedb83f8-2649-4275-ad65-c5c6cd8e0112",
+"rel": "near",
+"street_id": null,
+"ar": "هرفي",
+"en": "Herfy",
+"dist": 221
+},
+{
+"place_id": "8334730b-32e8-47d0-8947-40285becc3d2",
+"rel": "near",
+"street_id": null,
+"ar": "صيدليه النهدى",
+"en": "Nahdi pharmacy",
+"dist": 224
+}
+]
+},
+{
+"i": 42,
+"lon": 46.721329,
+"lat": 24.804876,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21808,
+"street": "شارع الطاهر",
+"street_en": "Al Taher",
+"landmarks": [
+{
+"place_id": "e6849891-c0fc-4b0d-b875-3543da458ca2",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Garden lights cafe",
+"dist": 243
+}
+]
+},
+{
+"i": 43,
+"lon": 46.767292,
+"lat": 24.81613,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 25982,
+"street": "شارع رقم 124",
+"street_en": "No.124",
+"landmarks": [
+{
+"place_id": "bd6e2e65-099f-447c-9f03-66c617b11df8",
+"rel": "near",
+"street_id": null,
+"ar": "شاورما حتمية",
+"en": null,
+"dist": 347
+},
+{
+"place_id": "280cc71d-3985-476d-97f4-5c20c3b76013",
+"rel": "near",
+"street_id": null,
+"ar": "زهرة القهوة",
+"en": null,
+"dist": 345
+}
+]
+},
+{
+"i": 44,
+"lon": 46.599922,
+"lat": 24.812654,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 18107,
+"street": "طريق الأمير محمد بن سعد بن عبدالعزيز",
+"street_en": "Alamir Mohamed Ibn Saad Ibn Abdelaziz",
+"landmarks": [
+{
+"place_id": "3e7f5743-d40a-4167-b8c8-37670de5a6f7",
+"rel": "before",
+"street_id": 18107,
+"ar": null,
+"en": "SJ Bakery",
+"dist": 187
+},
+{
+"place_id": "7e7988c9-529d-4c48-b02b-987a1f4a35b5",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Novo Genomics",
+"dist": 77
+}
+]
+},
+{
+"i": 45,
+"lon": 46.633821,
+"lat": 24.706531,
+"district_id": 14,
+"district": "الرائد",
+"district_en": "Al Raid",
+"street_id": 6384,
+"street": "شارع عبدالحق بن سعيد",
+"street_en": "Abdulhaq Bin Saeed",
+"landmarks": [
+{
+"place_id": "e3ecf7b0-7758-4921-a84e-99f1b9aec711",
+"rel": "behind",
+"street_id": null,
+"ar": "المدرسة المتوسطة ١٩٤",
+"en": null,
+"dist": 142
+},
+{
+"place_id": "b6490cce-af78-444a-928d-13de9ac17baa",
+"rel": "before",
+"street_id": 6384,
+"ar": null,
+"en": "Enlighten Our Minds",
+"dist": 95
+}
+]
+},
+{
+"i": 46,
+"lon": 46.870476,
+"lat": 24.665539,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "ccbb2ee8-ebb8-4b33-a83b-329207a79369",
+"rel": "near",
+"street_id": null,
+"ar": "الخنساء الابتدائيه",
+"en": null,
+"dist": 208
+}
+]
+},
+{
+"i": 47,
+"lon": 46.816959,
+"lat": 24.830499,
+"district_id": 57,
+"district": "القادسية",
+"district_en": "Al-Qadisiyah",
+"street_id": 27840,
+"street": "شارع وادي العين",
+"street_en": "Al Ein Valley",
+"landmarks": [
+{
+"place_id": "80e37944-a006-4b5b-9050-82e08fa5f7f0",
+"rel": "before",
+"street_id": 27840,
+"ar": "صرّاف الراجحي",
+"en": "Al Rajhi Atm",
+"dist": 161
+},
+{
+"place_id": "9145726a-bcd7-4b02-b682-38ce530e9da9",
+"rel": "after",
+"street_id": 27840,
+"ar": "مزاج مغربي",
+"en": null,
+"dist": 166
+}
+]
+},
+{
+"i": 48,
+"lon": 46.693657,
+"lat": 24.587409,
+"district_id": 34,
+"district": "الدريهمية",
+"district_en": "Ad Duraihimiyah",
+"street_id": 4348,
+"street": "شارع جبل الغبيرات",
+"street_en": "Al Ghobeirat Mountain",
+"landmarks": [
+{
+"place_id": "ff853c14-d62d-44c4-ab4a-e9cfa9a50e7f",
+"rel": "next_to",
+"street_id": null,
+"ar": "مغسلة الأموات بالدريهمية",
+"en": null,
+"dist": 52
+},
+{
+"place_id": "6db551ec-6376-4e2f-92e8-a8b212feff46",
+"rel": "behind",
+"street_id": null,
+"ar": "صيدلية الدواء",
+"en": "Al Dawaa",
+"dist": 183
+}
+]
+},
+{
+"i": 49,
+"lon": 46.651903,
+"lat": 24.838868,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": 24960,
+"street": "شارع رقم 322",
+"street_en": "No. 322",
+"landmarks": [
+{
+"place_id": "ed229147-2554-4174-b6fd-9aba592117fd",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Abdullah bin Abbas Mosque",
+"dist": 216
+}
+]
+},
+{
+"i": 50,
+"lon": 46.627371,
+"lat": 24.828518,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": 24405,
+"street": "شارع رقم 308",
+"street_en": "No. 308",
+"landmarks": [
+{
+"place_id": "a94ceed6-2f18-4b8d-8368-af5f3cd53e54",
+"rel": "behind",
+"street_id": null,
+"ar": "العجلان ريفييرا 8",
+"en": null,
+"dist": 201
+},
+{
+"place_id": "5fad2655-2a7d-4d0e-a72a-4c512b33299d",
+"rel": "after",
+"street_id": 24405,
+"ar": "جامع خالد بن تركي السديري",
+"en": null,
+"dist": 342
+}
+]
+},
+{
+"i": 51,
+"lon": 46.609806,
+"lat": 24.740836,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 17594,
+"street": "شارع رشيد الشهاب",
+"street_en": "Rasheed Al Shihab",
+"landmarks": [
+{
+"place_id": "e9c8a2b4-3e96-4c88-804f-9dfacb7b4ada",
+"rel": "behind",
+"street_id": null,
+"ar": "دانكن",
+"en": "Dunkin",
+"dist": 182
+},
+{
+"place_id": "0192a2dc-2028-4621-bc3b-af55a196e828",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Early Morning",
+"dist": 207
+}
+]
+},
+{
+"i": 52,
+"lon": 46.638802,
+"lat": 24.858755,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "4fdc2ca7-b6b0-4b2e-97da-484b13cfa97e",
+"rel": "behind",
+"street_id": null,
+"ar": "أسواق السعد",
+"en": null,
+"dist": 211
+},
+{
+"place_id": "4481979b-dc63-4907-aefc-a2477e43169b",
+"rel": "near",
+"street_id": null,
+"ar": "مستشفى آماد لإعادة التأهيل والرعاية الممتدة",
+"en": null,
+"dist": 260
+}
+]
+},
+{
+"i": 53,
+"lon": 46.891132,
+"lat": 24.795473,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28547,
+"street": "شارع الثقبة",
+"street_en": "Al Thoqba",
+"landmarks": [
+{
+"place_id": "332eef82-3c02-4dfc-9364-7886955c0105",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Family Union KSA",
+"dist": 212
+},
+{
+"place_id": "d497b4f0-9e99-40c9-b2ba-e4ac9519bf82",
+"rel": "behind",
+"street_id": null,
+"ar": "الدريس",
+"en": "Aldrees",
+"dist": 157
+}
+]
+},
+{
+"i": 54,
+"lon": 46.872261,
+"lat": 24.801908,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28721,
+"street": "شارع رقم 29",
+"street_en": "No.29",
+"landmarks": [
+{
+"place_id": "d6dd7dee-caf2-430a-89b0-b10d4ebd82e9",
+"rel": "opposite",
+"street_id": 28715,
+"ar": "الدكتور أحمد قائد",
+"en": null,
+"dist": 111
+},
+{
+"place_id": "bd470cdb-8faa-41ea-bdae-a30204c2e68a",
+"rel": "near",
+"street_id": null,
+"ar": "برجر كنج",
+"en": "Burger King",
+"dist": 233
+}
+]
+},
+{
+"i": 55,
+"lon": 46.664448,
+"lat": 24.765465,
+"district_id": 11,
+"district": "مركز الملك عبدالله المالي",
+"district_en": "KAFD",
+"street_id": 19729,
+"street": "شارع علي التجيبي",
+"street_en": "Ali Al Tajibi",
+"landmarks": [
+{
+"place_id": "aa61b517-deae-40c9-8045-7e5d3fc1448e",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Boudl Al-Morouj",
+"dist": 276
+},
+{
+"place_id": "1e11f0ac-cdd6-4a27-9934-5b5229fe705f",
+"rel": "near",
+"street_id": null,
+"ar": "موطن زمان للقهوة العربية",
+"en": null,
+"dist": 326
+}
+]
+},
+{
+"i": 56,
+"lon": 46.66231,
+"lat": 24.757009,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 19619,
+"street": "شارع المغيرة بن شعبة",
+"street_en": "Al Mughirah Ibn Shubah",
+"landmarks": [
+{
+"place_id": "8f233bdf-dc8c-4d65-89d3-9f6e51d9ed23",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "AlFakheer For Mens Wear",
+"dist": 193
+},
+{
+"place_id": "8d207cce-9c5f-47cd-9cbd-bbe266c38b0e",
+"rel": "before",
+"street_id": 19621,
+"ar": "مسجد المروج",
+"en": null,
+"dist": 186
+}
+]
+},
+{
+"i": 57,
+"lon": 46.610136,
+"lat": 24.80865,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 24222,
+"street": "شارع رقم 426",
+"street_en": "No. 426",
+"landmarks": [
+{
+"place_id": "fbd0ef9b-3664-457c-9243-04dc7677ebda",
+"rel": "behind",
+"street_id": null,
+"ar": "جامع عبد العزيز بن محمد النصار",
+"en": null,
+"dist": 200
+},
+{
+"place_id": "7bbda28a-8657-45de-bd47-f82856972341",
+"rel": "near",
+"street_id": null,
+"ar": "بيت الموسيقى",
+"en": null,
+"dist": 337
+}
+]
+},
+{
+"i": 58,
+"lon": 46.632851,
+"lat": 24.871062,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": 24579,
+"street": "شارع الحفناوي",
+"street_en": "Al Hafnawi",
+"landmarks": [
+{
+"place_id": "4048cc26-aecb-4acf-8abc-5f258e5b791a",
+"rel": "near",
+"street_id": null,
+"ar": "مطبق يزيد فرع العارض",
+"en": null,
+"dist": 295
+},
+{
+"place_id": "e1626781-eb8f-4a86-8e7e-4020eebf986a",
+"rel": "near",
+"street_id": null,
+"ar": "وقت اللياقة قريبا",
+"en": "Fitness Time coming soon",
+"dist": 319
+}
+]
+},
+{
+"i": 59,
+"lon": 46.801325,
+"lat": 24.660583,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "3055cc63-0c98-4379-99e1-6eddc189647e",
+"rel": "near",
+"street_id": null,
+"ar": "وقت اللياقة اكسبرس",
+"en": "Fitness Time Xpress",
+"dist": 269
+},
+{
+"place_id": "8d50a248-fe28-4ebf-a332-528d25cc58b5",
+"rel": "near",
+"street_id": null,
+"ar": "مطعم الباكستاني",
+"en": null,
+"dist": 317
+}
+]
+},
+{
+"i": 60,
+"lon": 46.791712,
+"lat": 24.80468,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 26481,
+"street": "شارع النورة",
+"street_en": "Al Noura",
+"landmarks": [
+{
+"place_id": "71139d43-c967-47e9-9c01-af9cb6394f84",
+"rel": "near",
+"street_id": null,
+"ar": "الدواء",
+"en": "Salat Al-Dawaa Pharmacies",
+"dist": 263
+},
+{
+"place_id": "f4aa7087-0895-4993-a980-1152119decf8",
+"rel": "near",
+"street_id": null,
+"ar": "مركز عيادات اللوتس",
+"en": null,
+"dist": 336
+}
+]
+},
+{
+"i": 61,
+"lon": 46.633167,
+"lat": 24.892322,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "39c7d217-c08a-4db4-9aa9-482257a42033",
+"rel": "near",
+"street_id": null,
+"ar": "الدريس",
+"en": "Aldrees",
+"dist": 265
+}
+]
+},
+{
+"i": 62,
+"lon": 46.781666,
+"lat": 24.825493,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 26297,
+"street": "شارع رقم 139",
+"street_en": "No. 139",
+"landmarks": [
+{
+"place_id": "341cf994-e2fb-4c87-b6b2-a64064076c2b",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Atlas Clinics",
+"dist": 210
+},
+{
+"place_id": "b1a1754e-7eed-4004-a8eb-66d109085592",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Java Time",
+"dist": 232
+}
+]
+},
+{
+"i": 63,
+"lon": 46.748838,
+"lat": 24.814653,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 25648,
+"street": "شارع هجر",
+"street_en": "Hajr",
+"landmarks": [
+{
+"place_id": "068605cf-3448-48f3-a0ce-a92ca1491043",
+"rel": "opposite",
+"street_id": 25648,
+"ar": "صيدلية زهرة الروضة",
+"en": null,
+"dist": 37
+},
+{
+"place_id": "49bbfdab-dfcc-469c-a32a-07d68041509d",
+"rel": "corner",
+"street_id": 25648,
+"ar": "باسكن روبنز",
+"en": "Baskin Robbins",
+"dist": 30
+}
+]
+},
+{
+"i": 64,
+"lon": 46.830181,
+"lat": 24.818768,
+"district_id": 57,
+"district": "القادسية",
+"district_en": "Al-Qadisiyah",
+"street_id": 28013,
+"street": "شارع أويس القرني",
+"street_en": "Oweis Al Qarni",
+"landmarks": [
+{
+"place_id": "20851489-3401-4e71-b674-4e7d4fb05126",
+"rel": "behind",
+"street_id": null,
+"ar": "الدريس",
+"en": "Aldrees",
+"dist": 143
+},
+{
+"place_id": "6f461848-f092-4b80-ae10-236b39ed2df1",
+"rel": "near",
+"street_id": null,
+"ar": "بترومين",
+"en": "Petromin Express",
+"dist": 287
+}
+]
+},
+{
+"i": 65,
+"lon": 46.707428,
+"lat": 24.797499,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21688,
+"street": "شارع الشيخ عبدالله المخضوب",
+"street_en": "Al Shaikh Abdullah Al Maqzoub",
+"landmarks": [
+{
+"place_id": "a53f6a6a-614c-4042-8f69-32c917fadeb5",
+"rel": "after",
+"street_id": 21688,
+"ar": null,
+"en": "Restaurant",
+"dist": 337
+},
+{
+"place_id": "98c24e8a-3f78-44ad-9799-724f1867fb09",
+"rel": "opposite",
+"street_id": 21705,
+"ar": "المسجد جامع دارلعلوم حی الفلاح الریاض",
+"en": null,
+"dist": 116
+}
+]
+},
+{
+"i": 66,
+"lon": 46.810581,
+"lat": 24.817727,
+"district_id": 57,
+"district": "القادسية",
+"district_en": "Al-Qadisiyah",
+"street_id": 26975,
+"street": "شارع وادي زيمر",
+"street_en": "Zeimer Valley",
+"landmarks": [
+{
+"place_id": "27bbc600-f9e9-4a87-b213-f9e2419d0bf5",
+"rel": "after",
+"street_id": 26975,
+"ar": "محطة الجمعان",
+"en": null,
+"dist": 88
+},
+{
+"place_id": "1189efc4-70cc-43aa-a4da-b2762fe4aee1",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Riyadh Al Qadisiya",
+"dist": 314
+}
+]
+},
+{
+"i": 67,
+"lon": 46.654217,
+"lat": 24.718175,
+"district_id": 14,
+"district": "الرائد",
+"district_en": "Al Raid",
+"street_id": 6546,
+"street": "شارع البسطة",
+"street_en": NaN,
+"landmarks": [
+{
+"place_id": "b49ea858-e8f5-4a46-86a7-3e958c37d3c2",
+"rel": "near",
+"street_id": null,
+"ar": "صيدلية الحبيب",
+"en": null,
+"dist": 346
+},
+{
+"place_id": "660b16df-2a6d-4dc4-ad70-4c3ab88914d0",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Cardiac center - cath lab CCL",
+"dist": 307
+}
+]
+},
+{
+"i": 68,
+"lon": 46.650169,
+"lat": 24.671219,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 7528,
+"street": "شارع وادي الريحان",
+"street_en": "Ar Raiyhan Valley",
+"landmarks": [
+{
+"place_id": "267f8183-cc37-44f5-9702-8a7338c44f9e",
+"rel": "near",
+"street_id": null,
+"ar": "پوپايز",
+"en": "Popeye's",
+"dist": 280
+}
+]
+},
+{
+"i": 69,
+"lon": 46.660213,
+"lat": 24.732585,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "782abd0f-03e7-4b6e-8f88-ae658b2cfd47",
+"rel": "opposite",
+"street_id": 6617,
+"ar": "لجان فض المنازعات المصرفية والتأمينية",
+"en": null,
+"dist": 139
+},
+{
+"place_id": "38604ad1-9278-4776-b907-80b1ccd3c03a",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Popeyes Louisiana Kitchen",
+"dist": 285
+}
+]
+},
+{
+"i": 70,
+"lon": 46.849548,
+"lat": 24.739291,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28249,
+"street": "شارع ثنية الوداع",
+"street_en": "Thaniyat Al Wadaa",
+"landmarks": [
+{
+"place_id": "c79c2ece-3853-41be-ae95-e38c7b5b3460",
+"rel": "opposite",
+"street_id": 17282,
+"ar": "مجمع سفان الطبي",
+"en": null,
+"dist": 151
+},
+{
+"place_id": "f5d2ba28-cb59-4d62-a674-90c02846cbb0",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Pesona Alam Restaurant",
+"dist": 321
+}
+]
+},
+{
+"i": 71,
+"lon": 46.74785,
+"lat": 24.60352,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "bde06561-a1ab-4829-bbe3-02de1fac7685",
+"rel": "near",
+"street_id": null,
+"ar": "اسواق العثيم",
+"en": "Othaim",
+"dist": 248
+},
+{
+"place_id": "937de18c-8022-4085-b886-718b08d35e79",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Al Rahji Bank",
+"dist": 279
+}
+]
+},
+{
+"i": 72,
+"lon": 46.571535,
+"lat": 24.945898,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 73,
+"lon": 46.809011,
+"lat": 24.734737,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16672,
+"street": "شارع عبدالله بن مسعود",
+"street_en": "Abdullah Bin Masoud",
+"landmarks": [
+{
+"place_id": "8c81e4bf-6299-473c-bbf7-f044230ce2ec",
+"rel": "near",
+"street_id": null,
+"ar": "مسجد السنيدي",
+"en": null,
+"dist": 283
+}
+]
+},
+{
+"i": 74,
+"lon": 46.892654,
+"lat": 24.796607,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28558,
+"street": "شارع الثاملة",
+"street_en": "Al Thamela",
+"landmarks": [
+{
+"place_id": "332eef82-3c02-4dfc-9364-7886955c0105",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Family Union KSA",
+"dist": 334
+},
+{
+"place_id": "d497b4f0-9e99-40c9-b2ba-e4ac9519bf82",
+"rel": "near",
+"street_id": null,
+"ar": "الدريس",
+"en": "Aldrees",
+"dist": 292
+}
+]
+},
+{
+"i": 75,
+"lon": 46.75028,
+"lat": 24.624629,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": 11018,
+"street": "شارع الياسمين",
+"street_en": "Al Yasmin",
+"landmarks": [
+{
+"place_id": "6521dcfb-be16-44d3-ae97-0a55ac48cdfc",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Modern International School",
+"dist": 313
+}
+]
+},
+{
+"i": 76,
+"lon": 46.620981,
+"lat": 24.877493,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": 24176,
+"street": "شارع ثعلبة بن سعد الخزرجي",
+"street_en": "Thalabah Ibn Sad Al Khazraji",
+"landmarks": [
+{
+"place_id": "407bef31-214c-4630-bf8b-03e81a9eeea5",
+"rel": "near",
+"street_id": null,
+"ar": "معهد متعة العلم العالي للتدريب",
+"en": null,
+"dist": 328
+}
+]
+},
+{
+"i": 77,
+"lon": 46.763311,
+"lat": 24.806656,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 25899,
+"street": "شارع بللسمر",
+"street_en": "Bilsamar",
+"landmarks": [
+{
+"place_id": "748bbbd1-0c26-4ce7-aeef-b204256fe8c3",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Sheikh Hamdan Al Balawi Grand Mosque",
+"dist": 171
+},
+{
+"place_id": "554107ca-bbfa-477c-b4d0-29b8ed8fe475",
+"rel": "near",
+"street_id": null,
+"ar": "شاورمر",
+"en": "Shawarmer",
+"dist": 302
+}
+]
+},
+{
+"i": 78,
+"lon": 46.769741,
+"lat": 24.797788,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22515,
+"street": "شارع الشعلة",
+"street_en": "Al Shoala",
+"landmarks": [
+{
+"place_id": "d74d9f62-5b37-4e6a-b0fa-123a45d3d41d",
+"rel": "near",
+"street_id": null,
+"ar": "مدارس شروق المعرفة النموذجية",
+"en": null,
+"dist": 233
+}
+]
+},
+{
+"i": 79,
+"lon": 46.614016,
+"lat": 24.818753,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "790f43ae-66e4-419e-a4b1-63905307e022",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "King Fahad Medical City - Riyadh",
+"dist": 285
+},
+{
+"place_id": "26e90e16-f0db-48af-b2c4-236986c16066",
+"rel": "near",
+"street_id": null,
+"ar": "وقـت اللـياقة",
+"en": "Fitness Time",
+"dist": 267
+}
+]
+},
+{
+"i": 80,
+"lon": 46.773029,
+"lat": 24.798248,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 22571,
+"street": "شارع عفيف",
+"street_en": "Afif",
+"landmarks": [
+{
+"place_id": "749e41fe-97e1-44d9-84a6-6aeafb87b6d9",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Tanweer Private School",
+"dist": 177
+},
+{
+"place_id": "fd04c11a-d315-443e-8da6-d6e1e86622dd",
+"rel": "near",
+"street_id": null,
+"ar": "مدارس التنوير الأهلية للبنات",
+"en": null,
+"dist": 264
+}
+]
+},
+{
+"i": 81,
+"lon": 46.64242,
+"lat": 24.865699,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": 23901,
+"street": "طريق أبي بكر الصديق",
+"street_en": "Abi Bakr Al Siddiq",
+"landmarks": [
+{
+"place_id": "a4d2b0bf-00e8-41aa-9b55-c9faee1b0bdc",
+"rel": "before",
+"street_id": 23901,
+"ar": "عيادات دله",
+"en": "Dallah Clinics",
+"dist": 421
+},
+{
+"place_id": "93bae9b1-1713-4e11-a533-52d3521a15d1",
+"rel": "before",
+"street_id": 23901,
+"ar": "مطعم لبنان",
+"en": null,
+"dist": 195
+}
+]
+},
+{
+"i": 82,
+"lon": 46.868578,
+"lat": 24.790079,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28646,
+"street": "شارع رقم 57",
+"street_en": "No. 57",
+"landmarks": [
+{
+"place_id": "a05834b2-181f-4d9f-985b-935e82e0c53e",
+"rel": "near",
+"street_id": null,
+"ar": "فلافل تايم الندوة",
+"en": "Falafel Time",
+"dist": 345
+},
+{
+"place_id": "a35e05ee-6037-4447-90b4-79f45b284912",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Dr Smile Dental Clinic",
+"dist": 296
+}
+]
+},
+{
+"i": 83,
+"lon": 46.622698,
+"lat": 24.722921,
+"district_id": 14,
+"district": "الرائد",
+"district_en": "Al Raid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "c7348d6d-0227-40d2-b7e6-2d897bec7bd2",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "KSU- Computer Engineering & Network Department",
+"dist": 138
+},
+{
+"place_id": "3e9dc0b4-4d0c-4734-96e7-b41e84dc04c2",
+"rel": "near",
+"street_id": null,
+"ar": "مركز التميز لأمن المعلومات",
+"en": null,
+"dist": 334
+}
+]
+},
+{
+"i": 84,
+"lon": 46.591749,
+"lat": 24.789784,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "fa645a17-4235-4667-bb83-ce5f07d5733a",
+"rel": "opposite",
+"street_id": 18039,
+"ar": null,
+"en": "Dr.yazeedalhussan",
+"dist": 126
+},
+{
+"place_id": "bdeedb77-28a8-435b-b42e-617c404d6857",
+"rel": "opposite",
+"street_id": 18039,
+"ar": null,
+"en": "Neuskin Clinic",
+"dist": 126
+}
+]
+},
+{
+"i": 85,
+"lon": 46.895618,
+"lat": 24.801736,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28510,
+"street": "شارع التغلبي",
+"street_en": "Al Taghlabi",
+"landmarks": [
+{
+"place_id": "40db59cb-974d-403b-bf49-b31a7746a4d3",
+"rel": "behind",
+"street_id": null,
+"ar": "صراف بنك الجزيره",
+"en": null,
+"dist": 219
+},
+{
+"place_id": "e0eb1fb8-feda-4bc6-bb7a-2318a8dedae7",
+"rel": "near",
+"street_id": null,
+"ar": "لحوم روعة الملاحم",
+"en": null,
+"dist": 287
+}
+]
+},
+{
+"i": 86,
+"lon": 46.615713,
+"lat": 24.79456,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 18191,
+"street": "شارع الحصيات",
+"street_en": "Al Hosayat",
+"landmarks": [
+{
+"place_id": "ed582e8f-7247-478d-8988-593b2d636dbc",
+"rel": "before",
+"street_id": 18192,
+"ar": "مسجد الشيخ عثمان بن علي الموسى و والديه",
+"en": null,
+"dist": 156
+},
+{
+"place_id": "5449015a-61c4-4bc1-85a0-201942741cbb",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Elite Suites hotel - almalqa - Deluxe King Suite",
+"dist": 176
+}
+]
+},
+{
+"i": 87,
+"lon": 46.838478,
+"lat": 24.66324,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": 15242,
+"street": "شارع ابن العميد",
+"street_en": "Ibn Al Ameed",
+"landmarks": [
+{
+"place_id": "fd62da0a-b5ee-4ca4-b821-357088eb8f8c",
+"rel": "opposite",
+"street_id": 15242,
+"ar": "مدرسة دلة لتعليم السيارات السلي",
+"en": null,
+"dist": 135
+},
+{
+"place_id": "b166a68f-7cb6-4ef2-bad9-6b850cc2d419",
+"rel": "after",
+"street_id": 15242,
+"ar": "الدريس",
+"en": "Aldrees",
+"dist": 412
+}
+]
+},
+{
+"i": 88,
+"lon": 46.879807,
+"lat": 24.807004,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "632d856d-42c0-4394-ad40-1111d8fb4dc2",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "White mustache cafe",
+"dist": 88
+},
+{
+"place_id": "e8b92e46-09b8-44ab-9869-c4cff23639c0",
+"rel": "behind",
+"street_id": null,
+"ar": "صراف بنك الجزيره",
+"en": null,
+"dist": 98
+}
+]
+},
+{
+"i": 89,
+"lon": 46.730713,
+"lat": 24.796691,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21826,
+"street": "شارع بطاح",
+"street_en": "Batah",
+"landmarks": [
+{
+"place_id": "d63a7cbc-5d06-4f0b-a3d3-93557f0ce044",
+"rel": "after",
+"street_id": 21475,
+"ar": null,
+"en": "Maqloba",
+"dist": 167
+},
+{
+"place_id": "9c5aca4c-2114-4f33-b40e-d67c82fa0c90",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Marley Clinic",
+"dist": 72
+}
+]
+},
+{
+"i": 90,
+"lon": 46.740042,
+"lat": 24.60206,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "d021d9df-8195-493e-b432-cbdfa1b99b5b",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Moon Mood Specialty Coffee",
+"dist": 206
+},
+{
+"place_id": "166bf8ab-ffc7-4358-b61d-7025073f491b",
+"rel": "near",
+"street_id": null,
+"ar": "وقت اللياقه",
+"en": "Fitness Time PRO",
+"dist": 271
+}
+]
+},
+{
+"i": 91,
+"lon": 46.622986,
+"lat": 24.800873,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 18655,
+"street": "شارع الحمضة",
+"street_en": "Al Hemda",
+"landmarks": [
+{
+"place_id": "91fdf95f-668e-4ea6-8aba-2ca06cdc0b54",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "JOOD Hotel",
+"dist": 151
+},
+{
+"place_id": "3b2bd814-c651-4b35-a5dd-e8e6a9d7878b",
+"rel": "near",
+"street_id": null,
+"ar": "د كيف",
+"en": "Dr. Cafe",
+"dist": 334
+}
+]
+},
+{
+"i": 92,
+"lon": 46.85215,
+"lat": 24.738911,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "c79c2ece-3853-41be-ae95-e38c7b5b3460",
+"rel": "opposite",
+"street_id": 17282,
+"ar": "مجمع سفان الطبي",
+"en": null,
+"dist": 131
+}
+]
+},
+{
+"i": 93,
+"lon": 46.538179,
+"lat": 24.758766,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "f6b53d34-8391-45c2-ab0c-a9b2f6e69423",
+"rel": "near",
+"street_id": null,
+"ar": "جامع حطين النموذجي",
+"en": null,
+"dist": 344
+}
+]
+},
+{
+"i": 94,
+"lon": 46.611111,
+"lat": 24.808505,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 24232,
+"street": "شارع رقم 359",
+"street_en": "No. 359",
+"landmarks": [
+{
+"place_id": "7bbda28a-8657-45de-bd47-f82856972341",
+"rel": "after",
+"street_id": 24234,
+"ar": "بيت الموسيقى",
+"en": null,
+"dist": 261
+},
+{
+"place_id": "f36e8fa7-810b-461f-b030-ede6e80225f4",
+"rel": "near",
+"street_id": null,
+"ar": "الراجحي",
+"en": "Al Rajhi Bank",
+"dist": 343
+}
+]
+},
+{
+"i": 95,
+"lon": 46.57107,
+"lat": 24.761353,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": 17951,
+"street": "شارع أبحر",
+"street_en": "Ubhur",
+"landmarks": [
+{
+"place_id": "0f7329be-f5c3-4197-9e57-d3684167c10d",
+"rel": "near",
+"street_id": null,
+"ar": "جامع منيرة الناصر",
+"en": null,
+"dist": 159
+}
+]
+},
+{
+"i": 96,
+"lon": 46.647533,
+"lat": 24.742872,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 19962,
+"street": "شارع الشيخ سعد بن محمد آل حسين",
+"street_en": "Shaikh Saad Ibn Mohammed Al Hussein",
+"landmarks": [
+{
+"place_id": "636b6d08-5da0-4092-bd40-9bb8fafbdd35",
+"rel": "behind",
+"street_id": null,
+"ar": "ريكوس",
+"en": null,
+"dist": 145
+},
+{
+"place_id": "0fbd7e34-aa21-4bb8-a7b0-ab2c30bad800",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Trieste",
+"dist": 191
+}
+]
+},
+{
+"i": 97,
+"lon": 46.732374,
+"lat": 24.789433,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21935,
+"street": "شارع نايف لفا ماطر المطيري",
+"street_en": "Nayef Lfa Mater Al Mtairi",
+"landmarks": [
+{
+"place_id": "f3a27798-c80a-47db-88e5-2e999a9a5e38",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Andarena Cafe",
+"dist": 147
+},
+{
+"place_id": "5db63f38-459f-4cb0-bb33-d2460121eea9",
+"rel": "near",
+"street_id": null,
+"ar": "مستشفى المواساة",
+"en": null,
+"dist": 205
+}
+]
+},
+{
+"i": 98,
+"lon": 46.706888,
+"lat": 24.642023,
+"district_id": 33,
+"district": "أم سليم",
+"district_en": "Umm Salim",
+"street_id": 9840,
+"street": "شارع سليمان بن هاشم",
+"street_en": "Soliman Bin Hashim",
+"landmarks": [
+{
+"place_id": "4287c18e-defa-4130-9a1c-70ccdfa5a654",
+"rel": "opposite",
+"street_id": 9843,
+"ar": "جامع الفوطة",
+"en": null,
+"dist": 149
+},
+{
+"place_id": "f4f571af-3362-4d0e-b498-2d2d5a9b3a68",
+"rel": "corner",
+"street_id": 9840,
+"ar": "جامع الشيخ ماجد بن خثيلة",
+"en": null,
+"dist": 36
+}
+]
+},
+{
+"i": 99,
+"lon": 46.804489,
+"lat": 24.712851,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16508,
+"street": "شارع ابن ثغري",
+"street_en": "Ibn Thaghri",
+"landmarks": [
+{
+"place_id": "ec59e734-7971-4a4f-8c77-1b8c5fc285a7",
+"rel": "near",
+"street_id": null,
+"ar": "وكالة هوندا",
+"en": null,
+"dist": 322
+},
+{
+"place_id": "9542124f-2391-4bd3-a6c5-98a01304ce0d",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Mohammed bin Naif Medical Center",
+"dist": 293
+}
+]
+},
+{
+"i": 100,
+"lon": 46.790495,
+"lat": 24.738906,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 23658,
+"street": "شارع علي بن أبي البقاء",
+"street_en": "Ali Bin Abi Al Baqa'",
+"landmarks": [
+{
+"place_id": "76fe29ed-f53b-425f-9d58-6f4745c22151",
+"rel": "near",
+"street_id": null,
+"ar": "مسجد الشيخ محمد بن عبدالله التركي",
+"en": null,
+"dist": 256
+},
+{
+"place_id": "b5e5d1c5-6301-4edc-98d8-6ebd537680e2",
+"rel": "near",
+"street_id": null,
+"ar": "متعة القهوة",
+"en": null,
+"dist": 329
+}
+]
+},
+{
+"i": 101,
+"lon": 46.86511,
+"lat": 24.670489,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "15856ead-5ba3-45b1-9310-d4b432a61843",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "King Abdulaziz Medical City",
+"dist": 238
+}
+]
+},
+{
+"i": 102,
+"lon": 46.531809,
+"lat": 24.635148,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "0c69760f-a6db-411d-9e71-0abf3b50cc80",
+"rel": "near",
+"street_id": null,
+"ar": "كنتاكي",
+"en": "KFC",
+"dist": 235
+},
+{
+"place_id": "1ddc3743-d647-4308-9dbf-5b8e3696d921",
+"rel": "near",
+"street_id": null,
+"ar": "صيدلية الدواء البرنزي",
+"en": "Al Dawaa",
+"dist": 177
+}
+]
+},
+{
+"i": 103,
+"lon": 46.592466,
+"lat": 24.801433,
+"district_id": 1,
+"district": "الملقا",
+"district_en": "Al Malga",
+"street_id": 18031,
+"street": "شارع رقم 215",
+"street_en": NaN,
+"landmarks": [
+{
+"place_id": "702b6405-e214-4c86-b3d9-994f293c5ba0",
+"rel": "before",
+"street_id": 18071,
+"ar": "العجلان ريفييرا 4",
+"en": null,
+"dist": 102
+},
+{
+"place_id": "00c70fec-776d-41af-8aad-4626309cee61",
+"rel": "after",
+"street_id": 18031,
+"ar": "برياني العرين",
+"en": null,
+"dist": 299
+}
+]
+},
+{
+"i": 104,
+"lon": 46.647549,
+"lat": 24.692357,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 6317,
+"street": "شارع سابق البربري",
+"street_en": "Sabeq Al Barbari",
+"landmarks": [
+{
+"place_id": "6ec63d35-4f33-4bc5-a73d-f94979193c15",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "University Sleep Disorders Center Official - King Saud University",
+"dist": 180
+},
+{
+"place_id": "36ad5efa-2fd4-4e56-8247-5d762afa7a7f",
+"rel": "near",
+"street_id": null,
+"ar": "كنتاكي",
+"en": "KFC",
+"dist": 286
+}
+]
+},
+{
+"i": 105,
+"lon": 46.608376,
+"lat": 24.740877,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 17564,
+"street": "شارع شريح الحجازي",
+"street_en": "Sharih Al Hijazi",
+"landmarks": [
+{
+"place_id": "e9c8a2b4-3e96-4c88-804f-9dfacb7b4ada",
+"rel": "corner",
+"street_id": 6047,
+"ar": "دانكن",
+"en": "Dunkin",
+"dist": 38
+},
+{
+"place_id": "8c3e7c7c-b631-4099-9f83-ab303645414e",
+"rel": "behind",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 46
+}
+]
+},
+{
+"i": 106,
+"lon": 46.516043,
+"lat": 24.664822,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "911cd43c-4740-4cad-87c4-883ef1b28481",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Rdm Resort",
+"dist": 339
+}
+]
+},
+{
+"i": 107,
+"lon": 46.728273,
+"lat": 24.790223,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21911,
+"street": "شارع ناصر محمد العثمان",
+"street_en": "Naser Mohammed Al Osman",
+"landmarks": [
+{
+"place_id": "30a14ad2-d4e0-419c-904d-a3275b171196",
+"rel": "next_to",
+"street_id": null,
+"ar": null,
+"en": "British International School Riyadh",
+"dist": 31
+},
+{
+"place_id": "6f143551-b43f-44c6-be38-a4fc621e0b78",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "British International School Riyadh Al Hamra",
+"dist": 216
+}
+]
+},
+{
+"i": 108,
+"lon": 46.555927,
+"lat": 24.787515,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "831e654d-0cf0-427a-bacb-78a2f35ddfbb",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Covid-19 Vaccin Center Aldereiah Hospital",
+"dist": 205
+},
+{
+"place_id": "e7c4f2a2-f9f1-4c66-ba0c-eac89cafdcfc",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Ad Diriyah hospital",
+"dist": 286
+}
+]
+},
+{
+"i": 109,
+"lon": 46.540277,
+"lat": 24.641695,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "78b1d466-bf5a-43cf-a975-670bea2b3fb5",
+"rel": "behind",
+"street_id": null,
+"ar": "كريت",
+"en": "CRETE",
+"dist": 214
+},
+{
+"place_id": "2c8ffac2-e580-448c-924f-5bf392e82ab9",
+"rel": "behind",
+"street_id": null,
+"ar": "ماكدونالدز",
+"en": "Mcdonald'S",
+"dist": 164
+}
+]
+},
+{
+"i": 110,
+"lon": 46.512045,
+"lat": 24.661835,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "693729c0-5b94-48dc-b495-1a08dce4c402",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "lantana resorts",
+"dist": 292
+}
+]
+},
+{
+"i": 111,
+"lon": 46.778643,
+"lat": 24.738217,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 23531,
+"street": "شارع سحنون بن سعيد",
+"street_en": "Sahnoun Bin Saeed",
+"landmarks": [
+{
+"place_id": "cc6cb411-1ebe-4832-a137-3304c6ede36e",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Al Thomairy Poly Clinics",
+"dist": 201
+},
+{
+"place_id": "54a1c9ad-b78d-4560-9b6b-d23b2cef346d",
+"rel": "behind",
+"street_id": null,
+"ar": "مجمع الثميري الطبي",
+"en": null,
+"dist": 195
+}
+]
+},
+{
+"i": 112,
+"lon": 46.569963,
+"lat": 24.757768,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": 17873,
+"street": "شارع محمد بن عبدالرحمن بن مسيند",
+"street_en": "Mohamed Bin Abdelrahman Bin Mosinad",
+"landmarks": [
+{
+"place_id": "80d08ecb-f28b-431b-83f5-09ea43d46f1c",
+"rel": "behind",
+"street_id": null,
+"ar": "مطعم مايو",
+"en": null,
+"dist": 126
+}
+]
+},
+{
+"i": 113,
+"lon": 46.6136,
+"lat": 24.739703,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 17576,
+"street": "شارع ابن يزيد المهلبي",
+"street_en": "Ibn Yazid Al Mahlabi",
+"landmarks": [
+{
+"place_id": "2b1fd392-22fc-42a5-a76b-ef8461e2d35f",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Samar Cafe",
+"dist": 233
+}
+]
+},
+{
+"i": 114,
+"lon": 46.530584,
+"lat": 24.634935,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "1ddc3743-d647-4308-9dbf-5b8e3696d921",
+"rel": "behind",
+"street_id": null,
+"ar": "صيدلية الدواء البرنزي",
+"en": "Al Dawaa",
+"dist": 125
+},
+{
+"place_id": "1527dea9-0666-45bf-9359-cad9858a8b54",
+"rel": "near",
+"street_id": null,
+"ar": "بيتزا هت",
+"en": "Laban2",
+"dist": 341
+}
+]
+},
+{
+"i": 115,
+"lon": 46.728273,
+"lat": 24.790223,
+"district_id": 23,
+"district": "الازدهار",
+"district_en": "Al Izdihar",
+"street_id": 21911,
+"street": "شارع ناصر محمد العثمان",
+"street_en": "Naser Mohammed Al Osman",
+"landmarks": [
+{
+"place_id": "30a14ad2-d4e0-419c-904d-a3275b171196",
+"rel": "next_to",
+"street_id": null,
+"ar": null,
+"en": "British International School Riyadh",
+"dist": 31
+},
+{
+"place_id": "e50aef3c-3e95-4739-8ae2-aeb05c0ad945",
+"rel": "after",
+"street_id": 21911,
+"ar": null,
+"en": "Vivienda Hotel Villas Granada",
+"dist": 211
+}
+]
+},
+{
+"i": 116,
+"lon": 46.554972,
+"lat": 24.645739,
+"district_id": 4,
+"district": "المهدية",
+"district_en": "Mahdia",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "07cbeb17-b4c9-4c70-a8cc-9ae77610ecf3",
+"rel": "near",
+"street_id": null,
+"ar": "مجمع أبا الخيل الطبي",
+"en": null,
+"dist": 309
+},
+{
+"place_id": "252ca155-685e-41c0-a196-169d70cc6b64",
+"rel": "near",
+"street_id": null,
+"ar": "عبق الهدية",
+"en": null,
+"dist": 303
+}
+]
+},
+{
+"i": 117,
+"lon": 46.657635,
+"lat": 24.754661,
+"district_id": 13,
+"district": "النخيل",
+"district_en": "Al Nakheel",
+"street_id": 6030,
+"street": "شارع الحليفة",
+"street_en": "Al Hulayfah",
+"landmarks": [
+{
+"place_id": "925e50fc-64bf-4a2b-887c-d8c86e8ba8c8",
+"rel": "behind",
+"street_id": null,
+"ar": "مجمع العالمــــي الطبي",
+"en": null,
+"dist": 174
+},
+{
+"place_id": "50552a0a-4942-47e9-9898-a259f970fc1d",
+"rel": "near",
+"street_id": null,
+"ar": "صيدليه النهدى",
+"en": "Nahdi pharmacy",
+"dist": 223
+}
+]
+},
+{
+"i": 118,
+"lon": 46.783209,
+"lat": 24.732285,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 17206,
+"street": "شارع إسماعيل بن السلطان",
+"street_en": "Esmail Bin Al Sultan",
+"landmarks": [
+{
+"place_id": "406beb13-3cf7-462c-9c39-27cbc4471dbf",
+"rel": "behind",
+"street_id": null,
+"ar": "د.كيف",
+"en": "dr.CAFE COFFEE",
+"dist": 179
+},
+{
+"place_id": "5b8178fa-2c6a-477e-835f-e7817f4ca260",
+"rel": "behind",
+"street_id": null,
+"ar": "د.كيف",
+"en": "Khalid Bin Al Walid Street AlRawdah dr.CAFE COFFEE Manual Brew Drive Thru",
+"dist": 183
+}
+]
+},
+{
+"i": 119,
+"lon": 46.879566,
+"lat": 24.7588,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": []
+},
+{
+"i": 120,
+"lon": 46.761881,
+"lat": 24.602674,
+"district_id": 41,
+"district": "المنصوره",
+"district_en": "Al Mansurah",
+"street_id": 11312,
+"street": "شارع عمران السلاوي",
+"street_en": "Omran Al Salawi",
+"landmarks": [
+{
+"place_id": "96fe7df5-61f7-43dc-9a18-8e9c0b9d7a28",
+"rel": "corner",
+"street_id": 11106,
+"ar": "مطاعم حديقة لبنان",
+"en": null,
+"dist": 69
+},
+{
+"place_id": "cc6a7cd0-95fe-4ead-9fcb-f9a8214d9a9d",
+"rel": "near",
+"street_id": null,
+"ar": "شركة دنيا الاسرة",
+"en": "Dunia Alosra",
+"dist": 323
+}
+]
+},
+{
+"i": 121,
+"lon": 46.646135,
+"lat": 24.691385,
+"district_id": 8,
+"district": "أم الحمام الغربي",
+"district_en": "Umm Al-Hamam (West)",
+"street_id": 6313,
+"street": "شارع عبدالله بن معمر",
+"street_en": "Abdullah Bin Moammar",
+"landmarks": [
+{
+"place_id": "093ffd22-5b80-4fdd-8e44-d475766aeabb",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Special Security Forces Medical Center",
+"dist": 180
+},
+{
+"place_id": "6ec63d35-4f33-4bc5-a73d-f94979193c15",
+"rel": "after",
+"street_id": 6313,
+"ar": null,
+"en": "University Sleep Disorders Center Official - King Saud University",
+"dist": 212
+}
+]
+},
+{
+"i": 122,
+"lon": 46.887659,
+"lat": 24.807081,
+"district_id": 47,
+"district": "الرماية",
+"district_en": "Al Rimayah",
+"street_id": 28464,
+"street": "شارع البرود",
+"street_en": "Al Borud",
+"landmarks": [
+{
+"place_id": "bbb8ec0e-e9fb-4de4-81f1-7eac02c8bf18",
+"rel": "near",
+"street_id": null,
+"ar": "صيدلية النظيم",
+"en": null,
+"dist": 325
+},
+{
+"place_id": "bd19ca0e-6132-429c-b3d8-c68289a28870",
+"rel": "near",
+"street_id": null,
+"ar": "صيدليه النهدى",
+"en": "Nahdi pharmacy",
+"dist": 131
+}
+]
+},
+{
+"i": 123,
+"lon": 46.565672,
+"lat": 24.741638,
+"district_id": 63,
+"district": "الخالدية",
+"district_en": "Al Khalidiyah",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "d74bf8b2-c9c6-4d82-89b7-050cd0c61e97",
+"rel": "near",
+"street_id": null,
+"ar": "نبع الدرعيه",
+"en": "Face Off Cafe",
+"dist": 212
+},
+{
+"place_id": "d9520b70-1854-4169-8f9b-7ed26692fb8d",
+"rel": "near",
+"street_id": null,
+"ar": "جال الوادي",
+"en": null,
+"dist": 240
+}
+]
+},
+{
+"i": 124,
+"lon": 46.804518,
+"lat": 24.72245,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16872,
+"street": "شارع حنيظل",
+"street_en": "Heneithal",
+"landmarks": [
+{
+"place_id": "9eed1c2f-11c4-47b7-9833-aeab50686abe",
+"rel": "behind",
+"street_id": null,
+"ar": null,
+"en": "Matrix International Schools",
+"dist": 57
+},
+{
+"place_id": "ebfe2aef-c934-4bc9-9d45-e796fa560183",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Al Riyadah International school",
+"dist": 190
+}
+]
+},
+{
+"i": 125,
+"lon": 46.61471,
+"lat": 24.89445,
+"district_id": 18,
+"district": "العارض",
+"district_en": "Al Aarid",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "5cbc00ff-ddd8-404a-8d4a-b95493843c31",
+"rel": "near",
+"street_id": null,
+"ar": "مدارس المعالي حي العارض",
+"en": null,
+"dist": 294
+},
+{
+"place_id": "c9f1b22d-6a79-447e-a32d-a4f13d9e2d37",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "View Chalets",
+"dist": 205
+}
+]
+},
+{
+"i": 126,
+"lon": 46.80624,
+"lat": 24.657701,
+"district_id": 46,
+"district": "السلى",
+"district_en": "As Sulayy",
+"street_id": null,
+"street": null,
+"street_en": null,
+"landmarks": [
+{
+"place_id": "78531a2e-8805-44f6-91a4-73156bbe61a3",
+"rel": "near",
+"street_id": null,
+"ar": "صراف بنك الجزيره",
+"en": null,
+"dist": 339
+}
+]
+},
+{
+"i": 127,
+"lon": 46.817263,
+"lat": 24.722792,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16672,
+"street": "شارع عبدالله بن مسعود",
+"street_en": "Abdullah Bin Masoud",
+"landmarks": [
+{
+"place_id": "2253747b-6c0a-49c3-82fe-447da473b29c",
+"rel": "before",
+"street_id": 16672,
+"ar": "فندق السفير",
+"en": null,
+"dist": 296
+},
+{
+"place_id": "f5734ae2-ac27-4a11-b81f-e8a231f5abae",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Trivali Specialty Coffee Roaster",
+"dist": 340
+}
+]
+},
+{
+"i": 128,
+"lon": 46.779701,
+"lat": 24.821495,
+"district_id": 55,
+"district": "اليرموك",
+"district_en": "Al Yarmouk",
+"street_id": 26267,
+"street": "شارع فيلكا",
+"street_en": "Faleeka",
+"landmarks": [
+{
+"place_id": "e0910bba-66d6-4dc2-9f9e-269f629a197c",
+"rel": "near",
+"street_id": null,
+"ar": "المتوسطه243",
+"en": null,
+"dist": 221
+},
+{
+"place_id": "81f5be98-8b73-4596-9e0f-0429be880b4b",
+"rel": "near",
+"street_id": null,
+"ar": null,
+"en": "Riyadh Elm University",
+"dist": 280
+}
+]
+},
+{
+"i": 129,
+"lon": 46.817337,
+"lat": 24.711073,
+"district_id": 54,
+"district": "المنار",
+"district_en": "Al Manar",
+"street_id": 16455,
+"street": "شارع الزبير بن العوام",
+"street_en": "Zubair Bin Al-'Awam",
+"landmarks": [
+{
+"place_id": "a9e250c1-0cc1-43c1-9135-571265c13c37",
+"rel": "opposite",
+"street_id": 16548,
+"ar": "باسكن روبنز",
+"en": "baskin robbins",
+"dist": 150
+},
+{
+"place_id": "a50404e9-41d6-4e18-a871-0fda4b893d62",
+"rel": "behind",
+"street_id": null,
+"ar": "دانكن دونتس",
+"en": "Dunkin",
+"dist": 162
+}
+]
+}
+]

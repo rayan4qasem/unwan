@@ -1,0 +1,15 @@
+# Data sources and licences
+
+| Data | Source | Licence | Used for |
+|---|---|---|---|
+| Places, divisions, transportation segments, buildings (release 2026-11-18.0) | [Overture Maps Foundation](https://overturemaps.org) | Places: CDLA-Permissive-2.0. Divisions, transportation, buildings: ODbL-1.0 (they contain OpenStreetMap data) | Gazetteer, district territories, street names, road graph, building points |
+
+Attribution: © OpenStreetMap contributors, © Overture Maps Foundation.
+
+ODbL is share-alike for *databases*. The derived files in `data/processed/` (gazetteer parquet,
+lexicons, road graph) are derived databases and are released under ODbL-1.0. The code is MIT
+(see `LICENSE`).
+
+The synthetic addresses in `data/processed/*/synth/` and the challenge set in `data/gold/` contain
+no personal data: every address was generated or written for a building point taken from the map,
+never from a real customer.

@@ -41,9 +41,18 @@ _DISTRICT_PREFIX_EN = re.compile(r"^(?:district of|hayy)\s*", re.I)
 # Named areas in Overture's neighbourhood layer that are not residential districts.
 _NOT_DISTRICT_AR = re.compile(r"^(?:ساحه|ساحة|جامعه|جامعة|ميدان)")
 _MAJOR_CLASSES = {"motorway", "trunk", "primary"}
-_ROAD_CLASS_RANK = {"motorway": 6, "trunk": 5, "primary": 4, "secondary": 3, "tertiary": 2,
-                    "unclassified": 1, "residential": 1, "living_street": 0, "service": 0,
-                    "unknown": 0}
+_ROAD_CLASS_RANK = {
+    "motorway": 6,
+    "trunk": 5,
+    "primary": 4,
+    "secondary": 3,
+    "tertiary": 2,
+    "unclassified": 1,
+    "residential": 1,
+    "living_street": 0,
+    "service": 0,
+    "unknown": 0,
+}
 _DRIVABLE = set(_ROAD_CLASS_RANK)
 
 
@@ -68,10 +77,14 @@ class Projector:
         return np.asarray(lon), np.asarray(lat)
 
     def geom_to_xy(self, geoms: Any) -> Any:
-        return shapely.transform(geoms, lambda c: np.column_stack(self.fwd.transform(c[:, 0], c[:, 1])))
+        return shapely.transform(
+            geoms, lambda c: np.column_stack(self.fwd.transform(c[:, 0], c[:, 1]))
+        )
 
     def geom_to_lonlat(self, geoms: Any) -> Any:
-        return shapely.transform(geoms, lambda c: np.column_stack(self.inv.transform(c[:, 0], c[:, 1])))
+        return shapely.transform(
+            geoms, lambda c: np.column_stack(self.inv.transform(c[:, 0], c[:, 1]))
+        )
 
 
 def _names(n: Any) -> tuple[str | None, dict[str, str]]:
@@ -154,11 +167,22 @@ def build_districts(city: str, proj: Projector) -> pd.DataFrame:
             ar = common.get("ar") or (primary if primary and is_arabic(primary) else None)
             en = common.get("en") or (primary if primary and not is_arabic(primary) else None)
             ar, en = _clean_district(ar, "ar"), _clean_district(en, "en")
-            if not ar or ar.startswith("بلديه") or ar.startswith("بلدية") or _NOT_DISTRICT_AR.match(ar):
+            if (
+                not ar
+                or ar.startswith("بلديه")
+                or ar.startswith("بلدية")
+                or _NOT_DISTRICT_AR.match(ar)
+            ):
                 continue
             g = shapely.from_wkb(r["geometry"])
-            rows.append({"name_ar": ar, "name_en": en, "geom": g,
-                         "geom_source": "polygon" if layer == "division_areas" else "point"})
+            rows.append(
+                {
+                    "name_ar": ar,
+                    "name_en": en,
+                    "geom": g,
+                    "geom_source": "polygon" if layer == "division_areas" else "point",
+                }
+            )
     df = pd.DataFrame(rows)
     df["key"] = df["name_ar"].map(match_key)
     # Prefer polygon records, then keep one record per name.
@@ -170,7 +194,9 @@ def build_districts(city: str, proj: Projector) -> pd.DataFrame:
     centers = shapely.point_on_surface(df["geom_xy"].values)
 
     # Point-only districts get a Voronoi cell, minus the real polygons, capped at 3 km.
-    cells = shapely.voronoi_polygons(MultiPoint(list(centers)), extend_to=city_poly_xy, ordered=True)
+    cells = shapely.voronoi_polygons(
+        MultiPoint(list(centers)), extend_to=city_poly_xy, ordered=True
+    )
     cells = list(shapely.get_parts(cells))
     poly_union = shapely.union_all(df.loc[df.geom_source == "polygon", "geom_xy"].values)
     out_geoms = []
@@ -184,17 +210,62 @@ def build_districts(city: str, proj: Projector) -> pd.DataFrame:
     df["geom_xy"] = out_geoms
     df = df[shapely.area(df["geom_xy"].values) > 50_000].reset_index(drop=True)  # drop tiny squares
     df["geom_source"] = df["geom_source"].map({"polygon": "polygon", "point": "voronoi"})
+    df["core_xy"] = df["geom_xy"]
+    df["geom_xy"] = _territories(list(df["geom_xy"].values), city_poly_xy)
     c = shapely.point_on_surface(df["geom_xy"].values)
     lon, lat = proj.to_lonlat(shapely.get_x(c), shapely.get_y(c))
     df["district_id"] = np.arange(len(df))
     df["lon"], df["lat"] = lon, lat
-    df["area_km2"] = shapely.area(df["geom_xy"].values) / 1e6
+    df["area_km2"] = shapely.area(df["core_xy"].values) / 1e6
     df["geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["geom_xy"].values))
-    return df[["district_id", "name_ar", "name_en", "key", "lon", "lat", "area_km2", "geom_source",
-               "geometry"]]
+    df["core_geometry"] = shapely.to_wkb(proj.geom_to_lonlat(df["core_xy"].values))
+    return df[
+        [
+            "district_id",
+            "name_ar",
+            "name_en",
+            "key",
+            "lon",
+            "lat",
+            "area_km2",
+            "geom_source",
+            "geometry",
+            "core_geometry",
+        ]
+    ]
 
 
-def _assign_district(xs: np.ndarray, ys: np.ndarray, districts_xy: list[BaseGeometry]) -> np.ndarray:
+def _territories(
+    cores: list[BaseGeometry], city_xy: BaseGeometry, reach: float = 1500.0, cell: float = 100.0
+) -> list[BaseGeometry]:
+    """Grow each district outline into the uncovered land nearest to it (up to ``reach`` m).
+
+    Overture's neighbourhood outlines cover only part of the city; people living just outside
+    an outline still name the nearest district. A 100 m raster assigns every cell to its nearest
+    outline, and the cells of each district are merged back into one polygon.
+    """
+    x0, y0, x1, y1 = shapely.bounds(city_xy)
+    xs = np.arange(x0 + cell / 2, x1, cell)
+    ys = np.arange(y0 + cell / 2, y1, cell)
+    X, Y = (a.ravel() for a in np.meshgrid(xs, ys))
+    tree = STRtree(cores)
+    pts = shapely.points(X, Y)
+    owner = np.full(len(X), -1)
+    pi, di = tree.query_nearest(pts, max_distance=reach)
+    owner[pi] = di
+    out = []
+    h = cell / 2
+    for k, core in enumerate(cores):
+        sel = owner == k
+        boxes = shapely.box(X[sel] - h, Y[sel] - h, X[sel] + h, Y[sel] + h)
+        grown = shapely.union_all(np.concatenate([boxes, [core]])) if sel.any() else core
+        out.append(shapely.make_valid(grown.simplify(cell / 4)))
+    return out
+
+
+def _assign_district(
+    xs: np.ndarray, ys: np.ndarray, districts_xy: list[BaseGeometry]
+) -> np.ndarray:
     tree = STRtree(districts_xy)
     pts = shapely.points(xs, ys)
     pairs = tree.query(pts, predicate="within")
@@ -235,12 +306,24 @@ def build_places(city: str, proj: Projector, districts_xy: list[BaseGeometry]) -
                     break
         cat, head_ar, head_en, weight = CATEGORIES.get(cat_src or "", ("other", "", "", 0.15))
         geom = shapely.from_wkb(r.geometry)
-        rows.append({
-            "place_id": r.id, "name_ar": ar, "name_en": en, "brand": bkey, "category": cat,
-            "overture_category": r.basic_category, "head_ar": head_ar, "head_en": head_en,
-            "lon": geom.x, "lat": geom.y, "confidence": float(r.confidence),
-            "salience": float(min(1.0, (0.4 + 0.6 * r.confidence) * weight * (1.4 if bkey else 1.0))),
-        })
+        rows.append(
+            {
+                "place_id": r.id,
+                "name_ar": ar,
+                "name_en": en,
+                "brand": bkey,
+                "category": cat,
+                "overture_category": r.basic_category,
+                "head_ar": head_ar,
+                "head_en": head_en,
+                "lon": geom.x,
+                "lat": geom.y,
+                "confidence": float(r.confidence),
+                "salience": float(
+                    min(1.0, (0.4 + 0.6 * r.confidence) * weight * (1.4 if bkey else 1.0))
+                ),
+            }
+        )
     out = pd.DataFrame(rows)
     out = out[out["name_ar"].notna() | out["name_en"].notna()].reset_index(drop=True)
     x, y = proj.to_xy(out["lon"], out["lat"])
@@ -271,7 +354,9 @@ def _place_aliases(r: Any) -> list[str]:
 
 def build_streets(city: str, proj: Projector, districts_xy: list[BaseGeometry]) -> pd.DataFrame:
     df = pq.read_table(raw_dir(city) / "segments.parquet").to_pandas()
-    df = df[(df["subtype"] == "road") & df["class"].isin(_DRIVABLE)].rename(columns={"class": "cls"})
+    df = df[(df["subtype"] == "road") & df["class"].isin(_DRIVABLE)].rename(
+        columns={"class": "cls"}
+    )
     rows = []
     for r in df.itertuples(index=False):
         primary, common = _names(r.names)
@@ -299,12 +384,18 @@ def build_streets(city: str, proj: Projector, districts_xy: list[BaseGeometry]) 
         merged = shapely.line_merge(shapely.union_all(g["geom_xy"].values))
         best = g.sort_values("rank", ascending=False).iloc[0]
         en_mode = g["name_en"].dropna()
-        out.append({
-            "name_ar": g["name_ar"].mode().iloc[0], "name_en": en_mode.mode().iloc[0] if len(en_mode) else None,
-            "key": key, "kind": best["kind"], "road_class": best["cls"], "district_id": int(did),
-            "length_m": float(shapely.length(merged)),
-            "geometry": shapely.to_wkb(proj.geom_to_lonlat(merged)),
-        })
+        out.append(
+            {
+                "name_ar": g["name_ar"].mode().iloc[0],
+                "name_en": en_mode.mode().iloc[0] if len(en_mode) else None,
+                "key": key,
+                "kind": best["kind"],
+                "road_class": best["cls"],
+                "district_id": int(did),
+                "length_m": float(shapely.length(merged)),
+                "geometry": shapely.to_wkb(proj.geom_to_lonlat(merged)),
+            }
+        )
     streets = pd.DataFrame(out)
     streets["is_numbered"] = streets["name_ar"].str.contains(r"^(?:رقم|ممر)?\s*\d+$", regex=True)
     streets = streets[streets["length_m"] > 20].reset_index(drop=True)
@@ -312,8 +403,13 @@ def build_streets(city: str, proj: Projector, districts_xy: list[BaseGeometry]) 
     return streets
 
 
-def build_buildings(city: str, proj: Projector, districts_xy: list[BaseGeometry],
-                    max_points: int = 200_000, seed: int = 0) -> pd.DataFrame:
+def build_buildings(
+    city: str,
+    proj: Projector,
+    districts_xy: list[BaseGeometry],
+    max_points: int = 200_000,
+    seed: int = 0,
+) -> pd.DataFrame:
     path = raw_dir(city) / "buildings.parquet"
     t = pq.read_table(path, columns=["bbox"]).to_pandas()
     b = pd.json_normalize(t["bbox"])
@@ -349,9 +445,14 @@ def build(city: str) -> Path:
     meta = {
         "city": city,
         "source": json.loads((raw_dir(city) / "SOURCE.json").read_text())
-        if (raw_dir(city) / "SOURCE.json").exists() else None,
-        "counts": {"districts": len(districts), "places": len(places), "streets": len(streets),
-                   "building_points": len(buildings)},
+        if (raw_dir(city) / "SOURCE.json").exists()
+        else None,
+        "counts": {
+            "districts": len(districts),
+            "places": len(places),
+            "streets": len(streets),
+            "building_points": len(buildings),
+        },
         "district_geometry_sources": districts["geom_source"].value_counts().to_dict(),
         "place_categories": places["category"].value_counts().to_dict(),
     }

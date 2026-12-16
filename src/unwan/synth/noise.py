@@ -20,7 +20,9 @@ _DIACRITICS = ["َ", "ُ", "ِ", "ّ", "ْ"]
 _EMOJI = ["📍", "🙏", "🏠", "👍", "🚗"]
 
 
-def edit(text: str, spans: list[Span], pos: int, delete: int, insert: str) -> tuple[str, list[Span]]:
+def edit(
+    text: str, spans: list[Span], pos: int, delete: int, insert: str
+) -> tuple[str, list[Span]]:
     """Replace ``text[pos:pos+delete]`` with ``insert`` and keep spans consistent.
 
     An insertion exactly at a span's start is treated as *outside* the span (the span moves
@@ -54,8 +56,14 @@ def _boundary_ok(spans: list[Span], pos: int) -> bool:
 Op = Callable[[str, list[Span], random.Random], tuple[str, list[Span]]]
 
 
-def _sub_chars(text: str, spans: list[Span], rng: random.Random, pattern: re.Pattern[str],
-               mapping: dict[str, list[str]], where: str) -> tuple[str, list[Span]]:
+def _sub_chars(
+    text: str,
+    spans: list[Span],
+    rng: random.Random,
+    pattern: re.Pattern[str],
+    mapping: dict[str, list[str]],
+    where: str,
+) -> tuple[str, list[Span]]:
     for m in pattern.finditer(text):
         i = m.start() if where == "start" else m.end() - 1
         ch = text[i]
@@ -81,7 +89,11 @@ def eastern_digits(text: str, spans: list[Span], rng: random.Random) -> tuple[st
 
 
 def typo(text: str, spans: list[Span], rng: random.Random) -> tuple[str, list[Span]]:
-    words = [m for m in list(_AR_WORD.finditer(text)) + list(_LATIN_WORD.finditer(text)) if len(m.group()) >= 4]
+    words = [
+        m
+        for m in list(_AR_WORD.finditer(text)) + list(_LATIN_WORD.finditer(text))
+        if len(m.group()) >= 4
+    ]
     if not words:
         return text, spans
     m = rng.choice(words)

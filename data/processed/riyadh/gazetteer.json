@@ -13,8 +13,8 @@
   "counts": {
     "districts": 68,
     "places": 42333,
-    "streets": 29259,
-    "building_points": 157874
+    "streets": 29983,
+    "building_points": 190526
   },
   "district_geometry_sources": {
     "polygon": 60,
