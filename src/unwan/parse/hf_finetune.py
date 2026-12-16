@@ -14,6 +14,10 @@ other sub-words get -100 and are ignored by the loss. Prediction reads the first
 
     python -m unwan.parse.hf_finetune --from-scratch --epochs 4
     python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix --epochs 3
+
+Training uses a CUDA GPU when there is one (with fp16 mixed precision); see
+``notebooks/camelbert_colab.ipynb`` for a free Colab run. The saved model is used like any other
+parser: ``load_parser("camelbert")``, ``run_resolver --parsers crf camelbert``.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from unwan.schema import BIO_TAGS, Example
 
 log = logging.getLogger(__name__)
 TAG2ID = {t: i for i, t in enumerate(BIO_TAGS)}
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def scratch_tokenizer(sentences: list[list[str]], vocab_size: int = 8000) -> Any:
@@ -120,7 +125,8 @@ class HFParser(Parser):
             chunk = tks[s : s + 64]
             words = [tk.words or ["."] for tk in chunk]
             enc = encode(self.tokenizer, words, None)
-            pred = self.model(**{k: v for k, v in enc.items()}).logits.argmax(-1).numpy()
+            logits = self.model(**enc.to(self.model.device)).logits
+            pred = logits.argmax(-1).cpu().numpy()
             for b, tk in enumerate(chunk):
                 tags = ["O"] * len(tk.words)
                 prev = None
@@ -174,6 +180,9 @@ def fit(
 
     torch.manual_seed(seed)
     random.seed(seed)
+    model.to(DEVICE)
+    amp = DEVICE.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
     data = [example_to_bio(ex) for ex in train]
     data = [(w, tg) for w, tg in data if w]
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
@@ -186,11 +195,14 @@ def fit(
         t0, total = time.time(), 0.0
         for s in range(0, len(data), batch_size):
             b = data[s : s + batch_size]
-            enc = encode(tokenizer, [w for w, _ in b], [t for _, t in b])
-            loss = model(**enc).loss
-            loss.backward()
+            enc = encode(tokenizer, [w for w, _ in b], [t for _, t in b]).to(DEVICE)
+            with torch.autocast(DEVICE.type, dtype=torch.float16, enabled=amp):
+                loss = model(**enc).loss
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
             sched.step()
             opt.zero_grad()
             total += float(loss.item())
@@ -202,7 +214,7 @@ def fit(
             best, best_state = f1, {k: v.detach().clone() for k, v in model.state_dict().items()}
     if best_state is not None:
         model.load_state_dict(best_state)
-    return HFParser(tokenizer, model), history
+    return HFParser(tokenizer, model.cpu()), history
 
 
 def main() -> None:
@@ -213,7 +225,9 @@ def main() -> None:
     )
     ap.add_argument("--model", default="CAMeL-Lab/bert-base-arabic-camelbert-mix")
     ap.add_argument("--from-scratch", action="store_true")
+    ap.add_argument("--name", default=None, help="saved as models/<name> (default: camelbert)")
     ap.add_argument("--epochs", type=int, default=4)
+    ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--n-train", type=int, default=0, help="subsample training data (0 = all)")
     ap.add_argument("--n-val", type=int, default=1500)
@@ -228,7 +242,7 @@ def main() -> None:
     if args.from_scratch:
         tokenizer = scratch_tokenizer([example_to_bio(ex)[0] for ex in sets["train"]])
         model = scratch_model(len(tokenizer))
-        lr, name = args.lr or 5e-4, "transformer_scratch"
+        lr, name = args.lr or 5e-4, args.name or "transformer_scratch"
     else:
         from transformers import AutoModelForTokenClassification, AutoTokenizer
 
@@ -239,8 +253,11 @@ def main() -> None:
             id2label=dict(enumerate(BIO_TAGS)),
             label2id=TAG2ID,
         )
-        lr, name = args.lr or 5e-5, "camelbert"
-    parser, history = fit(tokenizer, model, train, val, epochs=args.epochs, lr=lr)
+        lr, name = args.lr or 5e-5, args.name or "camelbert"
+    log.info("training %s on %s", name, DEVICE)
+    parser, history = fit(
+        tokenizer, model, train, val, epochs=args.epochs, batch_size=args.batch_size, lr=lr
+    )
     parser.save(MODELS / name)
     res = {
         "model": args.model if not args.from_scratch else "bert-4x256-scratch",

@@ -90,3 +90,22 @@ def test_noise_keeps_spans_aligned(seed: int) -> None:
     ex = add_noise(_EX, random.Random(seed), strength=2.0)
     check_spans(ex.text, ex.spans)  # raises if a span is out of range or cut
     assert [s.label for s in ex.spans] == [s.label for s in _EX.spans]
+
+
+def test_hugging_face_parser_loads_by_name(tmp_path, monkeypatch) -> None:
+    """A model saved by hf_finetune is usable everywhere a parser name is accepted."""
+    import pytest
+
+    pytest.importorskip("transformers")
+    from unwan import service
+    from unwan.parse.hf_finetune import HFParser, scratch_model, scratch_tokenizer
+
+    sentences = [["حي", "اليرموك", "ورا", "الدريس"], ["near", "Al", "Rajhi", "bank"]] * 20
+    tok = scratch_tokenizer(sentences, vocab_size=200)
+    HFParser(tok, scratch_model(len(tok))).save(tmp_path / "tiny")
+    monkeypatch.setattr(service, "MODELS", tmp_path)
+    parser = service.load_parser("tiny", None)
+    assert isinstance(parser, HFParser)
+    text = "حي اليرموك ورا الدريس"
+    for s in parser.spans(text):
+        assert 0 <= s.start < s.end <= len(text)
