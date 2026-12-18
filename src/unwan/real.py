@@ -342,7 +342,7 @@ def _count(items: Any) -> dict[str, int]:
 def to_markdown(res: dict[str, Any]) -> str:
     """Real-address results next to the challenge set's, from reports/resolver/results.json."""
     ch_path = REPORTS / "resolver" / "results.json"
-    ch = json.loads(ch_path.read_text()) if ch_path.exists() else {}
+    ch = json.loads(ch_path.read_text(encoding="utf-8")) if ch_path.exists() else {}
     lines = [
         f"{res['n']} addresses ({res['n_verified']} with checked labels) from "
         f"{res['people'] or 'an unknown number of'} people. Scripts: "
@@ -413,8 +413,10 @@ def main(argv: list[str] | None = None) -> None:
         res = evaluate_real(args.path, tuple(args.parsers), args.workers)
         out = REPORTS / "real"
         out.mkdir(parents=True, exist_ok=True)
-        (out / "results.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
-        (out / "results.md").write_text(to_markdown(res))
+        (out / "results.json").write_text(
+            json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        (out / "results.md").write_text(to_markdown(res), encoding="utf-8")
         print(to_markdown(res))
 
 

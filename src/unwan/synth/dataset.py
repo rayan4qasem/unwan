@@ -99,7 +99,9 @@ def build(
         "noise_ops": Counter(op for e in examples for op in e.meta.get("noise", [])),
         "seed": seed,
     }
-    (out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False))
+    (out / "stats.json").write_text(
+        json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     return counts
 
 

@@ -164,9 +164,10 @@ Steps:
 
 ```python
 class Clue(BaseModel):
-    relation: str | None        # "behind", "next_to", "opposite", "after", ...
+    relation: str | None  # "behind", "next_to", "opposite", "after", ...
     landmark: str
-    ordinal: int | None         # "second villa on the right" -> 2
+    ordinal: int | None  # "second villa on the right" -> 2
+
 
 class ParsedAddress(BaseModel):
     city: str | None

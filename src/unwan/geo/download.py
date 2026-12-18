@@ -81,7 +81,8 @@ def download(city: str, layers: list[str] | None = None, force: bool = False) ->
         json.dumps(
             {"source": "Overture Maps Foundation", "release": release, "bbox": spec["bbox"]},
             indent=2,
-        )
+        ),
+        encoding="utf-8",
     )
     return out
 

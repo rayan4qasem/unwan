@@ -227,8 +227,8 @@ def main() -> None:
     }
     out = REPORTS / "routing"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps(res, indent=2))
-    (out / "results.md").write_text(to_markdown(res))
+    (out / "results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (out / "results.md").write_text(to_markdown(res), encoding="utf-8")
     print(to_markdown(res))
 
 

@@ -88,8 +88,10 @@ def main() -> None:
             results["bilstm_crf"][f"{split}_f1_mean"] = round(statistics.mean(f1s), 4)
             results["bilstm_crf"][f"{split}_f1_std"] = round(statistics.pstdev(f1s), 4)
 
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
-    (out_dir / "results.md").write_text(to_markdown(results))
+    (out_dir / "results.json").write_text(
+        json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (out_dir / "results.md").write_text(to_markdown(results), encoding="utf-8")
     print(to_markdown(results))
 
 

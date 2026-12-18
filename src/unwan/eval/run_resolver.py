@@ -216,12 +216,15 @@ def main() -> None:
                             {k: v for k, v in r.items() if k != "features"}, ensure_ascii=False
                         )
                         for r in rows
-                    )
+                    ),
+                    encoding="utf-8",
                 )
     out = REPORTS / "resolver"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
-    (out / "results.md").write_text(to_markdown(results, args.primary))
+    (out / "results.json").write_text(
+        json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (out / "results.md").write_text(to_markdown(results, args.primary), encoding="utf-8")
     print(to_markdown(results, args.primary))
 
 

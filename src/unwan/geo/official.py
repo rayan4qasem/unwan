@@ -43,7 +43,9 @@ def fetch(city: str) -> Path:
     out = path(city)
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"url": URL, "license": LICENSE, "city_id": city_id}
-    out.write_text(json.dumps({"source": meta, "districts": rows}, ensure_ascii=False))
+    out.write_text(
+        json.dumps({"source": meta, "districts": rows}, ensure_ascii=False), encoding="utf-8"
+    )
     log.info("wrote %s (%d districts)", out, len(rows))
     return out
 
@@ -52,7 +54,7 @@ def load(city: str) -> pd.DataFrame:
     """``name_ar``, ``name_en`` and the lon/lat polygon of every official district."""
     if not path(city).exists():
         raise FileNotFoundError(f"{path(city)} missing: run python -m unwan.geo.official")
-    rows = json.loads(path(city).read_text())["districts"]
+    rows = json.loads(path(city).read_text(encoding="utf-8"))["districts"]
     out = []
     for d in rows:
         geom = shapely.make_valid(

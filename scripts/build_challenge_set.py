@@ -36,7 +36,7 @@ def parse_line(line: str) -> tuple[int, str, list[Span], list[int]]:
 
 
 def main() -> None:
-    contexts = {c["i"]: c for c in json.loads((GOLD / "contexts.json").read_text())}
+    contexts = {c["i"]: c for c in json.loads((GOLD / "contexts.json").read_text(encoding="utf-8"))}
     out: list[Example] = []
     for line in (GOLD / "challenge_raw.txt").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):

@@ -267,7 +267,7 @@ def main() -> None:
     }
     out = REPORTS / "parser"
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{name}.json").write_text(json.dumps(res, indent=2, default=float))
+    (out / f"{name}.json").write_text(json.dumps(res, indent=2, default=float), encoding="utf-8")
     print(
         json.dumps(
             {

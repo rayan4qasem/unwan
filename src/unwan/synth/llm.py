@@ -155,7 +155,7 @@ def submit(n: int, model: str, seed: int = 0) -> str:
     client = anthropic.Anthropic()
     batch = client.messages.batches.create(requests=requests)  # type: ignore[arg-type]
     (d / "llm_batch.json").write_text(
-        json.dumps({"batch_id": batch.id, "n": len(requests), "model": model})
+        json.dumps({"batch_id": batch.id, "n": len(requests), "model": model}), encoding="utf-8"
     )
     log.info("submitted batch %s with %d requests", batch.id, len(requests))
     return batch.id
@@ -165,7 +165,7 @@ def collect() -> Path:
     import anthropic
 
     d = processed_dir("riyadh") / "synth"
-    info = json.loads((d / "llm_batch.json").read_text())
+    info = json.loads((d / "llm_batch.json").read_text(encoding="utf-8"))
     by_id = {ex.id: ex for ex in read_examples(d / "train.jsonl")}
     client = anthropic.Anthropic()
     batch = client.messages.batches.retrieve(info["batch_id"])

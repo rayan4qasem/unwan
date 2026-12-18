@@ -478,7 +478,7 @@ def build(city: str, districts_source: str = "overture") -> Path:
     Lexicons.from_tables(districts, streets, places).save(out / "lexicons.json")
     meta = {
         "city": city,
-        "source": json.loads((raw_dir(city) / "SOURCE.json").read_text())
+        "source": json.loads((raw_dir(city) / "SOURCE.json").read_text(encoding="utf-8"))
         if (raw_dir(city) / "SOURCE.json").exists()
         else None,
         "counts": {
@@ -491,7 +491,9 @@ def build(city: str, districts_source: str = "overture") -> Path:
         "district_geometry_sources": districts["geom_source"].value_counts().to_dict(),
         "place_categories": places["category"].value_counts().to_dict(),
     }
-    (out / "gazetteer.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+    (out / "gazetteer.json").write_text(
+        json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     return out
 
 
@@ -567,7 +569,7 @@ def main() -> None:
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     out = build(args.city, args.districts)
-    print((out / "gazetteer.json").read_text())
+    print((out / "gazetteer.json").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

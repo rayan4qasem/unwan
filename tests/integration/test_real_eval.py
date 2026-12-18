@@ -30,4 +30,4 @@ def test_evaluate_real(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert set(res["parser"]) == {"rules", "crf"}
     md = real.to_markdown(res)
     assert "| real/crf |" in md and "| real/gold |" in md
-    assert len((tmp_path / "real" / "rows.jsonl").read_text().splitlines()) == 6
+    assert len((tmp_path / "real" / "rows.jsonl").read_text(encoding="utf-8").splitlines()) == 6

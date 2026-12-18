@@ -315,12 +315,12 @@ class NeuralParser(Parser):
         directory.mkdir(parents=True, exist_ok=True)
         torch.save(self.model.state_dict(), directory / "model.pt")
         (directory / "vocab.json").write_text(
-            json.dumps(self.encoder.to_json(), ensure_ascii=False)
+            json.dumps(self.encoder.to_json(), ensure_ascii=False), encoding="utf-8"
         )
 
     @classmethod
     def load(cls, directory: Path, lex: Lexicons | None) -> NeuralParser:
-        vocab = json.loads((directory / "vocab.json").read_text())
+        vocab = json.loads((directory / "vocab.json").read_text(encoding="utf-8"))
         enc = Encoder(vocab["words"], vocab["chars"])
         model = Tagger(len(enc.words), len(enc.chars), len(BIO_TAGS))
         model.load_state_dict(torch.load(directory / "model.pt", map_location="cpu"))

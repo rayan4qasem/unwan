@@ -75,13 +75,14 @@ class Lexicons:
 
     def save(self, path: Path) -> None:
         path.write_text(
-            json.dumps({k: sorted(v) for k, v in self.__dict__.items()}, ensure_ascii=False)
+            json.dumps({k: sorted(v) for k, v in self.__dict__.items()}, ensure_ascii=False),
+            encoding="utf-8",
         )
 
     @classmethod
     def load(cls, path: Path | None = None, city: str = "riyadh") -> Lexicons:
         path = path or processed_dir(city) / "lexicons.json"
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         return cls(**{k: set(v) for k, v in data.items()})
 
 

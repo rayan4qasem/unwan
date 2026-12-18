@@ -13,11 +13,11 @@ def _norm(name: str) -> str:
 
 
 def test_demo_requirements_match_lockfile() -> None:
-    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
     locked = {_norm(p["name"]): p["version"] for p in lock["package"]}
     pins = [
         line.split("==")
-        for line in (ROOT / "demo" / "requirements.txt").read_text().splitlines()
+        for line in (ROOT / "demo" / "requirements.txt").read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.startswith("#")
     ]
     assert pins
