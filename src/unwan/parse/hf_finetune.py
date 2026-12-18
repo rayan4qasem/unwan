@@ -214,10 +214,11 @@ def fit(
             best, best_state = f1, {k: v.detach().clone() for k, v in model.state_dict().items()}
     if best_state is not None:
         model.load_state_dict(best_state)
-    return HFParser(tokenizer, model.cpu()), history
+    return HFParser(tokenizer, model), history  # still on DEVICE, so evaluation is fast too
 
 
 def main() -> None:
+    from unwan.eval.parser_metrics import evaluate
     from unwan.parse.train import eval_all, load_sets
 
     ap = argparse.ArgumentParser(
@@ -259,11 +260,18 @@ def main() -> None:
         tokenizer, model, train, val, epochs=args.epochs, batch_size=args.batch_size, lr=lr
     )
     parser.save(MODELS / name)
+    log.info("saved models/%s; scoring the test and challenge sets on %s", name, DEVICE)
+    scores = eval_all(parser, sets)
+    log.info("timing 300 addresses on the CPU, as the other parsers are timed")
+    parser.model.cpu()
+    cpu_ms = evaluate(parser, sets["test"][:300]).summary()["ms_per_address"]
     res = {
         "model": args.model if not args.from_scratch else "bert-4x256-scratch",
         "params": int(sum(p.numel() for p in model.parameters())),
+        "device": DEVICE.type,
+        "cpu_ms_per_address": cpu_ms,
         "history": history,
-        **eval_all(parser, sets),
+        **scores,
     }
     out = REPORTS / "parser"
     out.mkdir(parents=True, exist_ok=True)
