@@ -103,13 +103,17 @@ All numbers come from `make eval`. Two test sets:
 | **CRF** | **0.992** | 0.939 | **0.83** | 0.2 |
 | BiLSTM-CRF (3 seeds) | **0.992** ± 0.001 | **0.942** ± 0.003 | **0.83** | 0.4 |
 | Transformer from scratch (4-layer BERT, 4 epochs) | 0.927 | 0.717 | 0.33 | 0.3 |
+| Fine-tuned CAMeLBERT (`bert-base-arabic-camelbert-mix`, 3 epochs) | 0.981 | 0.896 | 0.71 | 36.9 |
 
 The near-perfect synthetic scores and the ~5-point drop on the challenge set are the honest
 picture: templates are easy, real phrasing is not. CRF and BiLSTM-CRF are within noise of each
 other; the CRF is the default because it is twice as fast and needs no PyTorch (the API image ships without it). A transformer
 trained from random weights does much worse: without pretraining or the gazetteer features it
-memorises template wording. This is why the next step is fine-tuning a pretrained Arabic model
-(CAMeLBERT; the script is ready).
+memorises template wording. Fine-tuning a pretrained Arabic model (CAMeLBERT, 109M parameters,
+trained on a GPU, timed on the CPU like the others) recovers most of that gap, from 0.717 to 0.896
+on the challenge set, but still trails the CRF by 4 points of F1 and 12 points of exact match while
+being about 180× slower. Pretraining is no substitute for the gazetteer features here, so the CRF
+stays the default.
 Weakest CRF labels on the challenge set: DESCRIPTOR (0.76), CITY (0.80, 2 spans), UNIT (0.88).
 Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 
@@ -121,10 +125,16 @@ Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 | Challenge | Best landmark match | 308 m | 9% | 17% | 63% |
 | Challenge | **Unwan** | **141 m** | **42%** | **53%** | **80%** |
 | Challenge | Unwan with BiLSTM-CRF parses | 128 m | 45% | 57% | 83% |
+| Challenge | Unwan with CAMeLBERT parses | 134 m | 44% | 54% | 80% |
 | Challenge | Unwan with gold parses | 112 m | 48% | 58% | 84% |
 | Synthetic | District centre | 2,715 m | 0% | 0% | 4% |
 | Synthetic | Best landmark match | 343 m | 9% | 17% | 53% |
 | Synthetic | **Unwan** | **292 m** | **26%** | **34%** | **61%** |
+| Synthetic | Unwan with CAMeLBERT parses | 294 m | 25% | 33% | 60% |
+
+CAMeLBERT's weaker parsing barely shows up in location error: its challenge median is a little
+lower than the CRF's, and on the synthetic set the two are equal. With 130 challenge addresses a
+gap of a few percentage points is within noise, so this does not change the choice of parser.
 
 By clue type (challenge, gold parses): *behind* 56 m median, *opposite* 53 m, *next to* 51 m,
 *near* 196 m. On the synthetic set 37% of addresses name no landmark (a district, sometimes a
@@ -246,7 +256,7 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 - **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people is the most important next step; the protocol, form, importer, labelling tool and evaluation for it are ready in [data/real/](data/real/README.md).
 - **Run-together names.** A bare district followed by a bare street with no comma ("ام الحمام سابق البربري") can still be read as one street, which loses the district and can put the point kilometres away.
 - **The challenge set is no longer untouched.** Its errors were used to find generator gaps (coordinated landmarks, units, postcodes, dropped "شارع"), so its numbers are somewhat optimistic. A fresh, human-written set is the honest test.
-- **Not run in this build:** the Claude data generator and parser (no API key), CAMeLBERT fine-tuning (no access to huggingface.co). Both are implemented and unit-tested with mocks.
+- **Not run in this build:** the Claude data generator and parser (no API key). It is implemented and unit-tested with mocks. CAMeLBERT fine-tuning was run separately on a local NVIDIA GPU (Windows); its checkpoint is not committed (`models/camelbert` is git-ignored).
 - **Routing** uses class-based speeds and assumed hourly congestion, ignores one-way streets, and the simulation's costs are assumptions. Read the strategy *ordering*, not the SAR figures.
 
 More in the [model card](docs/model_card.md).
