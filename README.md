@@ -170,7 +170,7 @@ scenario (normal, Ramadan, summer, Friday).
 git clone https://github.com/rayan4qasem/unwan.git && cd unwan
 uv sync --all-extras --group dev           # Python 3.11+
 
-# The processed gazetteer, road graph and trained models are in the repo, so this works at once:
+# The processed gazetteer, road graph, synthetic splits and trained models are in the repo, so this works at once:
 uv run unwan resolve "حطين جنب ستاربكس، شقة 4"
 uv run unwan serve                          # API docs at http://localhost:8000/docs
 uv run streamlit run demo/app.py            # interactive map demo

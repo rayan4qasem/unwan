@@ -15,8 +15,8 @@ jobs:
           python-version: "3.13"
       - name: Install (all extras, so mypy and the tests see every optional dependency)
         run: uv sync --all-extras --group dev --frozen
-      - name: Gold set checksums
-        run: sha256sum -c data/gold/CHECKSUMS.sha256
+      - name: Gold set and synthetic split checksums
+        run: sha256sum -c data/gold/CHECKSUMS.sha256 data/processed/riyadh/synth/CHECKSUMS.sha256
       - name: Lint
         run: |
           uv run ruff check src tests scripts demo

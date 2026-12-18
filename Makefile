@@ -21,7 +21,7 @@ official:         ## opt-in: official district boundaries (GPL-2.0) in a local b
 roads:            ## road graph for routing
 	$(PY) -m unwan.routing.graph --city $(CITY)
 
-synth:            ## synthetic addresses (template + noise), split by district
+synth:            ## regenerate the committed synthetic splits (other OSes can differ slightly: float maths)
 	$(PY) -m unwan.synth.dataset
 
 train:            ## rules, CRF, BiLSTM-CRF (3 seeds)
@@ -48,8 +48,8 @@ lint:
 typecheck:
 	$(PY) -m mypy src
 
-check-gold:       ## the challenge set must not change silently
-	sha256sum -c data/gold/CHECKSUMS.sha256
+check-gold:       ## the challenge set and the published synthetic splits must not change silently
+	sha256sum -c data/gold/CHECKSUMS.sha256 data/processed/riyadh/synth/CHECKSUMS.sha256
 
 serve:
 	$(PY) -m uvicorn unwan.api.app:app --port 8000
