@@ -48,6 +48,19 @@ unwan = "unwan.cli:main"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# PyTorch's Windows wheels on PyPI are CPU-only; on Windows take the CUDA 13.2 build (RTX 20 to 50 series).
+# Linux already gets CUDA from PyPI, and macOS uses MPS.
+[tool.uv]
+constraint-dependencies = ["torch==2.15.0"]  # the version the published models were trained with
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/unwan"]
 

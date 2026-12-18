@@ -180,6 +180,11 @@ make data gazetteer roads synth train eval simulate
 make test lint typecheck
 ```
 
+**Windows:** the same `uv` commands work in PowerShell (install uv with `winget install astral-sh.uv`).
+`make` is not available there, so run the commands its targets list in the `Makefile`. On Windows `uv sync`
+installs the CUDA build of PyTorch, so an NVIDIA GPU (RTX 20 series or newer, recent driver) is used for
+fine-tuning: `uv run python -c "import torch; print(torch.cuda.get_device_name(0))"` should print its name.
+
 API: `POST /normalize`, `/parse`, `/resolve`, `/clarify` (answer a question), `/route`, `GET /health`.
 Docker: `docker build -t unwan . && docker run -p 8000:8000 unwan`.
 
@@ -195,7 +200,7 @@ uv run python -m unwan.parse.llm --n 130
 make official && UNWAN_DATA=data/official uv run unwan serve
 
 # Fine-tune CAMeLBERT (needs huggingface.co; a GPU is used when present), then resolve with it
-uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix
+uv run python -m unwan.parse.hf_finetune --model CAMeL-Lab/bert-base-arabic-camelbert-mix --name camelbert --epochs 3
 uv run python -m unwan.eval.run_resolver --parsers crf camelbert
 ```
 
