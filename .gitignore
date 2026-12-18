@@ -31,3 +31,6 @@ wandb/
 
 .hypothesis/
 models/transformer_scratch/
+# Fine-tuned BERT parsers (~440 MB each): too big for GitHub, push them to the Hugging Face Hub instead
+models/camelbert/
+models/marbert/
