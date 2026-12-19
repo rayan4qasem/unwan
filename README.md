@@ -122,14 +122,14 @@ Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 | Set | Method | Median error | ≤ 100 m | ≤ 150 m | ≤ 500 m |
 |---|---|---|---|---|---|
 | Challenge | District centre | 1,803 m | 1% | 1% | 4% |
-| Challenge | Best landmark match | 304 m | 9% | 18% | 66% |
-| Challenge | **Unwan** | **136 m** | **42%** | **54%** | **82%** |
+| Challenge | Best landmark match | 299 m | 9% | 18% | 67% |
+| Challenge | **Unwan** | **134 m** | **44%** | **55%** | **84%** |
 | Challenge | Unwan with BiLSTM-CRF parses | 133 m | 45% | 57% | 85% |
 | Challenge | Unwan with CAMeLBERT parses* | 134 m | 44% | 54% | 80% |
 | Challenge | Unwan with gold parses | 112 m | 48% | 58% | 86% |
 | Synthetic | District centre | 2,715 m | 0% | 0% | 4% |
 | Synthetic | Best landmark match | 338 m | 9% | 17% | 54% |
-| Synthetic | **Unwan** | **290 m** | **26%** | **34%** | **61%** |
+| Synthetic | **Unwan** | **290 m** | **26%** | **33%** | **61%** |
 | Synthetic | Unwan with CAMeLBERT parses* | 294 m | 25% | 33% | 60% |
 
 \* The CAMeLBERT rows were measured before the matcher changes below (they need a GPU to train);
@@ -147,6 +147,11 @@ way (128 m to 133 m) while its ≤ 500 m share rose from 83% to 85%. Shifts this
 addresses are noise-level; the real gain is on the kinds of mention the synthetic data never
 contains. Details in [docs/design.md](docs/design.md#5-resolution-unwanresolve).
 
+When no district is tagged, the resolver also checks whether a "street" starts with a district
+name ("ام الحمام سابق البربري" is the district ام الحمام and the street سابق البربري; the CRF reads
+it as one street). That fixed the two challenge addresses written this way (904 m → 41 m and
+1,531 m → 59 m), taking the CRF challenge median from 136 m to 134 m.
+
 By clue type (challenge, gold parses): *behind* 61 m median, *opposite* 53 m, *next to* 51 m,
 *near* 196 m. On the synthetic set 37% of addresses name no landmark (a district, sometimes a
 street); nothing can place those precisely, which is why its median is higher. The resolver
@@ -156,11 +161,11 @@ takes about 0.15 s per address on one CPU core.
 
 | | Challenge | Synthetic |
 |---|---|---|
-| Expected calibration error | 0.110 | 0.059 |
-| True point inside the 80% radius | 87% | 82% |
+| Expected calibration error | 0.110 | 0.062 |
+| True point inside the 80% radius | 89% | 82% |
 | Auto-dispatch the most confident 40% | 85% within 150 m | 66% within 150 m |
 | Share where Unwan asks a question | 65% | 76% |
-| Within 150 m: before → 1 question → 2 questions | 54% → 58% → 61% | 34% → 37% → 40% |
+| Within 150 m: before → 1 question → 2 questions | 55% → 59% → 62% | 33% → 37% → 40% |
 
 The calibrator is fit on validation districts; ECE is higher on the challenge set (distribution
 shift), which is exactly what a real deployment would need to monitor.
@@ -265,7 +270,7 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 
 - **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. `make official` builds a local gazetteer with all official district boundaries (GPL-2.0 data, so it is not committed); the evaluation sets were drawn against the Overture districts and cannot judge it fairly ([design notes](docs/design.md#1-gazetteer-unwangeo)).
 - **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people is the most important next step; the protocol, form, importer, labelling tool and evaluation for it are ready in [data/real/](data/real/README.md).
-- **Run-together names.** A bare district followed by a bare street with no comma ("ام الحمام سابق البربري") can still be read as one street, which loses the district and can put the point kilometres away.
+- **Run-together names.** A district followed by a street with no comma ("ام الحمام سابق البربري") is often tagged as one street by the CRF. The resolver now splits it when the start of the "street" is a district name and the rest is a known street, but a district *after* the street, or a district name missing from the map, is still lost.
 - **The challenge set is no longer untouched.** Its errors were used to find generator gaps (coordinated landmarks, units, postcodes, dropped "شارع"), so its numbers are somewhat optimistic. A fresh, human-written set is the honest test.
 - **Not run in this build:** the Claude data generator and parser (no API key). It is implemented and unit-tested with mocks. CAMeLBERT fine-tuning was run separately on a local NVIDIA GPU (Windows); its checkpoint is not committed (`models/camelbert` is git-ignored).
 - **Routing** uses class-based speeds and assumed hourly congestion, ignores one-way streets, and the simulation's costs are assumptions. Read the strategy *ordering*, not the SAR figures.

@@ -127,6 +127,19 @@ those failures, so IDRISI is no longer a fair test of them. On the challenge set
 median went from 141 m to 136 m and ≤ 500 m from 80% to 82%; the synthetic test set did not move
 (292 m → 290 m).
 
+**Run-together district and street.** Without a comma the CRF often tags "ام الحمام سابق
+البربري" as one street (the BiLSTM-CRF splits it), so the district is lost and the street match
+is searched city-wide. When no district was tagged, `Matcher.split_district` reads a street
+mention as district + street if its first 1–3 words spell a district (`fuzz.ratio` ≥ 90, or the
+whole-word start of one, at least 5 letters: "ام حمام" for "ام حمام غربي") and the rest matches
+a street. A whole street mention that spells a district (ratio ≥ 85, e.g. the misspelt
+"الازدددهار") becomes the district. It never splits a mention that is itself a street name
+(ratio ≥ 90): 23 real streets start with a district name ("خليج قابس", "ريان بن عمار"), and a
+test checks all of them stay whole. Nor does it split one that starts with "شارع"/"طريق". Across
+130 challenge, 800 test and 600 validation addresses it fires 4 times with CRF parses, all
+correctly. Two challenge addresses went from 904 m to 41 m and 1,531 m to 59 m (median 136 m →
+134 m, ≤ 500 m 82% → 84%); the one synthetic case moved from 146 m to 157 m.
+
 **Fusion.** A log-posterior over a metric grid (UTM 38N):
 
     log p(cell) = log prior(building density, weak)

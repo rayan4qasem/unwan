@@ -31,6 +31,12 @@ _GENERIC_LANDMARK = {match_key(w) for w in GENERIC_WORDS}
 _HEADS = {match_key(w) for w in HEAD_WORDS}
 _ABBREV = {match_key(k): [match_key(v) for v in vs] for k, vs in ABBREVIATIONS.items()}
 _NUMBER = re.compile(r"\d+")
+# split_district: how closely a prefix must spell a district, how closely a whole mention
+# must (it may be a misspelt district such as "الازدددهار"), and how closely the mention
+# must spell a real street for it to be left alone
+SPLIT_DISTRICT = 90.0
+SPLIT_DISTRICT_WHOLE = 85.0
+SPLIT_STREET_KEEP = 90.0
 
 
 def _numbers(key: str) -> set[str]:
@@ -192,6 +198,62 @@ class Matcher:
                 if d not in best or score > best[d].score:
                     best[d] = Match(d, score, names[j])
         return sorted(best.values(), key=lambda m: -m.score)[:limit]
+
+    def _district_exact(self, mention: str, cutoff: float) -> int | None:
+        """The district this mention names almost letter for letter (``fuzz.ratio``)."""
+        owners = self._district_names[1]
+        for q in _variants(mention, _DISTRICT_WORDS):
+            hits = self._extract("district", q, fuzz.ratio, 1, cutoff)
+            if hits:
+                return int(owners[hits[0][0]])
+        return None
+
+    @cached_property
+    def _district_prefixes(self) -> set[str]:
+        """Leading words of district names: "ام حمام" for "ام حمام غربي"."""
+        out = set()
+        for name in self._district_names[0]:
+            toks = name.split()
+            for n in range(1, len(toks)):
+                head = " ".join(toks[:n])
+                if len(head) >= 5:
+                    out.add(head)
+        return out
+
+    def _district_head(self, mention: str) -> bool:
+        if self._district_exact(mention, SPLIT_DISTRICT) is not None:
+            return True
+        return any(q in self._district_prefixes for q in _variants(mention, _DISTRICT_WORDS))
+
+    def _is_street_name(self, mention: str) -> bool:
+        return any(
+            self._extract("street", q, fuzz.ratio, 1, SPLIT_STREET_KEEP)
+            for q in _variants(mention, _STREET_WORDS)
+        )
+
+    def split_district(self, mention: str) -> tuple[str, str | None] | None:
+        """Read a street mention that starts with (or is) a district name as district + street.
+
+        Without a comma, "ام الحمام سليمان بن بلال" is often tagged as one street, which loses
+        the district. Returns ``(district, street)``, ``(district, None)`` when the whole
+        mention is a (misspelt) district, or ``None`` to keep it as a street. A mention that
+        is itself a street name ("خليج قابس" starts with the district "خليج") or starts with
+        an explicit street word ("شارع ...") is never split.
+        """
+        toks = mention.split()
+        if (
+            not toks
+            or _STREET_WORDS.match(match_key(mention) + " ")
+            or self._is_street_name(mention)
+        ):
+            return None
+        for n in range(min(3, len(toks) - 1), 0, -1):
+            head, rest = " ".join(toks[:n]), " ".join(toks[n:])
+            if self._district_head(head) and self.streets(rest):
+                return head, rest
+        if self._district_exact(mention, SPLIT_DISTRICT_WHOLE) is not None:
+            return mention, None
+        return None
 
     def streets(
         self,

@@ -160,11 +160,27 @@ class Resolver:
 
     # -- evidence -------------------------------------------------------------------------
 
+    def _split_run_together(self, parsed: ParsedAddress) -> ParsedAddress:
+        """No district was tagged: look for one glued to the front of a street mention."""
+        for i, s in enumerate(parsed.streets):
+            split = self.matcher.split_district(s)
+            if split is not None:
+                district, street = split
+                streets = list(parsed.streets)
+                if street:
+                    streets[i] = street
+                else:
+                    del streets[i]
+                return parsed.model_copy(update={"district": district, "streets": streets})
+        return parsed
+
     def gather(
         self, parsed: ParsedAddress, pin: tuple[float, float] | None = None
     ) -> list[Evidence]:
         ev: list[Evidence] = []
         dist_ids: list[int] = []
+        if not parsed.district:
+            parsed = self._split_run_together(parsed)
         if parsed.district:
             ms = self.matcher.districts(parsed.district)
             e = Evidence("district", parsed.district)

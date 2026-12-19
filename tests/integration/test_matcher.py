@@ -62,3 +62,53 @@ def test_chains_still_match(matcher, mention: str, brand: str) -> None:  # type:
     ms = matcher.places(mention)
     top = [m for m in ms if m.score == ms[0].score]  # branches of a chain tie
     assert any(matcher.g.places.iloc[m.index]["brand"] == brand for m in top)
+
+
+# -- district run together with a street (no comma) ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "mention,district,street",
+    [
+        ("أم الحمام سليمان بن بلال", "أم الحمام", "سليمان بن بلال"),
+        ("ام الحمام سابق البربري", "ام الحمام", "سابق البربري"),
+        ("Al Nakhheel Bani Omar Valley street", "Al Nakhheel", "Bani Omar Valley street"),
+        ("الازدددهار", "الازدددهار", None),  # a misspelt district tagged as a street
+    ],
+)
+def test_district_glued_to_a_street_is_split(matcher, mention, district, street) -> None:  # type: ignore[no-untyped-def]
+    assert matcher.split_district(mention) == (district, street)
+
+
+@pytest.mark.parametrize(
+    "mention",
+    ["سليمان بن بلال", "شارع ام الحمام سليمان بن بلال", "الامير سلطان", "ام"],
+)
+def test_ordinary_streets_are_not_split(matcher, mention: str) -> None:  # type: ignore[no-untyped-def]
+    assert matcher.split_district(mention) is None
+
+
+def test_real_streets_that_start_with_a_district_name_are_kept(matcher) -> None:  # type: ignore[no-untyped-def]
+    # "خليج قابس" starts with the district "خليج", "ريان بن عمار" with "ريان"
+    districts = set(matcher._district_names[0])
+    starts = [
+        k
+        for k in matcher._street_names[0]
+        if any(" ".join(k.split()[:n]) in districts for n in (1, 2, 3) if len(k.split()) > n)
+    ]
+    assert len(starts) >= 10
+    assert [k for k in starts if matcher.split_district(k) is not None] == []
+
+
+def test_resolver_recovers_the_district(matcher) -> None:  # type: ignore[no-untyped-def]
+    from unwan.resolve.fusion import Resolver
+    from unwan.schema import Clue, ParsedAddress
+
+    r = Resolver(matcher.g, matcher)
+    parsed = ParsedAddress(
+        streets=["ام الحمام سابق البربري"], clues=[Clue(relation="near", landmark="كنتاكي")]
+    )
+    ev = r.gather(parsed)
+    kinds = {e.kind: e for e in ev}
+    assert kinds["district"].mention == "ام الحمام" and kinds["district"].candidates
+    assert kinds["street"].mention == "سابق البربري"
