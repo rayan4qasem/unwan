@@ -21,6 +21,7 @@ GeoParquet files, pruned with row-group bbox statistics; no DuckDB or PostGIS ne
 |---|---|---|
 | districts | 68 | Overture `neighborhood`/`microhood` areas. Municipality names and squares/campuses removed. |
 | places | 42,333 | confidence ≥ 0.2, open; brand aliases (بنده/Panda, العثيم/Othaim, ...) and category heads (مسجد، صيدلية، مدرسة) |
+| exits | 38 | numbered ring-road exits (مخرج 1–38) from OpenStreetMap `motorway_junction` nodes, ramps within 2 km merged to one point (`make exits`, ODbL). Matchable as landmarks; kept out of the spatial index so the synthetic generator is unchanged |
 | streets | 29,983 | named segments merged per (name key, district) |
 | buildings | 190,526 | building centroids (a sample), the prior and the evaluation targets |
 
@@ -102,6 +103,29 @@ UNIT, SHORT_CODE, POSTCODE, DESCRIPTOR, INSTRUCTION.
 stated district), places (≥ 78, boosted near the district, generic heads like "مسجد" alone
 excluded). Arabizi mentions are transliterated first. Scoring runs over all cores (`rapidfuzz.process.cdist`, with the
 same hits and order as `process.extract`) and is cached per query.
+
+Four rules were added after testing real mentions from IDRISI-DA (Arabic tweets with locations
+linked to OpenStreetMap; 24 distinct mentions fall inside the city box), where the matcher picked
+the right place first for only 8 of 24:
+
+* **Numbers must agree.** If the mention has a number ("مخرج 15", "مدارس 7"), a name with a
+  different number scores 0 and a name with no number is scaled by 0.85. Fuzzy ratios alone rank
+  "مخرج 12" next to "مخرج 15".
+* **Abbreviations.** A leading "م" expands to مستشفى/مسجد/مدرسة and "ج" to جامعة/جامع, and
+  every expansion is scored ("م الحرس" → مستشفى الحرس الوطني).
+* **The type word and the name are scored apart.** Head words (مستشفى، سفارة، مركز، مجمع، كلية،
+  embassy, ...) are removed and the rest lightly stemmed (اليمنية → اليمن), so "سفارة اليمن" and
+  "السفارة اليمنية" both reach the Yemeni embassy. The score is half the full-name ratio and half
+  the core ratio, times 0.9 when the mention's type word and the place's differ (so
+  "مستشفى الحبيب" no longer lands on a gift shop called الحبيب) and 0.93 when the place has none.
+* **Exits** are now in the gazetteer (§1).
+
+On IDRISI the first pick changed for the Yemeni embassy (it was a Russian visa office), exits 15
+and 2, and the National Guard hospital; all four are now the right place, though exits and the
+hospital campus sit 0.5–1.6 km from the OSM point used as truth. These rules were written from
+those failures, so IDRISI is no longer a fair test of them. On the challenge set (CRF parses) the
+median went from 141 m to 136 m and ≤ 500 m from 80% to 82%; the synthetic test set did not move
+(292 m → 290 m).
 
 **Fusion.** A log-posterior over a metric grid (UTM 38N):
 

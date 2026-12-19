@@ -520,6 +520,8 @@ class Gazetteer:
         proj = Projector(CITIES[city]["utm_epsg"])
         districts = pd.read_parquet(d / "districts.parquet")
         places = pd.read_parquet(d / "places.parquet")
+        if (d / "exits.parquet").exists():  # numbered motorway exits (unwan.geo.exits), appended
+            places = pd.concat([places, pd.read_parquet(d / "exits.parquet")], ignore_index=True)
         streets = pd.read_parquet(d / "streets.parquet")
         buildings = pd.read_parquet(d / "buildings.parquet")
         districts["geom_xy"] = proj.geom_to_xy(shapely.from_wkb(districts["geometry"].values))
@@ -540,8 +542,19 @@ class Gazetteer:
         return STRtree(list(self.streets["geom_xy"].values))
 
     @cached_property
+    def _tree_rows(self) -> np.ndarray:
+        """Places in the spatial index. Exits (unwan.geo.exits) are found by name only: leaving
+        them out keeps nearby-landmark search, and so `make synth`, exactly as it was."""
+        return np.flatnonzero(self.places["category"].to_numpy() != "exit")
+
+    @cached_property
     def place_tree(self) -> STRtree:
-        return STRtree(shapely.points(self.places["x"].values, self.places["y"].values))
+        rows = self._tree_rows
+        return STRtree(shapely.points(self.places["x"].values[rows], self.places["y"].values[rows]))
+
+    def places_in(self, geom: BaseGeometry) -> np.ndarray:
+        """Rows of the places whose points intersect ``geom`` (exits excluded)."""
+        return self._tree_rows[self.place_tree.query(geom)]
 
     def district_at(self, x: float, y: float) -> int:
         hits = self.district_tree.query(Point(x, y), predicate="within")
@@ -551,7 +564,8 @@ class Gazetteer:
         return int(nearest[0]) if len(nearest) else -1
 
     def places_near(self, x: float, y: float, radius: float) -> np.ndarray:
-        return self.place_tree.query(Point(x, y).buffer(radius), predicate="contains_properly")
+        hits = self.place_tree.query(Point(x, y).buffer(radius), predicate="contains_properly")
+        return self._tree_rows[hits]
 
     def streets_near(self, x: float, y: float, radius: float) -> np.ndarray:
         return self.street_tree.query(Point(x, y), predicate="dwithin", distance=radius)

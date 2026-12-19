@@ -82,5 +82,47 @@ CATEGORIES: dict[str, tuple[str, str, str, float]] = {
 # A category word on its own ("مسجد", "pharmacy") names no particular place, so it is never a
 # landmark name (annotation rule 4).
 GENERIC_WORDS: frozenset[str] = frozenset(
-    {"جامع", *(w for _, ar, en, _ in CATEGORIES.values() for w in (ar, en) if w)}
+    {"جامع", "مخرج", "exit", *(w for _, ar, en, _ in CATEGORIES.values() for w in (ar, en) if w)}
 )
+
+# Words that say what kind of place it is rather than which one ("سفارة اليمن", "كلية الطب").
+# When a mention starts with one, the rest of the name decides the match: otherwise every
+# "سفارة ..." looks alike. Superset of the single-word GENERIC_WORDS.
+HEAD_WORDS: frozenset[str] = frozenset(
+    {
+        *(w for w in GENERIC_WORDS if " " not in w),
+        "سفاره",
+        "سفارة",
+        "قنصليه",
+        "قنصلية",
+        "كليه",
+        "كلية",
+        "مجمع",
+        "مركز",
+        "شركه",
+        "شركة",
+        "وزاره",
+        "وزارة",
+        "مكتب",
+        "معهد",
+        "مدارس",
+        "مطاعم",
+        "مستشفي",
+        "embassy",
+        "consulate",
+        "college",
+        "complex",
+        "center",
+        "centre",
+        "company",
+        "office",
+        "ministry",
+        "institute",
+    }
+)
+
+# One-letter abbreviations people put before a name ("م الحرس" = مستشفى الحرس).
+ABBREVIATIONS: dict[str, tuple[str, ...]] = {
+    "م": ("مستشفى", "مسجد", "مدرسة"),
+    "ج": ("جامعة", "جامع"),
+}

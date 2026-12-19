@@ -85,7 +85,10 @@ class Generator:
         # Very short names ("قد") cannot identify anything and make poor landmarks.
         too_short = places["name_ar"].fillna("").str.fullmatch(r"\S{1,2}")
         has_alias = places["aliases"].map(len) > 0  # a bare "مسجد" has none
-        ok = has_name & has_alias & (places["salience"] >= 0.3) & ~too_short
+        # Exits were added after the committed splits were generated; leaving them out keeps
+        # `make synth` reproducing those splits exactly.
+        not_exit = places["category"] != "exit"
+        ok = has_name & has_alias & (places["salience"] >= 0.3) & ~too_short & not_exit
         self.landmark_ok = ok.to_numpy().copy()
 
     # -- context ------------------------------------------------------------------------

@@ -1,11 +1,11 @@
 | Strategy | First-attempt success | Found without a call | Failed / 1000 | Extra min / stop | Extra km / stop | Cost SAR / 1000 |
 |---|---|---|---|---|---|---|
 | district_centre | 71.3% | 0.0% | 287.5 | 14.27 | 4.095 | 16449 |
-| best_landmark | 73.0% | 5.9% | 270.0 | 9.87 | 2.358 | 12801 |
+| best_landmark | 73.0% | 6.0% | 270.0 | 9.59 | 2.243 | 12593 |
 | customer_pin | 89.9% | 64.2% | 101.2 | 3.72 | 0.806 | 4814 |
-| unwan | 76.9% | 20.9% | 231.2 | 7.94 | 1.774 | 10577 |
-| unwan_ask | 76.9% | 23.0% | 231.2 | 9.12 | 2.287 | 11466 |
-| unwan_pin | 91.4% | 69.5% | 86.2 | 2.88 | 0.535 | 3885 |
+| unwan | 76.9% | 21.4% | 231.2 | 7.84 | 1.74 | 10507 |
+| unwan_ask | 76.9% | 23.7% | 231.2 | 9.01 | 2.249 | 11385 |
+| unwan_pin | 91.4% | 69.6% | 86.2 | 2.86 | 0.528 | 3871 |
 
 One van day per scenario (VRPTW on the true points, replayed with each strategy's search time and failures):
 
@@ -19,10 +19,10 @@ One van day per scenario (VRPTW on the true points, replayed with each strategy'
 | ramadan | 60 / 0 | 655.0 | customer_pin | 593.2 | 3 | 3 | 26.32 |
 | ramadan | 60 / 0 | 655.0 | unwan | 585.9 | 8 | 11 | 27.36 |
 | ramadan | 60 / 0 | 655.0 | unwan_pin | 581.6 | 2 | 3 | 26.21 |
-| summer | 52 / 8 | 659.0 | district_centre | 640.3 | 27 | 15 | 26.5 |
-| summer | 52 / 8 | 659.0 | customer_pin | 664.0 | 4 | 3 | 22.77 |
-| summer | 52 / 8 | 659.0 | unwan | 665.0 | 19 | 10 | 24.07 |
-| summer | 52 / 8 | 659.0 | unwan_pin | 673.9 | 3 | 3 | 22.56 |
+| summer | 53 / 7 | 644.0 | district_centre | 614.3 | 25 | 16 | 27.01 |
+| summer | 53 / 7 | 644.0 | customer_pin | 650.6 | 5 | 3 | 22.59 |
+| summer | 53 / 7 | 644.0 | unwan | 635.1 | 16 | 11 | 24.2 |
+| summer | 53 / 7 | 644.0 | unwan_pin | 657.1 | 4 | 3 | 22.42 |
 | friday | 60 / 0 | 601.0 | district_centre | 587.4 | 17 | 16 | 25.03 |
 | friday | 60 / 0 | 601.0 | customer_pin | 586.6 | 8 | 3 | 22.62 |
 | friday | 60 / 0 | 601.0 | unwan | 590.0 | 11 | 11 | 23.38 |
