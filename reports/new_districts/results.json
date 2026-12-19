@@ -1,0 +1,105 @@
+{
+  "n_addresses": 739,
+  "n_districts": 93,
+  "n_districts_in_osm": 81,
+  "per_district": 8,
+  "seed": 11,
+  "results": {
+    "gold|overture|all": {
+      "n": 739,
+      "median_error_m": 4175.1,
+      "acc_150m": 0.281,
+      "acc_500m": 0.438,
+      "acc_1000m": 0.451,
+      "in_named_district": 0.411
+    },
+    "gold|overture|district in OSM": {
+      "n": 648,
+      "median_error_m": 3300.0,
+      "acc_150m": 0.284,
+      "acc_500m": 0.451,
+      "acc_1000m": 0.461,
+      "in_named_district": 0.429
+    },
+    "gold|overture|district not in OSM": {
+      "n": 91,
+      "median_error_m": 11692.5,
+      "acc_150m": 0.264,
+      "acc_500m": 0.352,
+      "acc_1000m": 0.374,
+      "in_named_district": 0.286
+    },
+    "gold|overture+osm|all": {
+      "n": 739,
+      "median_error_m": 195.3,
+      "acc_150m": 0.432,
+      "acc_500m": 0.705,
+      "acc_1000m": 0.77,
+      "in_named_district": 0.824
+    },
+    "gold|overture+osm|district in OSM": {
+      "n": 648,
+      "median_error_m": 177.8,
+      "acc_150m": 0.455,
+      "acc_500m": 0.752,
+      "acc_1000m": 0.821,
+      "in_named_district": 0.894
+    },
+    "gold|overture+osm|district not in OSM": {
+      "n": 91,
+      "median_error_m": 11692.5,
+      "acc_150m": 0.264,
+      "acc_500m": 0.374,
+      "acc_1000m": 0.407,
+      "in_named_district": 0.33
+    },
+    "crf|overture|all": {
+      "n": 739,
+      "median_error_m": 2989.9,
+      "acc_150m": 0.277,
+      "acc_500m": 0.448,
+      "acc_1000m": 0.464,
+      "in_named_district": 0.424
+    },
+    "crf|overture|district in OSM": {
+      "n": 648,
+      "median_error_m": 1948.4,
+      "acc_150m": 0.284,
+      "acc_500m": 0.463,
+      "acc_1000m": 0.477,
+      "in_named_district": 0.444
+    },
+    "crf|overture|district not in OSM": {
+      "n": 91,
+      "median_error_m": 11556.6,
+      "acc_150m": 0.231,
+      "acc_500m": 0.341,
+      "acc_1000m": 0.374,
+      "in_named_district": 0.275
+    },
+    "crf|overture+osm|all": {
+      "n": 739,
+      "median_error_m": 221.3,
+      "acc_150m": 0.407,
+      "acc_500m": 0.66,
+      "acc_1000m": 0.731,
+      "in_named_district": 0.755
+    },
+    "crf|overture+osm|district in OSM": {
+      "n": 648,
+      "median_error_m": 191.9,
+      "acc_150m": 0.432,
+      "acc_500m": 0.705,
+      "acc_1000m": 0.781,
+      "in_named_district": 0.823
+    },
+    "crf|overture+osm|district not in OSM": {
+      "n": 91,
+      "median_error_m": 11556.6,
+      "acc_150m": 0.231,
+      "acc_500m": 0.341,
+      "acc_1000m": 0.374,
+      "in_named_district": 0.275
+    }
+  }
+}

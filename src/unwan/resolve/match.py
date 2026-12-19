@@ -37,6 +37,7 @@ _NUMBER = re.compile(r"\d+")
 SPLIT_DISTRICT = 90.0
 SPLIT_DISTRICT_WHOLE = 85.0
 SPLIT_STREET_KEEP = 90.0
+OSM_DISTRICT_RATIO = 85.0  # fuzz.ratio needed to match an OpenStreetMap-only district name
 
 
 def _numbers(key: str) -> set[str]:
@@ -136,10 +137,9 @@ class Matcher:
 
     # -- name tables ----------------------------------------------------------------------
 
-    @cached_property
-    def _district_names(self) -> tuple[list[str], np.ndarray]:
+    def _district_table(self, rows: np.ndarray) -> tuple[list[str], np.ndarray]:
         names, owners = [], []
-        for i, r in self.g.districts.iterrows():
+        for i, r in self.g.districts.iloc[rows].iterrows():
             for col in ("name_ar", "name_en"):
                 v = r[col]
                 if isinstance(v, str) and v:
@@ -150,7 +150,18 @@ class Matcher:
                     if stripped != k:
                         names.append(stripped)
                         owners.append(i)
-        return names, np.array(owners)
+        return names, np.array(owners, dtype=int)
+
+    @cached_property
+    def _district_names(self) -> tuple[list[str], np.ndarray]:
+        """Overture districts."""
+        return self._district_table(self.g.base_district_ids)
+
+    @cached_property
+    def _osm_district_names(self) -> tuple[list[str], np.ndarray]:
+        """Districts Overture lacks, from OpenStreetMap (unwan.geo.osm_districts)."""
+        osm = np.setdiff1d(np.arange(len(self.g.districts)), self.g.base_district_ids)
+        return self._district_table(osm)
 
     @cached_property
     def _street_names(self) -> tuple[list[str], list[np.ndarray]]:
@@ -192,27 +203,43 @@ class Matcher:
     def districts(self, mention: str, limit: int = 3, cutoff: float = 72) -> list[Match]:
         names, owners = self._district_names
         best: dict[int, Match] = {}
+        osm_names, osm_owners = self._osm_district_names
         for q in _variants(mention, _DISTRICT_WORDS):
-            for j, score in self._extract("district", q, fuzz.WRatio, 10, cutoff):
-                d = int(owners[j])
+            hits = [
+                (names[j], int(owners[j]), score)
+                for j, score in self._extract("district", q, fuzz.WRatio, 10, cutoff)
+            ]
+            # Whole-name ratio for the OpenStreetMap names: with WRatio's partial matching a
+            # short name ("نور", "قدس") scores 90 inside any longer misspelt mention.
+            if osm_names:
+                hits += [
+                    (osm_names[j], int(osm_owners[j]), score)
+                    for j, score in self._extract(
+                        "osm_district", q, fuzz.ratio, 10, max(cutoff, OSM_DISTRICT_RATIO)
+                    )
+                ]
+            for name, d, score in hits:
                 if d not in best or score > best[d].score:
-                    best[d] = Match(d, score, names[j])
+                    best[d] = Match(d, score, name)
         return sorted(best.values(), key=lambda m: -m.score)[:limit]
 
     def _district_exact(self, mention: str, cutoff: float) -> int | None:
         """The district this mention names almost letter for letter (``fuzz.ratio``)."""
-        owners = self._district_names[1]
-        for q in _variants(mention, _DISTRICT_WORDS):
-            hits = self._extract("district", q, fuzz.ratio, 1, cutoff)
-            if hits:
-                return int(owners[hits[0][0]])
+        for table in ("district", "osm_district"):
+            names, owners = getattr(self, f"_{table}_names")
+            if not names:
+                continue
+            for q in _variants(mention, _DISTRICT_WORDS):
+                hits = self._extract(table, q, fuzz.ratio, 1, cutoff)
+                if hits:
+                    return int(owners[hits[0][0]])
         return None
 
     @cached_property
     def _district_prefixes(self) -> set[str]:
         """Leading words of district names: "ام حمام" for "ام حمام غربي"."""
         out = set()
-        for name in self._district_names[0]:
+        for name in self._district_names[0] + self._osm_district_names[0]:
             toks = name.split()
             for n in range(1, len(toks)):
                 head = " ".join(toks[:n])

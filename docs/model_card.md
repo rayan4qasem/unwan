@@ -41,7 +41,8 @@ coverage at fixed accuracy (confidence).
 
 ## Known limitations
 
-* **Map coverage.** Overture has 68 named Riyadh neighbourhoods (the city has about 190) and places
+* **Map coverage.** Overture has 68 named Riyadh neighbourhoods and OpenStreetMap adds 97 (12 of the
+  150 official districts in the city box are in neither); places
   coverage is uneven; a brand branch missing from the map cannot be found ("behind Panda" in a
   district with no Panda in the data gives a wide, low-confidence answer, by design).
 * **Synthetic training text.** Real customers write things no template anticipated. The challenge

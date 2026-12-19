@@ -40,6 +40,8 @@ _DISTRICT_PREFIX_AR = re.compile(r"^(?:حي|ح\.)\s*")
 _DISTRICT_SUFFIX_EN = re.compile(r"\s*\b(?:district|distrikt|dist\.?|neighbou?rhood)$", re.I)
 _DISTRICT_PREFIX_EN = re.compile(r"^(?:district of|hayy)\s*", re.I)
 # Named areas in Overture's neighbourhood layer that are not residential districts.
+# geom_source of districts appended from OpenStreetMap (unwan.geo.osm_districts)
+OSM_DISTRICT_SOURCES = ("osm", "osm_point")
 _NOT_DISTRICT_AR = re.compile(r"^(?:ساحه|ساحة|جامعه|جامعة|ميدان)")
 _MAJOR_CLASSES = {"motorway", "trunk", "primary"}
 _ROAD_CLASS_RANK = {
@@ -519,6 +521,12 @@ class Gazetteer:
         d = directory or processed_dir(city)
         proj = Projector(CITIES[city]["utm_epsg"])
         districts = pd.read_parquet(d / "districts.parquet")
+        if (
+            d / "districts_osm.parquet"
+        ).exists():  # districts Overture lacks (unwan.geo.osm_districts)
+            districts = pd.concat(
+                [districts, pd.read_parquet(d / "districts_osm.parquet")], ignore_index=True
+            )
         places = pd.read_parquet(d / "places.parquet")
         if (d / "exits.parquet").exists():  # numbered motorway exits (unwan.geo.exits), appended
             places = pd.concat([places, pd.read_parquet(d / "exits.parquet")], ignore_index=True)
@@ -534,8 +542,15 @@ class Gazetteer:
         return cls(city, districts, places, streets, buildings, proj)
 
     @cached_property
+    def base_district_ids(self) -> np.ndarray:
+        """The Overture districts (rows 0..n-1). Districts appended from OpenStreetMap are
+        matched by name only: they stay out of the district tree, so the district of a place or
+        building, and the synthetic data, are exactly as they were."""
+        return np.flatnonzero(~self.districts["geom_source"].isin(OSM_DISTRICT_SOURCES).to_numpy())
+
+    @cached_property
     def district_tree(self) -> STRtree:
-        return STRtree(list(self.districts["geom_xy"].values))
+        return STRtree(list(self.districts["geom_xy"].values[self.base_district_ids]))
 
     @cached_property
     def street_tree(self) -> STRtree:

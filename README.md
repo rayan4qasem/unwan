@@ -77,7 +77,7 @@ flowchart LR
     G --> I[VRPTW routing<br/>Saudi day scenarios]
 ```
 
-1. **Gazetteer from Overture Maps:** 68 districts (with territories that tile the city), 42,333 places with brand aliases (بنده/Panda, الدريس/Aldrees), 29,983 named streets and 190k building points, read straight from Overture's cloud GeoParquet with HTTP range requests, plus 38 numbered ring-road exits (مخرج ١٥) from OpenStreetMap.
+1. **Gazetteer from Overture Maps:** 68 districts (with territories that tile the city) plus 97 that Overture lacks from OpenStreetMap (الياسمين، النرجس، العليا ...), 42,333 places with brand aliases (بنده/Panda, الدريس/Aldrees), 29,983 named streets and 190k building points, read straight from Overture's cloud GeoParquet with HTTP range requests, plus 38 numbered ring-road exits (مخرج ١٥) from OpenStreetMap.
 2. **Synthetic training data:** 38,928 addresses generated from real buildings and the landmarks actually *behind / opposite / next to* them, in 7 personas (Najdi, Hijazi, formal, expat English, mixed, Arabizi, terse), with realistic noise. Split **by district**, so test districts are never seen in training.
 3. **Parsing:** rules → CRF → BiLSTM-CRF → small transformer; a Claude structured-output parser for comparison.
 4. **Resolution:** each clue becomes a likelihood over space. "Behind X" is a band on the far side of X from the street it faces; "opposite" is across that street; "after" runs along it. Multiplying these with a weak building-density prior gives a posterior; it is solved coarse-to-fine.
@@ -156,6 +156,30 @@ By clue type (challenge, gold parses): *behind* 61 m median, *opposite* 53 m, *n
 *near* 196 m. On the synthetic set 37% of addresses name no landmark (a district, sometimes a
 street); nothing can place those precisely, which is why its median is higher. The resolver
 takes about 0.15 s per address on one CPU core.
+
+### Districts Overture lacks
+
+Overture names only 68 of Riyadh's districts, and both test sets above only name those. Unwan
+also knows 97 more from OpenStreetMap. To measure them, `make new-districts` writes 739 addresses
+for buildings in the 93 official districts that are not Overture districts (8 per district,
+generator phrasing). It then resolves each one with and without the OpenStreetMap districts. The
+error is measured to the building.
+
+| Parses | Districts known | Median error | ≤ 150 m | ≤ 500 m | ≤ 1 km |
+|---|---|---|---|---|---|
+| CRF | Overture only | 2,990 m | 28% | 45% | 46% |
+| CRF | **+ OpenStreetMap** | **221 m** | **41%** | **66%** | **73%** |
+| Gold | Overture only | 4,175 m | 28% | 44% | 45% |
+| Gold | + OpenStreetMap | 195 m | 43% | 70% | 77% |
+
+Without them, a district Overture lacks either matches nothing or matches a similar-looking name
+kilometres away. The 12 official districts OpenStreetMap also lacks (91 of the addresses) still
+have a median error of about 11.6 km. Caveats: the district each building is in comes from the
+official boundaries (GPL-2.0, downloaded locally, not committed). OpenStreetMap's Riyadh districts
+follow those boundaries almost exactly (median overlap 0.99), so this shows what knowing the
+districts people name is worth, not whether the boundaries are right. Adding them left every
+challenge and synthetic address within a few metres of where it was. Full table:
+[reports/new_districts/results.md](reports/new_districts/results.md).
 
 ### Confidence and clarification
 
@@ -268,7 +292,7 @@ prompt caching) · uv · ruff · mypy · pytest + hypothesis · GitHub Actions �
 
 ## Limitations (read these)
 
-- **Map coverage.** Overture names 68 Riyadh neighbourhoods; the city has about 190. Large districts such as **الياسمين، النرجس، العليا، السليمانية** have no polygon, so addresses there fall back to streets and landmarks only. `make official` builds a local gazetteer with all official district boundaries (GPL-2.0 data, so it is not committed); the evaluation sets were drawn against the Overture districts and cannot judge it fairly ([design notes](docs/design.md#1-gazetteer-unwangeo)).
+- **Map coverage.** Overture names 68 Riyadh neighbourhoods; OpenStreetMap adds 97 more (**الياسمين، النرجس، العليا، السليمانية** ...), 14 of them only as a point (a 1 km disc). 12 of the 150 official districts in the city box are in neither, so addresses there fall back to streets and landmarks. The added districts are used as clues only: the district Unwan *reports* for a point is still an Overture one. `make official` builds a local gazetteer with all official boundaries (GPL-2.0, not committed) ([design notes](docs/design.md#1-gazetteer-unwangeo)).
 - **No real customer addresses.** Training data is synthetic and the challenge set was written by an AI. A test set written by real people is the most important next step; the protocol, form, importer, labelling tool and evaluation for it are ready in [data/real/](data/real/README.md).
 - **Run-together names.** A district followed by a street with no comma ("ام الحمام سابق البربري") is often tagged as one street by the CRF. The resolver now splits it when the start of the "street" is a district name and the rest is a known street, but a district *after* the street, or a district name missing from the map, is still lost.
 - **The challenge set is no longer untouched.** Its errors were used to find generator gaps (coordinated landmarks, units, postcodes, dropped "شارع"), so its numbers are somewhat optimistic. A fresh, human-written set is the honest test.

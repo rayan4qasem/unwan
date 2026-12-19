@@ -79,7 +79,7 @@ def build(
     before = len(examples)
     examples = dedupe(examples)
     log.info("dedupe: %d -> %d", before, len(examples))
-    split_of = district_split(list(g.districts["district_id"]))
+    split_of = district_split(list(g.districts["district_id"].iloc[g.base_district_ids]))
     by_split: dict[str, list[Example]] = {s: [] for s in SPLIT_FRACTIONS}
     for ex in examples:
         ex.split = split_of[int(ex.district_id or 0)]
