@@ -148,11 +148,15 @@ class Generator:
 
     # -- component renderers ------------------------------------------------------------
 
-    def district(self, did: int, script: str) -> Segs:
+    def district(
+        self, did: int, script: str, names: tuple[str | None, str | None] | None = None
+    ) -> Segs:
+        """The district as written; ``names`` (ar, en) overrides the gazetteer's."""
         row = self.g.districts.iloc[did]
-        name = self._name(_str(row["name_ar"]), _str(row["name_en"]), script)
+        ar, en = names if names is not None else (_str(row["name_ar"]), _str(row["name_en"]))
+        name = self._name(ar, en, script)
         if name is None:
-            script, name = "ar", row["name_ar"]
+            script, name = "ar", ar or row["name_ar"]
         form = _wchoice(self.rng, S.DISTRICT_FORMS[script if script != "mixed" else "ar"])
         return [(form.format(n=name), "DISTRICT")]
 
@@ -266,10 +270,21 @@ class Generator:
 
     # -- one example --------------------------------------------------------------------
 
-    def example(self, i: int) -> Example | None:
+    def example(
+        self,
+        i: int,
+        building: int | None = None,
+        district_names: tuple[str | None, str | None] | None = None,
+    ) -> Example | None:
+        """One address for a random building, or for ``building`` naming ``district_names``.
+
+        With ``district_names`` (used by ``unwan.eval.new_districts``) the address always names
+        that district. The defaults draw exactly what they always did, so `make synth` is
+        unchanged.
+        """
         rng = self.rng
         b = self.g.buildings
-        k = int(self.np_rng.integers(len(b)))
+        k = int(self.np_rng.integers(len(b))) if building is None else building
         x, y, did = float(b.at[k, "x"]), float(b.at[k, "y"]), int(b.at[k, "district_id"])
         lon, lat = float(b.at[k, "lon"]), float(b.at[k, "lat"])
         persona = rng.choices(list(S.PERSONAS), weights=list(S.PERSONAS.values()))[0]
@@ -289,8 +304,8 @@ class Generator:
         geo: list[tuple[str, Segs]] = []
         truth_streets: list[int] = []
         truth_clues: list[ClueTruth] = []
-        if rng.random() < (0.9 if not terse else 0.7):
-            geo.append(("district", self.district(did, comp_script())))
+        if district_names is not None or rng.random() < (0.9 if not terse else 0.7):
+            geo.append(("district", self.district(did, comp_script(), district_names)))
         if sidx is not None and rng.random() < (0.5 if not terse else 0.3):
             geo.append(("street", self.street(sidx, comp_script())))
             truth_streets.append(sidx)
@@ -332,7 +347,7 @@ class Generator:
             if len(picks) == 2:
                 break
         if not geo:
-            geo.append(("district", self.district(did, comp_script())))
+            geo.append(("district", self.district(did, comp_script(), district_names)))
 
         if rng.random() < 0.65:  # coarse to fine, the usual order
             rank = {"district": 0, "street": 1, "clue": 2}

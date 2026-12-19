@@ -20,6 +20,7 @@ GeoParquet files, pruned with row-group bbox statistics; no DuckDB or PostGIS ne
 | Table | Rows | Notes |
 |---|---|---|
 | districts | 68 | Overture `neighborhood`/`microhood` areas. Municipality names and squares/campuses removed. |
+| more districts | 97 | OpenStreetMap `place=neighbourhood/suburb/quarter` areas whose name is not an Overture district (83 polygons, 14 points as 1 km discs), `make osm-districts`, ODbL. Matched by name only (see below) |
 | places | 42,333 | confidence ≥ 0.2, open; brand aliases (بنده/Panda, العثيم/Othaim, ...) and category heads (مسجد، صيدلية، مدرسة) |
 | exits | 38 | numbered ring-road exits (مخرج 1–38) from OpenStreetMap `motorway_junction` nodes, ramps within 2 km merged to one point (`make exits`, ODbL). Matchable as landmarks; kept out of the spatial index so the synthetic generator is unchanged |
 | streets | 29,983 | named segments merged per (name key, district) |
@@ -30,6 +31,31 @@ a district's synthetic addresses fell *outside* its polygon (median 727 m outsid
 districts tile the city. Each district therefore gets a *territory*: every 100 m cell within 1.5 km
 of a polygon is assigned to the nearest polygon, and the cells are merged with the core. This alone
 took the challenge-set median error from 199 m to 117 m (gold parses).
+
+**Districts Overture lacks.** Overture names 68 of Riyadh's districts; large ones such as
+الياسمين، النرجس، العليا and السليمانية were missing, so an address there lost its most basic
+clue. `unwan.geo.osm_districts` adds the 97 OpenStreetMap districts whose name is not already an
+Overture district (or an umbrella of some: "ام الحمام" covers "ام الحمام الغربي/الشرقي").
+Boundaries drawn as pieces that do not quite meet (gaps of 10–150 m) are joined; gaps over 300 m
+are not, and those districts become a point. They are appended after the Overture rows, so
+Overture ids are unchanged, and they are used **only as resolver clues**. They are not grown into
+territories and stay out of `Gazetteer.district_tree`, so the district of every building and
+place, the train/val/test split and `make synth` are byte-identical. Their names are matched with
+a whole-name `fuzz.ratio` ≥ 85, not WRatio: with partial matching a short name ("نور", "قدس")
+scored 90 inside longer misspelt Overture names, and 17 of the 1,219 district mentions in the
+evaluation sets changed district; with the whole-name ratio none do.
+
+`make new-districts` measures them. For each of the 93 official districts in the city box that
+are not Overture districts, it writes addresses (generator phrasing, always naming that district)
+for up to 8 buildings inside the official boundary: 739 addresses in total. Each is resolved with
+and without the OpenStreetMap districts. With CRF parses the median error went from 2,990 m to
+221 m, ≤ 500 m from 45% to 66%; with gold spans from 4,175 m to 195 m. The 12 districts
+OpenStreetMap also lacks stay at about 11.6 km. The official boundaries decide which district a
+building is in, and OpenStreetMap's districts follow them almost exactly (median IoU 0.99 over
+the 79 polygons with an official match), so the test cannot check the boundaries themselves. It
+shows what knowing the district people name is worth if the official map is right. The error is
+measured to the building, which neither source decides. The addresses are derived from GPL data
+and stay in `data/official/`; only the scores are committed.
 
 **Official boundaries (opt-in).** `make official` builds a second, local gazetteer whose districts
 are the 150 official Riyadh districts inside the city box (of 189), from the community dataset

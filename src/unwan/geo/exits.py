@@ -16,43 +16,30 @@ import argparse
 import json
 import logging
 import re
-import time
 from pathlib import Path
 from typing import Any
 
-import httpx
 import numpy as np
 import pandas as pd
 import shapely
 from shapely import STRtree
 
 from unwan.config import CITIES, processed_dir, raw_dir
+from unwan.geo.osm import overpass
 
 log = logging.getLogger(__name__)
 
-OVERPASS = "https://overpass-api.de/api/interpreter"
 RAW_NAME = "exits_osm.json"
 OUT_NAME = "exits.parquet"
 MERGE_M = 2000.0  # nodes with the same number closer than this are one exit
 _REF = re.compile(r"\d{1,2}")
 
 
-def download(city: str, attempts: int = 5) -> Path:
+def download(city: str) -> Path:
     """Numbered junction nodes inside the city box, as Overpass JSON (ODbL)."""
     w, s, e, n = CITIES[city]["bbox"]
     query = f'[out:json][timeout:120];node["highway"="motorway_junction"]({s},{w},{n},{e});out;'
-    out = raw_dir(city) / RAW_NAME
-    out.parent.mkdir(parents=True, exist_ok=True)
-    wait = 10.0
-    for k in range(attempts):
-        r = httpx.post(OVERPASS, data={"data": query}, timeout=180, headers={"User-Agent": "unwan"})
-        if r.status_code == 200 and r.text.lstrip().startswith("{"):
-            out.write_text(r.text, encoding="utf-8")
-            return out
-        log.warning("Overpass busy (HTTP %s), retry %d in %.0f s", r.status_code, k + 1, wait)
-        time.sleep(wait)
-        wait *= 2
-    raise SystemExit("Overpass did not answer; try again later or use --offline")
+    return overpass(query, raw_dir(city) / RAW_NAME)
 
 
 def merge_nodes(nodes: list[dict[str, Any]], proj: Any) -> list[dict[str, Any]]:

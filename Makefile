@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 CITY ?= riyadh
 
-.PHONY: setup data gazetteer exits official roads synth train transformer eval simulate test lint typecheck serve demo label real-import real-eval all check-gold
+.PHONY: setup data gazetteer exits osm-districts new-districts official roads synth train transformer eval simulate test lint typecheck serve demo label real-import real-eval all check-gold
 
 setup:            ## install everything (uv)
 	uv sync --all-extras --group dev
@@ -14,6 +14,13 @@ gazetteer:        ## districts / places / streets / buildings + parser lexicons
 
 exits:            ## numbered motorway exits from OpenStreetMap (Overpass), added to the places
 	$(PY) -m unwan.geo.exits --city $(CITY)
+
+osm-districts:    ## districts Overture lacks, from OpenStreetMap (Overpass), matched by name
+	$(PY) -m unwan.geo.osm_districts --city $(CITY)
+
+new-districts:    ## test the OSM districts against the official boundaries (GPL-2.0, local only)
+	test -f data/raw/$(CITY)/official_districts.json || $(PY) -m unwan.geo.official --city $(CITY)
+	$(PY) -m unwan.eval.new_districts --city $(CITY)
 
 official:         ## opt-in: official district boundaries (GPL-2.0) in a local build, data/official
 	mkdir -p data/official && ln -sfn ../raw data/official/raw && ln -sfn ../gold data/official/gold

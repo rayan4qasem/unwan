@@ -112,3 +112,40 @@ def test_resolver_recovers_the_district(matcher) -> None:  # type: ignore[no-unt
     kinds = {e.kind: e for e in ev}
     assert kinds["district"].mention == "ام الحمام" and kinds["district"].candidates
     assert kinds["street"].mention == "سابق البربري"
+
+
+# -- districts Overture lacks, from OpenStreetMap --------------------------------------------
+
+_needs_osm = pytest.mark.skipif(
+    not (processed_dir("riyadh") / "districts_osm.parquet").exists(),
+    reason="OSM districts not built (make osm-districts)",
+)
+
+
+@_needs_osm
+@pytest.mark.parametrize("mention", ["حي الياسمين", "النرجس", "Al Yasmin", "حي الياسمن"])
+def test_osm_district_names_match(matcher, mention: str) -> None:  # type: ignore[no-untyped-def]
+    ms = matcher.districts(mention)
+    assert ms
+    row = matcher.g.districts.loc[ms[0].index]
+    assert row["geom_source"] in ("osm", "osm_point")
+
+
+@_needs_osm
+def test_osm_districts_stay_out_of_the_district_tree(matcher) -> None:  # type: ignore[no-untyped-def]
+    g = matcher.g
+    base = g.base_district_ids
+    assert list(base) == list(range(len(base)))  # Overture rows first, ids unchanged
+    assert len(g.districts) > len(base)
+    # the centre of an OSM district still resolves to an Overture district (or none)
+    osm = g.districts.drop(index=base)
+    for _, r in osm.head(20).iterrows():
+        assert g.district_at(r["x"], r["y"]) in set(base) | {-1}
+
+
+@_needs_osm
+@pytest.mark.parametrize("mention", ["حي المصنوره", "حي الققققدسية", "حي الرادئ"])
+def test_short_osm_names_do_not_steal_misspelt_overture_districts(matcher, mention: str) -> None:  # type: ignore[no-untyped-def]
+    for m in matcher.districts(mention):
+        if matcher.g.districts.at[m.index, "geom_source"] in ("osm", "osm_point"):
+            assert m.score >= 85

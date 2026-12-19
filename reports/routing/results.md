@@ -19,10 +19,10 @@ One van day per scenario (VRPTW on the true points, replayed with each strategy'
 | ramadan | 60 / 0 | 655.0 | customer_pin | 593.2 | 3 | 3 | 26.32 |
 | ramadan | 60 / 0 | 655.0 | unwan | 585.9 | 8 | 11 | 27.36 |
 | ramadan | 60 / 0 | 655.0 | unwan_pin | 581.6 | 2 | 3 | 26.21 |
-| summer | 53 / 7 | 644.0 | district_centre | 614.3 | 25 | 16 | 27.01 |
-| summer | 53 / 7 | 644.0 | customer_pin | 650.6 | 5 | 3 | 22.59 |
-| summer | 53 / 7 | 644.0 | unwan | 635.1 | 16 | 11 | 24.2 |
-| summer | 53 / 7 | 644.0 | unwan_pin | 657.1 | 4 | 3 | 22.42 |
+| summer | 52 / 8 | 659.0 | district_centre | 640.3 | 27 | 15 | 26.5 |
+| summer | 52 / 8 | 659.0 | customer_pin | 664.0 | 4 | 3 | 22.77 |
+| summer | 52 / 8 | 659.0 | unwan | 665.0 | 19 | 10 | 24.07 |
+| summer | 52 / 8 | 659.0 | unwan_pin | 673.9 | 3 | 3 | 22.56 |
 | friday | 60 / 0 | 601.0 | district_centre | 587.4 | 17 | 16 | 25.03 |
 | friday | 60 / 0 | 601.0 | customer_pin | 586.6 | 8 | 3 | 22.62 |
 | friday | 60 / 0 | 601.0 | unwan | 590.0 | 11 | 11 | 23.38 |
