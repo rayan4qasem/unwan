@@ -77,7 +77,7 @@ flowchart LR
     G --> I[VRPTW routing<br/>Saudi day scenarios]
 ```
 
-1. **Gazetteer from Overture Maps:** 68 districts (with territories that tile the city), 42,333 places with brand aliases (بنده/Panda, الدريس/Aldrees), 29,983 named streets and 190k building points, read straight from Overture's cloud GeoParquet with HTTP range requests.
+1. **Gazetteer from Overture Maps:** 68 districts (with territories that tile the city), 42,333 places with brand aliases (بنده/Panda, الدريس/Aldrees), 29,983 named streets and 190k building points, read straight from Overture's cloud GeoParquet with HTTP range requests, plus 38 numbered ring-road exits (مخرج ١٥) from OpenStreetMap.
 2. **Synthetic training data:** 38,928 addresses generated from real buildings and the landmarks actually *behind / opposite / next to* them, in 7 personas (Najdi, Hijazi, formal, expat English, mixed, Arabizi, terse), with realistic noise. Split **by district**, so test districts are never seen in training.
 3. **Parsing:** rules → CRF → BiLSTM-CRF → small transformer; a Claude structured-output parser for comparison.
 4. **Resolution:** each clue becomes a likelihood over space. "Behind X" is a band on the far side of X from the street it faces; "opposite" is across that street; "after" runs along it. Multiplying these with a weak building-density prior gives a posterior; it is solved coarse-to-fine.
@@ -122,21 +122,32 @@ Full per-label tables: [reports/parser/results.md](reports/parser/results.md).
 | Set | Method | Median error | ≤ 100 m | ≤ 150 m | ≤ 500 m |
 |---|---|---|---|---|---|
 | Challenge | District centre | 1,803 m | 1% | 1% | 4% |
-| Challenge | Best landmark match | 308 m | 9% | 17% | 63% |
-| Challenge | **Unwan** | **141 m** | **42%** | **53%** | **80%** |
-| Challenge | Unwan with BiLSTM-CRF parses | 128 m | 45% | 57% | 83% |
-| Challenge | Unwan with CAMeLBERT parses | 134 m | 44% | 54% | 80% |
-| Challenge | Unwan with gold parses | 112 m | 48% | 58% | 84% |
+| Challenge | Best landmark match | 304 m | 9% | 18% | 66% |
+| Challenge | **Unwan** | **136 m** | **42%** | **54%** | **82%** |
+| Challenge | Unwan with BiLSTM-CRF parses | 133 m | 45% | 57% | 85% |
+| Challenge | Unwan with CAMeLBERT parses* | 134 m | 44% | 54% | 80% |
+| Challenge | Unwan with gold parses | 112 m | 48% | 58% | 86% |
 | Synthetic | District centre | 2,715 m | 0% | 0% | 4% |
-| Synthetic | Best landmark match | 343 m | 9% | 17% | 53% |
-| Synthetic | **Unwan** | **292 m** | **26%** | **34%** | **61%** |
-| Synthetic | Unwan with CAMeLBERT parses | 294 m | 25% | 33% | 60% |
+| Synthetic | Best landmark match | 338 m | 9% | 17% | 54% |
+| Synthetic | **Unwan** | **290 m** | **26%** | **34%** | **61%** |
+| Synthetic | Unwan with CAMeLBERT parses* | 294 m | 25% | 33% | 60% |
 
-CAMeLBERT's weaker parsing barely shows up in location error: its challenge median is a little
-lower than the CRF's, and on the synthetic set the two are equal. With 130 challenge addresses a
+\* The CAMeLBERT rows were measured before the matcher changes below (they need a GPU to train);
+the other rows are current. Measured on the same code, CAMeLBERT's weaker parsing barely showed up
+in location error: its challenge median was a little lower than the CRF's (134 m vs 141 m), and on
+the synthetic set the two were equal. With 130 challenge addresses a
 gap of a few percentage points is within noise, so this does not change the choice of parser.
 
-By clue type (challenge, gold parses): *behind* 56 m median, *opposite* 53 m, *next to* 51 m,
+The matcher was revised after testing 24 real place mentions from Arabic tweets
+([IDRISI-DA](https://huggingface.co/datasets/rsuwaileh/IDRISI-DA)): numbers must agree ("مخرج 15"
+is not exit 12), "م"/"ج" abbreviations expand, the type word (مستشفى، سفارة) and the name are scored
+separately, and the 38 ring-road exits were added. That moved the CRF challenge median from 141 m
+to 136 m and the synthetic one from 292 m to 290 m; the BiLSTM-CRF challenge median went the other
+way (128 m to 133 m) while its ≤ 500 m share rose from 83% to 85%. Shifts this size on 130
+addresses are noise-level; the real gain is on the kinds of mention the synthetic data never
+contains. Details in [docs/design.md](docs/design.md#5-resolution-unwanresolve).
+
+By clue type (challenge, gold parses): *behind* 61 m median, *opposite* 53 m, *next to* 51 m,
 *near* 196 m. On the synthetic set 37% of addresses name no landmark (a district, sometimes a
 street); nothing can place those precisely, which is why its median is higher. The resolver
 takes about 0.15 s per address on one CPU core.
@@ -145,11 +156,11 @@ takes about 0.15 s per address on one CPU core.
 
 | | Challenge | Synthetic |
 |---|---|---|
-| Expected calibration error | 0.104 | 0.067 |
-| True point inside the 80% radius | 85% | 82% |
-| Auto-dispatch the most confident 40% | 81% within 150 m | 65% within 150 m |
-| Share where Unwan asks a question | 67% | 77% |
-| Within 150 m: before → 1 question → 2 questions | 53% → 59% → 62% | 34% → 37% → 40% |
+| Expected calibration error | 0.110 | 0.059 |
+| True point inside the 80% radius | 87% | 82% |
+| Auto-dispatch the most confident 40% | 85% within 150 m | 66% within 150 m |
+| Share where Unwan asks a question | 65% | 76% |
+| Within 150 m: before → 1 question → 2 questions | 54% → 58% → 61% | 34% → 37% → 40% |
 
 The calibrator is fit on validation districts; ECE is higher on the challenge set (distribution
 shift), which is exactly what a real deployment would need to monitor.
@@ -159,10 +170,10 @@ shift), which is exactly what a real deployment would need to monitor.
 | Where the driver goes | First-attempt success | Found without a call | Failed / 1000 | Extra min / stop |
 |---|---|---|---|---|
 | District centre | 71.3% | 0.0% | 288 | 14.3 |
-| Best landmark | 73.0% | 5.9% | 270 | 9.9 |
+| Best landmark | 73.0% | 6.0% | 270 | 9.6 |
 | Customer pin only | 89.9% | 64.2% | 101 | 3.7 |
-| Unwan, text only | 76.9% | 20.9% | 231 | 7.9 |
-| **Unwan + pin check** | **91.4%** | **69.5%** | **86** | **2.9** |
+| Unwan, text only | 76.9% | 21.4% | 231 | 7.8 |
+| **Unwan + pin check** | **91.4%** | **69.6%** | **86** | **2.9** |
 
 Text alone is far better than text-only geocoding, but a good pin beats text alone. The best
 strategy uses both: trust the pin when it falls inside Unwan's radius, and fall back to the text

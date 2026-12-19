@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 CITY ?= riyadh
 
-.PHONY: setup data gazetteer official roads synth train transformer eval simulate test lint typecheck serve demo label real-import real-eval all check-gold
+.PHONY: setup data gazetteer exits official roads synth train transformer eval simulate test lint typecheck serve demo label real-import real-eval all check-gold
 
 setup:            ## install everything (uv)
 	uv sync --all-extras --group dev
@@ -11,6 +11,9 @@ data:             ## download the Overture extract for the city bbox (~60 MB)
 
 gazetteer:        ## districts / places / streets / buildings + parser lexicons
 	$(PY) -m unwan.geo.gazetteer --city $(CITY)
+
+exits:            ## numbered motorway exits from OpenStreetMap (Overpass), added to the places
+	$(PY) -m unwan.geo.exits --city $(CITY)
 
 official:         ## opt-in: official district boundaries (GPL-2.0) in a local build, data/official
 	mkdir -p data/official && ln -sfn ../raw data/official/raw && ln -sfn ../gold data/official/gold

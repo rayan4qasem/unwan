@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 from rapidfuzz import fuzz, process
 
-from unwan.geo.aliases import GENERIC_WORDS
+from unwan.geo.aliases import ABBREVIATIONS, GENERIC_WORDS, HEAD_WORDS
 from unwan.geo.gazetteer import Gazetteer
 from unwan.text.lexicon import LATIN_ARTICLE, arabizi_to_arabic, looks_like_arabizi
 from unwan.text.normalize import is_arabic, match_key
@@ -28,6 +28,54 @@ _STREET_WORDS = re.compile(
     r"^(?:شارع|طريق|ش|ط|street|st|road|rd|share3)\s+|\s+(?:street|st|road|rd|avenue|ave)$"
 )
 _GENERIC_LANDMARK = {match_key(w) for w in GENERIC_WORDS}
+_HEADS = {match_key(w) for w in HEAD_WORDS}
+_ABBREV = {match_key(k): [match_key(v) for v in vs] for k, vs in ABBREVIATIONS.items()}
+_NUMBER = re.compile(r"\d+")
+
+
+def _numbers(key: str) -> set[str]:
+    return set(_NUMBER.findall(key))
+
+
+def _number_factor(q_numbers: set[str], name: str) -> float:
+    """Numbers name things exactly: "مخرج 15" is not "مخرج 12", and "مخرج" alone is weaker."""
+    if not q_numbers:
+        return 1.0
+    n = _numbers(name)
+    if not n:
+        return 0.85
+    return 1.0 if q_numbers & n else 0.0
+
+
+def _stem(token: str) -> str:
+    """Drop the adjective ending so "اليمنية" / "اليمني" meet "اليمن" (folded keys)."""
+    if len(token) >= 5 and token.endswith("يه"):
+        return token[:-2]
+    if len(token) >= 4 and token.endswith("ي"):
+        return token[:-1]
+    return token
+
+
+def _core(key: str) -> str:
+    """The name without its head words ("سفاره يمنيه" -> "يمن"); "" if nothing is left."""
+    return " ".join(_stem(t) for t in key.split() if t not in _HEADS)
+
+
+def _heads(key: str) -> set[str]:
+    return {t for t in key.split() if t in _HEADS}
+
+
+def _has_head(key: str) -> bool:
+    return bool(_heads(key))
+
+
+def _kind_factor(q_heads: set[str], name: str) -> float:
+    """The mention says what kind of place it is: a name of another kind ("مطعم ..." for
+    "سفاره ...") is less likely, and a name that says no kind at all a little less likely."""
+    h = _heads(name)
+    if not h:
+        return 0.93
+    return 1.0 if h & q_heads else 0.9
 
 
 @dataclass(frozen=True)
@@ -37,11 +85,16 @@ class Match:
     name: str
 
 
-def _variants(mention: str, strip: re.Pattern[str] | None) -> list[str]:
+def _variants(
+    mention: str, strip: re.Pattern[str] | None, abbreviations: bool = False
+) -> list[str]:
     k = match_key(mention)
     if strip is not None:
         k = strip.sub("", k).strip() or k
     out = [k]
+    first, _, rest = k.partition(" ")
+    if abbreviations and rest and first in _ABBREV:  # "م حرس" -> "مستشفي حرس", ...
+        out += [f"{full} {rest}" for full in _ABBREV[first]]
     if not is_arabic(k) and any(looks_like_arabizi(t) for t in k.split()):
         ar = " ".join(arabizi_to_arabic(t) for t in k.split())
         out.append(match_key(ar))
@@ -114,6 +167,20 @@ class Matcher:
         keys = list(by_key)
         return keys, [np.array(v) for v in by_key.values()]
 
+    @cached_property
+    def _place_core_names(self) -> tuple[list[str], list[np.ndarray]]:
+        """Place names without head words, each pointing at the full names it came from."""
+        by_core: dict[str, list[int]] = {}
+        for j, c in enumerate(self._place_key_core):
+            if c:
+                by_core.setdefault(c, []).append(j)
+        cores = list(by_core)
+        return cores, [np.array(by_core[c]) for c in cores]
+
+    @cached_property
+    def _place_key_core(self) -> list[str]:
+        return [_core(k) for k in self._place_names[0]]
+
     # -- public -------------------------------------------------------------------------
 
     def districts(self, mention: str, limit: int = 3, cutoff: float = 72) -> list[Match]:
@@ -138,7 +205,11 @@ class Matcher:
         for q in _variants(mention, _STREET_WORDS):
             numeric = re.fullmatch(r"(?:رقم\s*)?(\d+)", q)
             scorer = fuzz.ratio if numeric or len(q) <= 4 else fuzz.WRatio
+            q_numbers = _numbers(q)
             for j, score in self._extract("street", q, scorer, 40, cutoff):
+                score *= _number_factor(q_numbers, keys[j])
+                if score < cutoff:
+                    continue
                 for sidx in owners[j].tolist():
                     s = score
                     if district_ids and self._street_district[sidx] in district_ids:
@@ -156,16 +227,36 @@ class Matcher:
     ) -> list[Match]:
         """Places whose names match. ``near_xy=(x, y, r)`` boosts places within r metres."""
         keys, owners = self._place_names
+        core_of = self._place_key_core
+        core_owners = self._place_core_names[1]
         out: dict[int, Match] = {}
-        for q in _variants(mention, None):
+        for q in _variants(mention, None, abbreviations=True):
             if not q or q in _GENERIC_LANDMARK:
                 continue
             scorer = fuzz.WRatio if len(q) > 4 else fuzz.ratio
-            for j, score in self._extract("place", q, scorer, 25, cutoff):
+            hits = dict(self._extract("place", q, scorer, 25, cutoff))
+            cq = _core(q) if _has_head(q) else ""
+            if cq:
+                # The mention starts with a head word ("سفاره يمن"): also look the rest up on
+                # its own, then score every candidate half on the whole name and half on the
+                # rest, so a shared "سفاره" cannot carry a match by itself.
+                for cj, _ in self._extract("place_core", cq, fuzz.WRatio, 25, cutoff):
+                    for j in core_owners[cj].tolist():
+                        hits.setdefault(j, scorer(q, keys[j]))
+                q_heads = _heads(q)
+                hits = {
+                    j: (0.5 * full + 0.5 * (fuzz.WRatio(cq, core_of[j]) if core_of[j] else 0.0))
+                    * _kind_factor(q_heads, keys[j])
+                    for j, full in hits.items()
+                }
+            q_numbers = _numbers(q)
+            for j, score in hits.items():
                 # Penalise matches that only share a short word with a long name.
                 name = keys[j]
                 cover = min(len(q), len(name)) / max(len(q), len(name))
-                s = score * (0.85 + 0.15 * cover)
+                s = score * (0.85 + 0.15 * cover) * _number_factor(q_numbers, name)
+                if s < cutoff * 0.85:
+                    continue
                 for pidx in owners[j].tolist():
                     if pidx not in out or s > out[pidx].score:
                         out[pidx] = Match(pidx, s, name)

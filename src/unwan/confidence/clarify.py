@@ -81,10 +81,9 @@ class Clarifier:
         qs: list[Question] = []
         mentioned = {c[0] for e in res.evidence if e.kind == "landmark" for c in e.candidates[:3]}
         area = shapely.box(x0 - 150, y0 - 150, x1 + 150, y1 + 150)
-        idx = g.place_tree.query(area)
         idx = [
             int(i)
-            for i in idx
+            for i in g.places_in(area)
             if g.places.at[int(i), "salience"] >= 0.45 and int(i) not in mentioned
         ]
         idx = sorted(idx, key=lambda i: -g.places.at[i, "salience"])[: max_each * 3]
