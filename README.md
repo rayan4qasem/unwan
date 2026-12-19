@@ -286,4 +286,4 @@ Saudi Arabia's PDPL.
 
 ## Author
 
-**Your Name**: CS graduate specializing in AI · [LinkedIn](#) · [Portfolio](#)
+**Rayan Alqasem**: CS graduate specializing in AI · [LinkedIn](https://www.linkedin.com/in/rayan-alqasem-)
